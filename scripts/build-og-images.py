@@ -683,6 +683,33 @@ CARDS = [
         },
         "output_filename": "og-bitcoin-hash-rate.jpg",
     },
+    {
+        # Bitcoin's Yearly Lows (2026-11-28): each year's lowest daily close on
+        # log-log axes, the line fitted through the completed years, the trend
+        # and the floor. Product-forward: the year in progress and the latest
+        # close are read live, so it goes stale with the data
+        # (MONTHLY_REFRESH_CHECKLIST §6).
+        "name": "bitcoin-yearly-lows",
+        "url": "https://lastcoinstanding.com/bitcoin-yearly-lows",
+        "hero_selector": "#ylLinesChart",
+        # The latest-close pulse is an animation; a still card shows it as a
+        # half-drawn ring, so it is hidden for the capture.
+        "inject_js": "(()=>{const s=document.createElement('style');s.textContent='.chart-copy-btn,.lcs-pulse-halo{display:none!important}';document.head.appendChild(s);})()",
+        "wait_after_navigate_ms": 3500,
+        "wait_after_scroll_ms": 800,
+        "chrome": {
+            "title": "Bitcoin's ",
+            "titleAccent": "yearly lows",
+            "titleAfter": "",
+            "subtitle": "The lowest daily close of each year since 2011, against bitcoin's age: one rising line, in step with the Power Law trend.",
+            "statsHTML": (
+                '<strong style="color:#F7931A; font-weight:700;">A typical low, not a floor</strong>'
+                '  ·  tested year by year'
+            ),
+            "urlText": "lastcoinstanding.com/bitcoin-yearly-lows",
+        },
+        "output_filename": "og-bitcoin-yearly-lows.jpg",
+    },
 ]
 
 

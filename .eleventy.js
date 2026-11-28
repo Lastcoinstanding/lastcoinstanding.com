@@ -102,6 +102,7 @@ module.exports = function (eleventyConfig) {
     'og-bitcoin-spikes.jpg',
     'og-bitcoin-in-gold.jpg',
     'og-bitcoin-hash-rate.jpg',
+    'og-bitcoin-yearly-lows.jpg',
     'og-compare-retirement-plans.jpg',
     'og-compare-retirement-plans-v2.jpg',
     'og-bitcoin-retirement.jpg',

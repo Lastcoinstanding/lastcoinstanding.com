@@ -1,0 +1,170 @@
+---
+layout: base.njk
+chartjs: true
+permalink: /bitcoin-yearly-lows.html
+slug: bitcoin-yearly-lows
+related:
+  - slug: the-bitcoin-floor
+    desc: "The page this one extends: the channel&rsquo;s lower edge at 0.42&times; trend, every close approach to it, and the published test that would break the model."
+  - slug: the-power-law
+    desc: "The model behind both lines: the trend, its coefficients, the channel, and whether an early fit predicted the prices that came after it."
+  - slug: bitcoin-spikes
+    desc: "The other edge of the channel: every spike above trend since 2011, measured, and what HODLers who acted on one ended up with."
+  - slug: bull-and-bear-cycles
+    desc: "The cycles these lows come from: how far each bear market fell, how long the recovery took, and what holding through it asks of you."
+faq:
+  - q: "What was bitcoin's lowest price each year?"
+    a: "Measured as the lowest daily close (UTC): $0.30 in 2011, $171 in 2015, $3,183 in 2018, $15,760 in 2022 and $76,252 in 2025, among others. The page lists every year from 2011 with its date and source, and the current year&rsquo;s lowest close so far, read live."
+  - q: "Do bitcoin's yearly lows follow a power law?"
+    a: "Closely. Plotted against bitcoin&rsquo;s age on log-log axes, the lowest daily close of each completed year since 2011 sits near one straight line, with a fit (R&sup2;) close to 0.99. The line&rsquo;s slope is close to the Power Law trend&rsquo;s, so the lows have risen in step with the trend, at a little over half of it."
+  - q: "Is the yearly-lows line a floor?"
+    a: "No. It runs through the middle of the lows: in most completed years the lowest close came in below it, some by about a third. The Power Law floor, 0.42&times; the trend, is the lower edge; the yearly-lows line sits about half again above it."
+  - q: "What does the yearly-lows line say about 2027?"
+    a: "It gives a value for January 1, 2027, not a forecast. A year&rsquo;s lowest close can&rsquo;t be higher than its first close, so for 2027&rsquo;s low to land on the line, bitcoin would have to close the first day of 2027 at or above the line and close no lower all year. The page shows the line&rsquo;s value, live, and how far single years have missed it."
+  - q: "Where does the idea come from?"
+    a: "Fred Krueger fitted a power law to the lowest price of each calendar year and published the chart on X on November 27, 2026. Matthew Me&zcaron;inskis suggested placing each low at its exact date. This page rebuilds the fit from daily closes and tests it year by year."
+eleventyComputed:
+  head_extras: "{% include '_pageassets/bitcoin-yearly-lows-head.html' %}"
+  page_styles: "{% include '_pageassets/bitcoin-yearly-lows.css' %}"
+  page_scripts: "{% include '_pageassets/shared/power-law-data.js' %}\n{% include '_pageassets/shared/daily-closes.js' %}\n{% include '_pageassets/shared/yearly-lows.js' %}\n{% include '_pageassets/bitcoin-yearly-lows.js' %}"
+---
+<div class="yl-page">
+
+  <header class="yl-header">
+    <div class="yl-eyebrow">The Power Law &middot; the lowest close of each year</div>
+    <h1>Bitcoin&rsquo;s <em>yearly lows</em></h1>
+    <p class="yl-subtitle">Plot the lowest daily close of each year since 2011 against bitcoin&rsquo;s age, and the lows fall close to one rising line. It rises in step with the Power Law trend, at a little over half of it, and a single year can miss it widely.</p>
+  </header>
+
+  <div class="yl-attribution">
+    <div class="yl-attribution-label">Lineage &amp; attribution</div>
+    <p><strong>Fred Krueger</strong> fitted a power law to the lowest price of each calendar year and published the chart on X (<a href="https://x.com/dotkrueger/status/2126547015215780173" target="_blank" rel="noopener">November 27, 2026</a>): a fit with an R&sup2; of 97.47%, and a 2027 low of about $100,000 read off the line. In reply, <strong>Matthew Me&zcaron;inskis</strong> (Porkopolis Economics) suggested placing each low at its exact date rather than at whole years, which is how this page does it. The series, the fits and the tests below are this site&rsquo;s own, from daily closes.</p>
+  </div>
+  <p class="yl-extends">This page extends <a href="/the-bitcoin-floor">The Bitcoin Floor</a>, which takes the channel&rsquo;s lower edge, 0.42&times; the trend, every close approach to it and the published test that would break the model. Here the unit is the year, and its single lowest close.</p>
+
+  <!-- READOUT: this year's low so far, against the line and the trend -->
+  <section class="yl-readout" aria-live="polite">
+    <div class="yl-readout-row">
+      <div class="yl-stat yl-stat-key"><div class="yl-stat-value" id="ylLowNow">&mdash;</div><div class="yl-stat-label" id="ylLowNowLabel">lowest daily close this year so far</div></div>
+      <div class="yl-stat"><div class="yl-stat-value" id="ylVsLine">&mdash;</div><div class="yl-stat-label">against the yearly-lows line that day</div></div>
+      <div class="yl-stat"><div class="yl-stat-value" id="ylMultNow">&mdash;</div><div class="yl-stat-label">of the Power Law trend that day</div></div>
+      <div class="yl-stat"><div class="yl-stat-value" id="ylSlope">&mdash;</div><div class="yl-stat-label">slope of the yearly-lows line (the trend&rsquo;s: <span id="ylTrendB">5.77</span>)</div></div>
+    </div>
+    <p class="yl-verdict" id="ylVerdict">Reading this year&rsquo;s daily closes&hellip;</p>
+    <p class="yl-source" id="ylSource"></p>
+  </section>
+  <p class="yl-frame">This page describes where each year&rsquo;s lowest close has landed. The line is a fit to the record, not a forecast: it gives a value for any date, and a single year has often missed it widely.</p>
+
+  <!-- §1 THE LINE -->
+  <section class="yl-section" id="the-line">
+    <h2>Each year&rsquo;s low, on one line</h2>
+    <p>Each dot below is the lowest daily close of one year, placed on the date it happened. Both axes are logarithmic: price, and bitcoin&rsquo;s age since the genesis block on January 3, 2009. On those axes a power law draws a straight line. The dashed line is fitted through every completed year from 2011; the year in progress is drawn against it, not used to draw it.</p>
+    <p>For reference, the chart also draws two lines from the site&rsquo;s model. The <strong>Power Law trend</strong> is the line bitcoin&rsquo;s price itself has followed against its age since 2010 (the calibration from Porkopolis Economics). The <strong>floor</strong> is 0.42&times; that trend, the lower edge price has rarely closed below. <a href="/the-power-law">The Power Law</a> has the model in full.</p>
+  </section>
+
+  <div class="yl-chart-container">
+    <div class="yl-chart-kicker">The lowest close of each year, 2011 to date</div>
+    <div class="yl-chart-title">Bitcoin&rsquo;s yearly lows against its age</div>
+    <div class="yl-chart-subtitle">Log-log. Dots: each year&rsquo;s lowest daily close; the ring is the year in progress. Dashed: the yearly-lows line, fitted through the completed years. For reference, the Power Law trend and the floor at 0.42&times; trend. The glowing dot is the latest close.</div>
+    <div class="yl-chart-wrapper" data-chart-copy data-chart-title="Bitcoin's yearly lows against its age" data-chart-heading="closest:.yl-chart-container .yl-chart-title" data-chart-sub="closest:.yl-chart-container .yl-chart-subtitle"><canvas id="ylLinesChart" role="img" aria-label="The lowest daily close of each year since 2011 against bitcoin's age on log-log axes, with the line fitted through them, the Power Law trend and the floor."></canvas><div class="lcs-pulse-halo" id="ylPulse" aria-hidden="true"></div></div>
+  </div>
+
+  <section class="yl-section">
+    <p class="yl-read" id="ylFitRead"></p>
+  </section>
+
+  <!-- §2 IN STEP WITH THE TREND -->
+  <section class="yl-section" id="in-step">
+    <h2>In step with the trend</h2>
+    <p>Divide each year&rsquo;s low by the Power Law trend on the day it happened, and you get its multiple of trend. If the lows were gaining on the trend, the multiples would drift up over the years; if they were falling behind, down.</p>
+  </section>
+
+  <div class="yl-chart-container">
+    <div class="yl-chart-kicker">Each year&rsquo;s low as a multiple of trend</div>
+    <div class="yl-chart-title">Where the lows sat against the trend</div>
+    <div class="yl-chart-subtitle">Bars: each year&rsquo;s lowest close divided by the Power Law trend that day. Lines: the median of the completed years, and the floor at 0.42&times;. <span id="ylMultYtdNote"></span></div>
+    <div class="yl-chart-wrapper yl-chart-short" data-chart-copy data-chart-title="Bitcoin's yearly lows as a multiple of trend" data-chart-heading="closest:.yl-chart-container .yl-chart-title" data-chart-sub="closest:.yl-chart-container .yl-chart-subtitle"><canvas id="ylMultChart" role="img" aria-label="Each year's lowest daily close since 2011 as a multiple of the Power Law trend, with the median of the completed years and the floor."></canvas></div>
+  </div>
+
+  <section class="yl-section">
+    <div id="ylStepRead"></div>
+  </section>
+
+  <!-- §3 A TYPICAL LOW, NOT A FLOOR -->
+  <section class="yl-section" id="typical-low">
+    <h2>A typical low, not a floor</h2>
+    <p>The line runs through the middle of the lows, not under them. A few years whose lows stayed high pull it up, so a typical year&rsquo;s low lands a little below it.</p>
+    <p class="yl-read" id="ylTypicalRead"></p>
+    <p id="ylTwoLines"></p>
+    <h3>The record, year by year</h3>
+  </section>
+  <div class="yl-wide">
+    <div class="yl-table-wrap">
+      <table class="yl-table">
+        <thead><tr><th>Year</th><th class="num">Lowest close</th><th>On</th><th class="num yl-sm-hide">The line that day</th><th class="num">Against the line</th><th class="num">&times; trend</th><th class="yl-sm-hide">Source</th></tr></thead>
+        <tbody id="ylTableBody"></tbody>
+      </table>
+    </div>
+    <p class="yl-table-note">The line is the fit through the completed years from 2011. The year in progress, in italics, is measured against it but not used to fit it.</p>
+  </div>
+
+  <!-- §4 DID THE LINE GIVE THE NEXT YEAR'S LOW -->
+  <section class="yl-section" id="next-year">
+    <h2>Did the line give the next year&rsquo;s low?</h2>
+    <p>A line fitted through the years already over gives a value for the year about to start. On January 1 it sits at its lowest point for that year, since it rises every day after. Pick a year to see the line drawn through every year before it, its value on January 1, and the lowest close that year then had.</p>
+  </section>
+
+  <div class="yl-chart-container">
+    <div class="yl-chart-kicker">The line through the years before</div>
+    <div class="yl-chart-title" id="ylWalkTitle">The line through the years before</div>
+    <div class="yl-chart-subtitle">Log-log. Blue dots: the years used for the fit. Ring: the line&rsquo;s value on January 1 of the year picked. Orange: that year&rsquo;s lowest close, a ring while the year is in progress (* in the chips).</div>
+    <div class="yl-years" id="ylYears" role="group" aria-label="Year to test"></div>
+    <div class="yl-chart-wrapper" data-chart-copy data-chart-title="Did the yearly-lows line give the next year's low?" data-chart-heading="closest:.yl-chart-container .yl-chart-title" data-chart-sub="closest:.yl-chart-container .yl-chart-subtitle"><canvas id="ylWalkChart" role="img" aria-label="The line fitted through the years before the chosen year, its value on January 1 of that year, and that year's lowest daily close."></canvas></div>
+    <p class="yl-walk-read" id="ylWalkRead" aria-live="polite"></p>
+  </div>
+
+  <section class="yl-section">
+    <p class="yl-read" id="ylWalkSum"></p>
+    <p>As a guide to a single year, the line is loose; across the record as a whole, it is tight. Both describe the same lows: they follow the line on average and scatter widely around it from one year to the next.</p>
+  </section>
+  <div class="yl-wide">
+    <div class="yl-table-wrap">
+      <table class="yl-table">
+        <thead><tr><th>Year</th><th class="yl-sm-hide">Line fitted through</th><th class="num">Line on January 1</th><th class="num">Lowest close</th><th class="num">Against the line</th></tr></thead>
+        <tbody id="ylWalkBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- §5 IF NEXT YEAR'S LOW LANDS ON THE LINE (conditional, STYLE_GUIDE §10.10) -->
+  <section class="yl-section" id="if-next-year">
+    <h2 id="ylNextTitle">If next year&rsquo;s low lands on the line</h2>
+    <p>The line gives a value for any date, January 1 included. That value is not a forecast of the year&rsquo;s low; the section above shows how far single years have missed it.</p>
+    <div class="yl-next" id="ylNext" aria-live="polite"></div>
+  </section>
+
+  <!-- §6 FRED KRUEGER'S CHART AND THIS ONE -->
+  <section class="yl-section" id="fred-krueger">
+    <h2>Fred Krueger&rsquo;s chart and this one</h2>
+    <p>Fred&rsquo;s chart fits <span class="yl-formula">P = 0.002786 &middot; t<sup>6.017</sup></span>, with t in years since the genesis block, to the lowest price of each calendar year from October 2010, with an R&sup2; of 97.47%. It reads 2027 off the line at t = 18: about $100,000.</p>
+    <p id="ylFredOne"></p>
+    <p id="ylFredTwo"></p>
+    <p>Two choices move the slope: where each year sits on the time axis (a whole-year mark, or the date of its low, as Me&zcaron;inskis suggested), and which prices are used (daily closes or intraday lows, and from which exchanges). His series isn&rsquo;t published, so I can&rsquo;t say which one accounts for the difference.</p>
+  </section>
+
+  <section class="yl-section yl-pointer">
+    <h2>Where this page sits</h2>
+    <p>This page extends <a href="/the-bitcoin-floor">The Bitcoin Floor</a>, which takes the channel&rsquo;s lower edge, every close approach to it and the published test that would break the model. <a href="/bitcoin-spikes">Bitcoin&rsquo;s Spikes</a> takes the other edge: every spike above trend since 2011. The model itself, its coefficients and its limits are on <a href="/the-power-law">The Power Law</a>.</p>
+  </section>
+
+  <div class="yl-caveats">
+    <h3>Method and sources</h3>
+    <p><strong>A year&rsquo;s low:</strong> its lowest daily close (UTC), dated to the first day it occurred. 2011 is from Blockchain.com&rsquo;s daily market price, since Bitstamp opened in August 2011; 2012 to 2015 from Bitstamp; 2016 on from Coinbase, whose daily record begins in July 2015. Where two of these cover the same year, their lows agree within 4%. Intraday lows run lower: 2020&rsquo;s was $3,858 on March 13, 21% under that year&rsquo;s lowest close. But a single day&rsquo;s trading low can carry a bad tick (Coinbase&rsquo;s candles show $0.06 on April 15, 2017), so this page uses closes, as The Bitcoin Floor&rsquo;s tripwire does.</p>
+    <p><strong>The year in progress:</strong> daily closes read when the page loads, from Coinbase, or Kraken if Coinbase doesn&rsquo;t answer. If neither answers, the page shows the last stored reading and its date.</p>
+    <p><strong>The line:</strong> least squares of the logarithm of each year&rsquo;s low on the logarithm of bitcoin&rsquo;s age in days at that close, through the completed years from 2011. 2010 is left out: its record starts in July 2010, in bitcoin&rsquo;s genesis era, the boundary The Bitcoin Floor uses too. The year in progress is drawn against the line, not used to fit it, except where a section says so (the value for next year, and the comparison with Fred Krueger&rsquo;s chart), where its low so far stands in for its final low. The line is refitted each January, when a year completes.</p>
+    <p><strong>Did the line give the next year&rsquo;s low:</strong> for each year from 2016, the same fit through every year before it, read on January 1.</p>
+    <p><strong>Multiples of trend:</strong> each low divided by the Power Law trend for that day (1.6&times;10<sup>&minus;17</sup> &times; days<sup>5.77</sup>, the Porkopolis calibration the site uses). The Bitcoin Floor&rsquo;s record is sampled about every 12 days, so it can miss a year&rsquo;s lowest close: 2022&rsquo;s, 0.41&times; trend on November 21, 2022, fell between its samples.</p>
+    <p><strong>Sources:</strong> <a href="https://x.com/dotkrueger/status/2126547015215780173" target="_blank" rel="noopener">Fred Krueger, power law of yearly lows</a> (X, November 27, 2026); <a href="https://www.blockchain.com/explorer/charts/market-price" target="_blank" rel="noopener">Blockchain.com, market price</a>; daily candles from <a href="https://www.bitstamp.net/" target="_blank" rel="noopener">Bitstamp</a>, <a href="https://exchange.coinbase.com/" target="_blank" rel="noopener">Coinbase Exchange</a> and <a href="https://www.kraken.com/" target="_blank" rel="noopener">Kraken</a>; <a href="https://www.porkopolis.io/thechart/" target="_blank" rel="noopener">Porkopolis Economics, The Chart</a>.</p>
+  </div>
+
+</div>

@@ -7,6 +7,8 @@ feedback: false
 related:
   - slug: bitcoin-in-gold
     desc: "The floor&rsquo;s question in another unit: bitcoin priced in ounces of gold, its trend, its usual range and the cycle lows measured both ways."
+  - slug: bitcoin-yearly-lows
+    desc: "This page&rsquo;s extension: the lowest daily close of each year since 2011, fitted as a power law. It runs in step with the trend at a little over half of it, a typical low rather than a floor, and this year&rsquo;s low is measured against it live."
   - slug: the-power-law
     desc: "The model this page tests. Power Law owns the channel, the coefficients and the limits stated in full; this page takes the channel's lower edge on its own and asks how well it has held. Read that one for what the model is, this one for where it has agreed to be judged."
   - slug: dashboard
@@ -29,7 +31,7 @@ faq:
 eleventyComputed:
   head_extras: "{% include '_pageassets/the-bitcoin-floor-head.html' %}"
   page_styles: "{% include '_pageassets/the-bitcoin-floor.css' %}"
-  page_scripts: "{% include '_pageassets/shared/power-law-data.js' %}\n{% include '_pageassets/the-bitcoin-floor.js' %}"
+  page_scripts: "{% include '_pageassets/shared/power-law-data.js' %}\n{% include '_pageassets/shared/daily-closes.js' %}\n{% include '_pageassets/the-bitcoin-floor.js' %}"
 ---
 
 <section class="hero">
@@ -133,6 +135,16 @@ eleventyComputed:
       </div>
     </div>
     <p class="fl-caveat">The finished approaches followed different paths in year one &mdash; at 12 months their outcomes have nothing in common. By 24 months they agree. That is the whole of what the reversion evidence says, and it says it about <strong>three</strong> scored approaches, only two of them modern, in a series whose own coefficients were fitted on substantially this same history. The fourth has closed but is not yet scored &mdash; its 24-month reading falls due in July 2028 &mdash; and nothing is inferred from it.</p>
+
+    <!-- Teaser for the extension page (2026-11-28, SITE_GUIDE §68). Static on
+         purpose: no figure, so nothing here can disagree with that page's live
+         numbers (STYLE_GUIDE §10.8). -->
+    <aside class="fl-yl-teaser" aria-labelledby="flYlTeaserTitle">
+      <div class="fl-eyebrow">Another reading of the lower edge</div>
+      <h3 class="fl-yl-title" id="flYlTeaserTitle">The lowest close of every year</h3>
+      <p>Take only the lowest daily close of each year since 2011 and the lows fall close to one rising line, in step with the trend at a little over half of it. That line runs through the middle of the lows, not under them: a typical yearly low, not a floor. The page tests it year by year and measures this year&rsquo;s low against it, live.</p>
+      <a class="fl-yl-link" href="/bitcoin-yearly-lows">Bitcoin&rsquo;s Yearly Lows &rarr;</a>
+    </aside>
   </section>
 
   <!-- ══════════ 3 · THE PARITY INSTRUMENT ══════════ -->
