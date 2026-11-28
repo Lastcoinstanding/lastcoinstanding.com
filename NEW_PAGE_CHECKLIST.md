@@ -505,6 +505,10 @@ prevent:
   and if the tool answers, do the work; if it doesn't, move the files to the
   sandbox that has it. "External to Claude Code" is not "external to JM's
   workflow."
+- **2026-11-28:** the claude.ai cloud workspace that Claude Code sessions now
+  run in has `ffmpeg`/`ffprobe` 6.1.1 (checked), and the Bitcoin Inheritance
+  Planning slide ran steps 3–5 there end to end. Probe, don't assume, in either
+  direction.
 - **OG generation carries no repo dependency worth checking out for.** The
   product-forward generator (`scripts/build-og-images.py`, Playwright)
   screenshots **live production URLs** — it reads nothing from the repo and runs
@@ -588,7 +592,8 @@ did, on the Migration doorway); the 49 clips of 2026-10-29 landed at 0.2–6.1 M
 1.9 MB on average (`CAROUSEL_REENCODE_2026-10-29.md`). Keep 1280×720, ~10
 seconds. **Measure the brightness gate (`SITE_GUIDE §13`) on this file**, since
 it is the one committed; any gamma lift goes in the same command (`-vf
-eq=gamma=1.25` before `-c:v`).
+eq=gamma=1.25` before `-c:v`), and so does a timed lift for a closing frame a
+point or two under the opening (`SITE_GUIDE §13`, the gate).
 
 **Then the poster** — the encode's first frame, converted the way browsers show
 the video:
