@@ -1,224 +1,170 @@
 /* =============================================================
-   Bitcoin's Yearly Lows — page script (2026-11-28)
+   Bitcoin's lows — page script (2026-11-28; rebuilt 2026-11-30 around
+   the findings, JM's review)
 
-   Everything on the page is computed here at load from the shared
-   yearly-lows record (shared/yearly-lows.js: what a year's low is, the
-   stored 2011 onward table, the fit) and the year in progress, read live
-   from daily closes (shared/daily-closes.js, the same instrument as The
-   Bitcoin Floor's tripwire). The trend and floor come from
+   Everything is computed here at load from the stored daily closes
+   (shared/btc-daily-history.js) plus the days after them, read live
+   (shared/daily-closes.js), by the shared engine (shared/lows-windows.js:
+   what a window's low is, the windows, the fit, the walk-forward entry
+   test, the line as it stood each year). The trend and floor come from
    shared/power-law-data.js. Nothing is typed except the definitional
-   constants below; no input is taken and nothing is stored.
+   constants below and Fred Krueger's four-asset figures, which are his
+   and are labelled as his.
 
-   Method (SITE_GUIDE §68):
-   - The yearly-lows line: OLS of log10(low) on log10(age in days at the
-     close), through the completed years from 2011.
-   - The year in progress is drawn against that line, never used to fit
-     it, except for the next-year value and the comparison with Fred
-     Krueger's chart, which refit with this year's low so far standing in
-     for its final low, and say so.
-   - Did the line give the next year's low: for each year from 2016, the
-     fit through every year before it, read on 1 January (the line's
-     lowest point in that year).
-   - Multiples of trend: each low ÷ plPrice(age), the site's trend.
+   The headline readout and the sections below the explorer use the
+   default window, one calendar year from January (Fred Krueger's, and
+   the one most readers will grasp). The explorer recomputes for any
+   window: calendar or blocks, length, start.
 
-   Position-dependent sentences are enumerated (STYLE_GUIDE §12), and no
-   colour changes with distance to the line or the floor (SITE_GUIDE §50).
+   Position-dependent sentences are enumerated (STYLE_GUIDE §12); no
+   colour changes with distance to the line (SITE_GUIDE §50).
 
-   Console: a [yl-qa] line on every load (fixture on the stored 2011–2025
-   table, which never changes); window.ylQA() returns the computed state.
-   QA shim: ?ylytd=<price> pins this year's low (read, never written; the
-   source line says so).
+   URL: ?window=18m|100k… and ?start=N (months, or tenths of a block
+   window) are written on a change and omitted at the default.
+   Console: [yl-qa] on every load, a fixture on the STORED closes only
+   (they never change); window.ylQA() returns the computed state.
+   QA shim: ?ylclose=<price> pins the latest close (read, never written;
+   the source line says so).
    ============================================================= */
 (function () {
-  if (typeof YearlyLows === 'undefined' || typeof plPrice !== 'function') return;
+  if (typeof LowsWindows === 'undefined' || typeof plPrice !== 'function') return;
+  var LW = LowsWindows;
 
-  var GENESIS_MS = Date.UTC(2009, 0, 3), DAY_MS = 86400000;
   var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   var MONTHS_LONG = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-  var WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
-  var FIT_FROM = YearlyLows.FIT_FROM;
-  var WALK_FROM = 2016;        // first year tested: five years of fit before it
-  var NEAR = 0.05;             // within 5% of the line reads "about on it"
-  var NEAR_PREV = 1.25;        // a year that opened within 25% of the year before's low
-  var BAND = 0.7;              // the reading's split: lows under 0.7x trend, and the rest
-  var FRED = { a: 0.002786, b: 6.017, r2: '97.47%', year: 2027, value: '$100,000' };
+  var WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
+  var DEFAULT = { kind: 'cal', len: 12, off: 0 };
+  var CAL_LENS = [6, 12, 18, 24, 30, 36, 42, 48];
+  var BLK_LENS = []; for (var b = 10000; b <= 210000; b += 10000) BLK_LENS.push(b);
+  var NEAR = 0.05;              // within 5% of the line reads "about on it"
+  var FEW = 6;                  // fewer completed windows than this: flagged
+  var AHEAD = 10;               // years carried forward
+  var WIN_TABLE = [{ kind: 'cal', len: 12 }, { kind: 'cal', len: 18 }, { kind: 'cal', len: 24 }, { kind: 'blk', len: 50000 }, { kind: 'blk', len: 100000 }];
+  // Fred Krueger's chart of 29 November 2026 (intraday lows). His, labelled as his.
+  var ASSETS = [
+    { name: 'Bitcoin', rise: 37.18, r2: 98.70, btc: true, dy: 0 },
+    { name: 'QQQ', rise: 14.14, r2: 93.64, dy: 0 },
+    { name: 'S&P 500', rise: 8.34, r2: 84.25, dy: -16 },   // label above: gold sits just below it
+    { name: 'Gold', rise: 7.69, r2: 83.31, dy: 16 }
+  ];
 
-  // Regression fixture. The stored 2011–2025 table never changes, so none of
-  // these move; a failure means the table or the fit changed (SITE_GUIDE §68).
-  var FIXTURE = {
-    to: 2025, b: 5.8284729447, r2: 0.9884331365, line2027: 107198.8141, medianMult: 0.5517044116,
-    walk: { 2016: 524.0485, 2021: 8740.1114, 2025: 51471.3397, 2026: 76837.6994 }
-  };
+  // Regression fixture on the STORED closes (2010-12-29 to their end),
+  // which never change: a failure means the data or the engine changed.
+  var FIXTURE = { b: 5.8284729447, r2: 0.9884331365, line2027: 107198.8141, atDays: 1235, at365: 932, up365: 1, b24: 5.654719, r2_24: 0.9992224, b100k: 5.685329, hist2016b: 6.028741 };
 
   function $(id) { return document.getElementById(id); }
   function setText(id, t) { var e = $(id); if (e) e.textContent = t; }
   function setHtml(id, h) { var e = $(id); if (e) e.innerHTML = h; }
   function css(n, f) { var v = getComputedStyle(document.documentElement).getPropertyValue(n); return (v && v.trim()) || f; }
-  function ageOf(iso) { return YearlyLows.ageOfIso(iso); }
-  function isoOfAge(a) { return YearlyLows.isoOfAge(a); }
   function dt(iso) { return new Date(iso + 'T00:00:00Z'); }
   function mdy(iso) { var d = dt(iso); return MONTHS_LONG[d.getUTCMonth()] + ' ' + d.getUTCDate() + ', ' + d.getUTCFullYear(); }
-  function md(iso) { var d = dt(iso); return MONTHS_LONG[d.getUTCMonth()] + ' ' + d.getUTCDate(); }
   function mdyShort(iso) { var d = dt(iso); return MONTHS[d.getUTCMonth()] + ' ' + d.getUTCDate() + ', ' + d.getUTCFullYear(); }
+  function my(iso) { var d = dt(iso); return MONTHS[d.getUTCMonth()] + ' ' + d.getUTCFullYear(); }
   function usd(v) {
     if (!isFinite(v)) return '—';
+    if (v >= 1e6) return '$' + (v / 1e6).toFixed(2) + ' million';
     if (v >= 1000) return '$' + Math.round(v).toLocaleString('en-US');
     if (v >= 100) return '$' + Math.round(v);
     return '$' + v.toFixed(2);
   }
   function usdCell(v) { return v >= 1000 ? '$' + Math.round(v).toLocaleString('en-US') : '$' + v.toFixed(2); }
   function pct(v) { return Math.round(Math.abs(v) * 100) + '%'; }
+  function pct1(v) { return (v * 100).toFixed(1) + '%'; }
   function signedPct(v) { var r = Math.round(v * 100); return (r > 0 ? '+' : r < 0 ? '−' : '±') + Math.abs(r) + '%'; }
-  function fx(v) { return v.toFixed(2) + '×'; }
+  function bigPct(v) { return (v >= 0 ? '+' : '−') + Math.round(Math.abs(v) * 100).toLocaleString('en-US') + '%'; }
   function word(n) { return n < WORDS.length ? WORDS[n] : String(n); }
   function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
   function list(a) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; }
-  function median(a) { var s = a.slice().sort(function (x, y) { return x - y; }), n = s.length; return n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2; }
+  function n0(v) { return Math.round(v).toLocaleString('en-US'); }
+
+  // ── window labels ──
+  function lenLabel(spec) {
+    if (spec.kind === 'blk') return n0(spec.len) + ' blocks';
+    if (spec.len % 12 === 0) return spec.len === 12 ? '1 year' : spec.len / 12 + ' years';
+    return spec.len + ' months';
+  }
+  function lenShort(spec) { return spec.kind === 'blk' ? spec.len / 1000 + 'k blocks' : spec.len % 12 ? spec.len + ' months' : (spec.len === 12 ? '1 year' : spec.len / 12 + ' years'); }
+  function offLabel(spec) {
+    if (spec.kind === 'cal') return MONTHS_LONG[spec.off % 12] + (spec.off >= 12 ? ' ' + (2011 + Math.floor(spec.off / 12)) : '');
+    return spec.off ? 'block ' + n0(spec.off) + ' + multiples' : 'block 0 + multiples';
+  }
+  function winLabel(w, spec) {
+    if (spec.kind === 'cal') {
+      if (spec.len === 12 && spec.off === 0) return w.start.slice(0, 4);
+      return my(w.start) + '–' + my(LW.addMonths(w.end, -1));
+    }
+    return 'blocks ' + n0(w.start) + '–' + n0(w.end - 1);
+  }
+  function specKey(s) { return s.kind + ':' + s.len + ':' + s.off; }
+  function isDefault(s) { return specKey(s) === specKey(DEFAULT); }
 
   // ── state ──
-  var S = { rows: YearlyLows.table(), ytd: null, status: 'loading', provider: '', through: null, last: null, lastIso: null,
-            missing: 0, curYear: new Date().getUTCFullYear(), sel: null, picked: false };
-  var QA_YTD = (function () { var m = /[?&]ylytd=([0-9.]+)/.exec(location.search); var v = m ? +m[1] : NaN; return v > 0 ? v : null; })();
+  var S = { rows: LW.series([]), status: 'loading', provider: '', spec: { kind: DEFAULT.kind, len: DEFAULT.len, off: DEFAULT.off }, showTrend: false, showHighs: false };
+  var QA_CLOSE = (function () { var m = /[?&]ylclose=([0-9.]+)/.exec(location.search); var v = m ? +m[1] : NaN; return v > 0 ? v : null; })();
+  function floorAt(d) { return PL_FLOOR * plPrice(d); }
 
-  // ── the computation ──
-  function compute() {
-    var rows = S.rows.filter(function (r) { return r.year >= FIT_FROM; });
-    var F = YearlyLows.fit(rows);
-    var res = rows.map(function (r) {
-      var l = F.at(r.day);
-      return { year: r.year, iso: r.iso, day: r.day, low: r.low, first: r.first, src: r.src, live: !!r.live, line: l, d: r.low / l - 1, mult: r.low / plPrice(r.day) };
-    });
-    var y = null, withYtd = null;
-    if (S.ytd) {
-      var l = F.at(S.ytd.day);
-      y = { year: S.ytd.year, iso: S.ytd.iso, day: S.ytd.day, low: S.ytd.low, first: S.ytd.first, line: l, d: S.ytd.low / l - 1, mult: S.ytd.low / plPrice(S.ytd.day) };
-      withYtd = YearlyLows.fit(rows.concat([S.ytd]));
-    }
-    var last = rows[rows.length - 1].year, walk = [];
-    for (var Y = WALK_FROM; Y <= (y ? y.year : last); Y++) {
-      var prior = rows.filter(function (r) { return r.year < Y; });
-      var f = YearlyLows.fit(prior), call = f.at(ageOf(Y + '-01-01'));
-      var act = Y <= last ? res.filter(function (r) { return r.year === Y; })[0] : y;
-      if (!act) continue;
-      walk.push({ year: Y, fit: f, call: call, low: act.low, iso: act.iso, day: act.day, d: act.low / call - 1, ytd: Y > last });
-    }
-    return { rows: rows, F: F, res: res, ytd: y, withYtd: withYtd, walk: walk, last: last, n: res.length,
-             medMult: median(res.map(function (r) { return r.mult; })) };
+  // ── the default window: headline, entry test, line ahead, line history ──
+  var D = null, X = null;
+  function computeDefault() {
+    var A = LW.analyse(S.rows, DEFAULT), E = LW.entryTest(S.rows, DEFAULT, floorAt), Hh = LW.lineHistory(S.rows, DEFAULT);
+    var from = S.rows.filter(function (r) { return r.iso >= LW.CAL_FROM; });
+    return { A: A, E: E, hist: Hh, all: LW.fit(from), allN: from.length };
+  }
+  function stat(a, pred) { return a && a.length ? LW.share(a, pred) : NaN; }
+  function entryOpen(E) {
+    var ep = E.episodes[E.episodes.length - 1], last = S.rows[S.rows.length - 1];
+    return ep && ep.to === last.iso ? ep : null;
   }
 
-  // ── readout (enumerated) ──
-  function verdict(D) {
-    var y = D.ytd, n = D.n;
-    var ds = D.res.map(function (r) { return r.d; }), worst = Math.min.apply(null, ds), best = Math.max.apply(null, ds);
-    var below = ds.filter(function (d) { return d < 0; }).length, above = n - below;
-    var mults = D.res.map(function (r) { return r.mult; }), minMult = Math.min.apply(null, mults);
-    var subFloor = D.res.filter(function (r) { return r.mult < PL_FLOOR; }).length;
-    var daysIn = S.through ? Math.round((Date.parse(S.through + 'T00:00:00Z') - Date.UTC(y.year, 0, 1)) / DAY_MS) + 1 : 366;
-    var lead = (S.through ? 'As of ' + mdy(S.through) + ', ' : '') +
-      (daysIn < 60 ? 'with ' + daysIn + ' days of ' + y.year + ' closed, the year&rsquo;s' : y.year + '&rsquo;s') +
-      ' lowest daily close is <strong>' + usd(y.low) + '</strong>, on ' + md(y.iso) + '.';
-    var pos;
-    if (y.d < worst - 1e-9) pos = ' That is <strong>' + pct(y.d) + ' below</strong> the yearly-lows line for that date, further below it than any year&rsquo;s low since ' + FIT_FROM + '.';
-    else if (y.d < -NEAR) pos = ' That is <strong>' + pct(y.d) + ' below</strong> the yearly-lows line for that date; ' + below + ' of the ' + n + ' completed years also had their low below the line.';
-    else if (y.d <= NEAR) pos = ' That is about on the yearly-lows line for that date (' + signedPct(y.d) + ').';
-    else if (y.d > best + 1e-9) pos = ' That is <strong>' + pct(y.d) + ' above</strong> the yearly-lows line for that date, further above it than any year&rsquo;s low since ' + FIT_FROM + '.';
-    else pos = ' That is <strong>' + pct(y.d) + ' above</strong> the yearly-lows line for that date; ' + above + ' of the ' + n + ' completed years also had their low above the line.';
-    var tr;
-    if (y.mult < minMult - 1e-9) tr = ' Against the Power Law trend it sits at <strong>' + fx(y.mult) + '</strong>, ' + (y.mult < PL_FLOOR ? 'below the floor (' + fx(PL_FLOOR) + ') and ' : '') + 'lower than any year&rsquo;s low since ' + FIT_FROM + '.';
-    else if (y.mult < PL_FLOOR) tr = ' Against the Power Law trend it sits at <strong>' + fx(y.mult) + '</strong>, below the floor (' + fx(PL_FLOOR) + '), as ' + (subFloor === 1 ? 'one completed year&rsquo;s low also was' : word(subFloor) + ' completed years&rsquo; lows also were') + '.';
-    else tr = ' Against the Power Law trend it sits at <strong>' + fx(y.mult) + '</strong>; the median completed year&rsquo;s low sat at ' + fx(D.medMult) + '.';
-    return lead + pos + tr;
-  }
   function sourceText() {
-    var miss = S.missing > 0 ? ' (' + S.missing + ' day' + (S.missing === 1 ? '' : 's') + ' missing from the source)' : '';
-    if (S.status === 'qa') return 'QA: this year&rsquo;s low is pinned by ?ylytd and is not a market price.';
-    if (S.status === 'loading') return 'Reading this year&rsquo;s daily closes&hellip; Until they load, the figures are the last stored reading, through ' + (S.through ? mdy(S.through) : 'an earlier date') + '.';
-    if (S.status === 'stored') return 'The live daily closes did not load; these are the last stored figures, from ' + S.provider + ' daily closes through ' + mdy(S.through) + '.';
-    if (S.status === 'live') {
-      var t = 'Daily closes from ' + S.provider + ', UTC, through ' + mdy(S.through) + ', read when this page loaded' + miss + '.';
-      if (S.ytd && S.last) {
-        var rel = S.last / S.ytd.low - 1;
-        t += rel < 0.0005 ? ' The latest close is this year&rsquo;s low.' : ' The latest close, ' + usd(S.last) + ', is ' + pct(rel) + ' above this year&rsquo;s low.';
-      }
-      return t;
-    }
-    return 'The daily closes did not load, and the stored figures are from an earlier year.';
-  }
-  function renderReadout(D) {
-    setText('ylSlope', D.F.b.toFixed(2));
-    setText('ylTrendB', PL_B.toFixed(2));
-    setHtml('ylSource', sourceText());
-    var y = D.ytd;
-    if (!y) {
-      ['ylLowNow', 'ylVsLine', 'ylMultNow'].forEach(function (id) { setText(id, '—'); });
-      setText('ylLowNowLabel', 'lowest daily close of ' + S.curYear + ' so far');
-      setHtml('ylVerdict', S.status === 'loading' ? 'Reading this year&rsquo;s daily closes&hellip;'
-        : S.status === 'live' ? 'No daily close has completed in ' + S.curYear + ' yet. The readout fills in after the first, at midnight UTC on January 2.'
-        : 'The daily closes for ' + S.curYear + ' did not load, so this year&rsquo;s low can&rsquo;t be shown. The record below runs through ' + D.last + '.');
-      return;
-    }
-    setText('ylLowNow', usd(y.low));
-    setText('ylLowNowLabel', 'lowest daily close of ' + y.year + ' so far, ' + md(y.iso));
-    setText('ylVsLine', signedPct(y.d));
-    setText('ylMultNow', fx(y.mult));
-    setHtml('ylVerdict', verdict(D));
+    var last = S.rows[S.rows.length - 1];
+    if (S.status === 'qa') return 'QA: the latest close is pinned by ?ylclose and is not a market price.';
+    if (S.status === 'loading') return 'Reading the latest daily closes&hellip; Until they load, the figures run through the stored record, ' + mdy(BTC_DAILY_HISTORY.through) + '.';
+    if (S.status === 'live') return last.iso > BTC_DAILY_HISTORY.through ? 'Daily closes through ' + mdy(last.iso) + ', UTC; the days since ' + mdy(BTC_DAILY_HISTORY.through) + ' read from ' + S.provider + ' when this page loaded.' : 'Daily closes through ' + mdy(last.iso) + ', UTC, the latest completed day, checked against ' + S.provider + ' when this page loaded.';
+    return 'The latest daily closes did not load; the figures run through the stored record, ' + mdy(last.iso) + '.';
   }
 
-  // ── readings under the charts ──
-  function renderFitRead(D) {
-    var F = D.F, dblL = Math.pow(2, 1 / F.b) - 1, dblT = Math.pow(2, 1 / PL_B) - 1;
-    setHtml('ylFitRead', 'Through the ' + D.n + ' completed years from ' + FIT_FROM + ', the line&rsquo;s slope is <strong>' + F.b.toFixed(2) + '</strong>, and it accounts for ' + (F.r2 * 100).toFixed(1) +
-      '% of the variation in the lows&rsquo; logarithms (R&sup2;). It doubles each time bitcoin&rsquo;s age grows by ' + (dblL * 100).toFixed(1) + '%; the Power Law trend doubles each time it grows by ' + (dblT * 100).toFixed(1) + '%.');
-  }
-  function renderStepRead(D) {
-    var inB = D.res.filter(function (r) { return r.mult < BAND; }), out = D.res.filter(function (r) { return r.mult >= BAND; });
-    var lo = Math.min.apply(null, inB.map(function (r) { return r.mult; })), hi = Math.max.apply(null, inB.map(function (r) { return r.mult; }));
-    var p1 = 'In ' + inB.length + ' of the ' + D.n + ' completed years the low sat between ' + fx(lo) + ' and ' + fx(hi) + ' the trend; the median is ' + fx(D.medMult) + '.' +
-      (out.length ? ' The other ' + word(out.length) + ' sat higher: ' + list(out.map(function (r) { return r.year + ' at ' + fx(r.mult); })) + '.' : '');
-    var db = D.F.b - PL_B, per = Math.pow(2, db) - 1, p2;
-    if (Math.abs(per) < 0.01) p2 = 'The line&rsquo;s slope, ' + D.F.b.toFixed(2) + ', matches the trend&rsquo;s ' + PL_B.toFixed(2) + ': across the record the lows have kept pace with the trend, neither gaining on it nor falling behind.';
-    else if (Math.abs(per) < 0.1) p2 = 'The line&rsquo;s slope, ' + D.F.b.toFixed(2) + ', is within ' + Math.abs(db).toFixed(2) + ' of the trend&rsquo;s ' + PL_B.toFixed(2) + '. At that difference the lows ' + (db > 0 ? 'gain' : 'lose') + ' about ' + pct(per) +
-      ' on the trend each time bitcoin&rsquo;s age doubles, which is small beside the swing of a single year: across the record the lows have kept pace with the trend.';
-    else p2 = 'The line&rsquo;s slope, ' + D.F.b.toFixed(2) + ', differs from the trend&rsquo;s ' + PL_B.toFixed(2) + ' by ' + Math.abs(db).toFixed(2) + ': the lows have been ' + (db > 0 ? 'gaining on' : 'falling behind') + ' the trend, by about ' + pct(per) + ' each time bitcoin&rsquo;s age doubles.';
-    if (D.withYtd) p2 += ' Counting ' + D.ytd.year + '&rsquo;s low so far, the slope is ' + D.withYtd.b.toFixed(2) + '.';
-    var p3 = '';
-    var y = D.ytd;
-    if (y) {
-      var sorted = D.res.slice().sort(function (a, b) { return a.mult - b.mult; });
-      if (y.mult < sorted[0].mult - 1e-9) {
-        p3 = y.year + '&rsquo;s low so far sits at <strong>' + fx(y.mult) + '</strong> the trend, ' + (y.mult < PL_FLOOR ? 'below the floor and ' : '') + 'lower than any year&rsquo;s low since ' + FIT_FROM +
-          '. The lowest before it: ' + list(sorted.slice(0, 2).map(function (r) { return r.year + ' at ' + fx(r.mult); })) + '.';
-      } else {
-        var rank = sorted.filter(function (r) { return r.mult < y.mult; }).length;
-        p3 = y.year + '&rsquo;s low so far sits at <strong>' + fx(y.mult) + '</strong> the trend' + (y.mult < PL_FLOOR ? ', below the floor' : '') + '; ' + (rank === 1 ? 'one completed year&rsquo;s low sat lower.' : word(rank) + ' completed years&rsquo; lows sat lower.');
-      }
+  function renderHeadline() {
+    var A = D.A, E = D.E, last = A.last, t = A.today;
+    setText('ylR2', pct1(A.F.r2));
+    setHtml('ylR2Label', 'of the variation in the yearly lows explained by one line (R&sup2;), over ' + A.n + ' years');
+    setText('ylRise', pct(t.rise));
+    var a1 = E ? E.at[365] : [], up = stat(a1, function (g) { return g > 0; });
+    setText('ylEntryUp', isFinite(up) ? Math.round(up * 100) + '%' : '—');
+    setHtml('ylEntryUpLabel', 'of the ' + n0(a1.length) + ' days since ' + (E ? E.from.slice(0, 4) : '2016') + ' that closed at or below the line, and have a year since, were higher a year later');
+    setText('ylToday', signedPct(t.d));
+    setHtml('ylTodayLabel', 'the latest close (' + usd(last.close) + ', ' + mdyShort(last.iso) + ') against the line (' + usd(t.line) + ')');
+    var pos;
+    if (t.d < -NEAR) pos = '<strong>' + pct(t.d) + ' below</strong> the yearly-lows line, which stands at ' + usd(t.line) + ' that day.';
+    else if (t.d <= NEAR) pos = 'about on the yearly-lows line (' + signedPct(t.d) + '), which stands at ' + usd(t.line) + ' that day.';
+    else pos = '<strong>' + pct(t.d) + ' above</strong> the yearly-lows line, which stands at ' + usd(t.line) + ' that day.';
+    var v = 'On ' + mdy(last.iso) + ', bitcoin closed at <strong>' + usd(last.close) + '</strong>, ' + pos;
+    if (E) {
+      var med = LW.median(a1), open = entryOpen(E);
+      v += ' Since ' + mdy(E.from) + ', it has closed at or below the line on ' + n0(E.atDays) + ' days, in ' + word(E.episodes.length) + ' stretches. ' +
+        (up === 1 ? 'Every one of those days with a year since was followed by a higher price a year later' : Math.round(up * 100) + '% of those days with a year since were followed by a higher price a year later') +
+        ', by a median of ' + bigPct(med) + '.';
+      if (open && LW.ageOfIso(last.iso) - LW.ageOfIso(open.from) < 365) v += ' The current stretch began on ' + mdy(open.from) + ' and has not yet run a year, so the record hasn&rsquo;t tested it.';
+      else if (open) v += ' The current stretch began on ' + mdy(open.from) + '.';
     }
-    setHtml('ylStepRead', '<p class="yl-read">' + p1 + '</p><p class="yl-read">' + p2 + '</p>' + (p3 ? '<p class="yl-read">' + p3 + '</p>' : ''));
+    setHtml('ylVerdict', v);
+    setHtml('ylSource', sourceText());
   }
-  function renderTypical(D) {
-    var below = D.res.filter(function (r) { return r.d < 0; }), above = D.res.filter(function (r) { return r.d >= 0; });
-    var deep = below.reduce(function (m, r) { return r.d < m.d ? r : m; }, below[0]);
-    var deepYears = below.filter(function (r) { return Math.abs(r.d - deep.d) < 0.01; }).map(function (r) { return r.year; });
-    var high = above.reduce(function (m, r) { return r.d > m.d ? r : m; }, above[0]);
-    var age = S.lastIso ? ageOf(S.lastIso) : D.res[D.res.length - 1].day, onDate = S.lastIso ? mdy(S.lastIso) : null;
-    var t = 'In ' + below.length + ' of the ' + D.n + ' completed years the low came in below the line, by as much as ' + pct(deep.d) + ' (' + list(deepYears.map(String)) + '). ' +
-      (above.length ? 'In the other ' + word(above.length) + ' it came in above, by as much as ' + pct(high.d) + ' (' + high.year + ').' : '');
-    setHtml('ylTypicalRead', t);
-    setHtml('ylTwoLines', 'The floor and this line answer different questions. The floor, ' + fx(PL_FLOOR) + ' the trend, is the line price has rarely closed below. The yearly-lows line marks where a year&rsquo;s lowest close has typically landed: ' +
-      fx(D.F.at(age) / plPrice(age)) + ' the trend' + (onDate ? ' as of ' + onDate : '') + ', about half again above the floor.');
-  }
-  function renderTable(D) {
-    var body = $('ylTableBody'); if (!body) return;
-    var rows = D.res.map(function (r) {
-      return '<tr><td>' + r.year + '</td><td class="num"><strong>' + usdCell(r.low) + '</strong></td><td>' + mdyShort(r.iso) + '</td><td class="num yl-sm-hide">' + usdCell(r.line) + '</td><td class="num">' + signedPct(r.d) +
-        '</td><td class="num">' + fx(r.mult) + '</td><td class="yl-sm-hide">' + (YearlyLows.SOURCES[r.src] ? YearlyLows.SOURCES[r.src].name : r.src) + (r.live ? ' (read live)' : '') + '</td></tr>';
-    });
-    if (D.ytd) {
-      var y = D.ytd;
-      rows.push('<tr class="is-ytd"><td>' + y.year + ' so far</td><td class="num"><strong>' + usdCell(y.low) + '</strong></td><td>' + mdyShort(y.iso) + '</td><td class="num yl-sm-hide">' + usdCell(y.line) + '</td><td class="num">' + signedPct(y.d) +
-        '</td><td class="num">' + fx(y.mult) + '</td><td class="yl-sm-hide">' + (S.status === 'live' ? S.provider + ', live' : S.status === 'qa' ? 'QA pin' : S.provider + ', stored') + '</td></tr>');
-    }
-    body.innerHTML = rows.join('');
+
+  // ── the explorer ──
+  function renderFitRead() {
+    var A = X, sp = S.spec, done = A.W.done;
+    if (!A.F) { setHtml('ylFitRead', 'Too few completed windows to fit a line. Choose a shorter window.'); $('ylFew').hidden = true; return; }
+    var first = done[0], lastW = done[done.length - 1];
+    var worstW = done.reduce(function (m, w) { var d = w.low.close / A.F.at(w.low.day) - 1; return Math.abs(d) > Math.abs(m.d) ? { w: w, d: d } : m; }, { w: null, d: 0 });
+    var t = A.n + ' completed windows of ' + lenLabel(sp) + (sp.kind === 'cal' ? ', starting in ' + MONTHS_LONG[sp.off % 12] : (sp.off ? ', offset ' + n0(sp.off) + ' blocks' : '')) +
+      ', from ' + mdy(first.first.iso) + ' to ' + mdy(lastW.lastRow.iso) + '. The line through their lows: slope <strong>' + A.F.b.toFixed(2) + '</strong>, R&sup2; <strong>' + pct1(A.F.r2) +
+      '</strong>, rising <strong>' + pct(A.today.rise) + '</strong> over the next year. The furthest any low sat from it: ' + pct(worstW.d) + (worstW.d < 0 ? ' below' : ' above') + ' (' + winLabel(worstW.w, sp) + ').';
+    if (A.cur) t += ' The window in progress: its lowest close so far, ' + usd(A.cur.low.close) + ' on ' + mdy(A.cur.low.iso) + ', is ' + (Math.abs(A.cur.d) <= NEAR ? 'about on the line (' + signedPct(A.cur.d) + ').' : pct(A.cur.d) + (A.cur.d < 0 ? ' below the line.' : ' above the line.'));
+    setHtml('ylFitRead', t);
+    var few = $('ylFew');
+    if (A.n < FEW) { few.hidden = false; few.textContent = 'Only ' + word(A.n) + ' completed windows. With this few points, a high R² says little: almost any line fits three or four.'; }
+    else few.hidden = true;
   }
 
   // ── charts ──
@@ -226,16 +172,16 @@
   function logYearTicks(axis) {
     var w = Math.max(240, (axis.chart.width || 800) - 70), minGap = 44 / w;
     var lmin = Math.log(axis.min), span = Math.log(axis.max) - lmin, kept = [], lastP = Infinity;
-    var y0 = +isoOfAge(axis.min).slice(0, 4), y1 = +isoOfAge(axis.max).slice(0, 4);
+    var y0 = +LW.isoOfAge(axis.min).slice(0, 4), y1 = +LW.isoOfAge(axis.max).slice(0, 4);
     for (var y = y1; y >= y0; y--) {
-      var a = ageOf(y + '-01-01');
+      var a = LW.ageOfIso(y + '-01-01');
       if (a < axis.min || a > axis.max) continue;
       var p = (Math.log(a) - lmin) / span;
       if (lastP - p >= minGap) { kept.push({ value: a }); lastP = p; }
     }
     axis.ticks = kept.reverse();
   }
-  function yearLabel(v) { return isoOfAge(v).slice(0, 4); }
+  function yearLabel(v) { return LW.isoOfAge(v).slice(0, 4); }
   function priceTick(v) {
     var l = Math.log10(v);
     if (Math.abs(l - Math.round(l)) > 1e-6) return '';
@@ -244,8 +190,8 @@
     if (v >= 1) return '$' + Math.round(v);
     return '$' + v.toFixed(1);
   }
-  function halfDecadeUp(v) { return Math.pow(10, Math.ceil(Math.log10(v) * 2) / 2); }
-  function halfDecadeDown(v) { return Math.pow(10, Math.floor(Math.log10(v) * 2) / 2); }
+  function decDown(v) { return Math.pow(10, Math.floor(Math.log10(v))); }
+  function decUp(v) { return Math.pow(10, Math.ceil(Math.log10(v))); }
   function baseOpts(yTitle) {
     var grid = css('--yl-grid', 'rgba(255,255,255,.05)'), muted = css('--text-muted', '#877e6f'), dim = css('--text-dim', '#908880');
     return {
@@ -259,18 +205,13 @@
       },
       scales: {
         x: { type: 'logarithmic', afterBuildTicks: logYearTicks, ticks: { color: muted, font: { size: 11 }, callback: yearLabel, autoSkip: false, maxRotation: 0 }, grid: { color: grid },
-             title: { display: true, text: 'Bitcoin’s age (log scale), marked at each 1 January', color: muted, font: { size: 10 } } },
+             title: { display: true, text: 'Bitcoin’s age (log scale), marked at each January 1', color: muted, font: { size: 10 } } },
         y: { type: 'logarithmic', ticks: { color: muted, font: { size: 11 }, callback: priceTick }, grid: { color: grid },
              title: { display: true, text: yTitle, color: muted, font: { size: 10 } } }
       }
     };
   }
-  function linePts(fn, x0, x1) {
-    var out = [];
-    for (var a = x0; a < x1; a *= 1.012) out.push({ x: a, y: fn(a) });
-    out.push({ x: x1, y: fn(x1) });
-    return out;
-  }
+  function linePts(fn, x0, x1) { var out = []; for (var a = x0; a < x1; a *= 1.012) out.push({ x: a, y: fn(a) }); out.push({ x: x1, y: fn(x1) }); return out; }
   function pulsePlugin(getXY, live) {
     return { id: 'ylPulse', afterRender: function (chart) {
       var el = $('ylPulse'), p = getXY(); if (!el || !p) return;
@@ -279,271 +220,273 @@
       el.style.left = x + 'px'; el.style.top = y + 'px'; el.classList.add('is-visible'); el.classList.toggle('is-static', !live());
     } };
   }
-  function lowLines(r, F) {
-    var l = F.at(r.day);
-    return ['Lowest close ' + usd(r.low) + ' on ' + mdyShort(r.iso), 'The line that day ' + usd(l) + ' (' + signedPct(r.low / l - 1) + ')', fx(r.low / plPrice(r.day)) + ' the Power Law trend'];
-  }
 
-  function renderLines(D) {
+  function renderMain() {
     var cv = $('ylLinesChart'); if (!cv || typeof Chart === 'undefined') return;
-    var endYear = D.ytd ? D.ytd.year : D.last;
-    var x0 = ageOf(FIT_FROM + '-01-01') - 45, x1 = ageOf((endYear + 1) + '-01-01') + 20;
-    var lows = D.res.map(function (r) { return { x: r.day, y: r.low, r: r }; });
-    var ds = [
-      { label: 'Lowest close of the year', data: lows, type: 'scatter', backgroundColor: css('--yl-btc', '#F7931A'), borderColor: css('--yl-btc', '#F7931A'), pointRadius: 4.5, pointHoverRadius: 6.5, order: 1, isLow: true, pointStyle: 'circle' },
-      { label: 'Yearly-lows line (fit ' + D.F.from + '–' + D.F.to + ')', data: linePts(D.F.at, x0, x1), type: 'line', borderColor: css('--yl-line', '#f2c46b'), borderWidth: 1.8, borderDash: [7, 4], pointRadius: 0, order: 3, pointStyle: 'line' },
-      { label: 'Power Law trend', data: linePts(plPrice, x0, x1), type: 'line', borderColor: css('--yl-trend', 'rgba(224,148,34,.55)'), borderWidth: 1, pointRadius: 0, order: 4, pointStyle: 'line' },
-      { label: 'Floor (' + fx(PL_FLOOR) + ' trend)', data: linePts(function (a) { return PL_FLOOR * plPrice(a); }, x0, x1), type: 'line', borderColor: css('--yl-floor', 'rgba(192,96,58,.8)'), borderWidth: 1, borderDash: [2, 3], pointRadius: 0, order: 5, pointStyle: 'line' }
-    ];
-    if (D.ytd) ds.splice(1, 0, { label: D.ytd.year + ' so far', data: [{ x: D.ytd.day, y: D.ytd.low, r: D.ytd, ytd: true }], type: 'scatter', backgroundColor: 'transparent', borderColor: css('--yl-ytd', '#F7931A'), borderWidth: 2, pointRadius: 6.5, pointHoverRadius: 8, order: 0, isLow: true, pointStyle: 'circle' });
-    if (S.last && S.lastIso) ds.push({ label: 'Latest close', data: [{ x: ageOf(S.lastIso), y: S.last, latest: true }], type: 'scatter', pointRadius: 0, pointHoverRadius: 6, pointHitRadius: 12, hideInLegend: true, isLow: true });
-    var opt = baseOpts('Lowest daily close, USD (log scale)');
+    var A = X, sp = S.spec, last = A.last, done = A.W.done;
+    var x0 = (done.length ? done[0].first.day : LW.ageOfIso(LW.CAL_FROM)) - 45, x1 = last.day + 120;
+    var lows = done.map(function (w) { return { x: w.low.day, y: w.low.close, w: w }; });
+    var ds = [{ label: 'Lowest close of each window', data: lows, type: 'scatter', backgroundColor: css('--yl-btc', '#F7931A'), borderColor: css('--yl-btc', '#F7931A'), pointRadius: lows.length > 30 ? 3 : 4.5, pointHoverRadius: 6.5, order: 1, tip: 'low', pointStyle: 'circle' }];
+    if (A.cur) ds.push({ label: 'Window in progress, so far', data: [{ x: A.cur.low.day, y: A.cur.low.close, w: A.cur.w, cur: true }], type: 'scatter', backgroundColor: 'transparent', borderColor: css('--yl-ytd', '#F7931A'), borderWidth: 2, pointRadius: 6.5, pointHoverRadius: 8, order: 0, tip: 'low', pointStyle: 'circle' });
+    if (A.F) ds.push({ label: 'The line through the lows', data: linePts(A.F.at, x0, x1), type: 'line', borderColor: css('--yl-line', '#f2c46b'), borderWidth: 1.8, borderDash: [7, 4], pointRadius: 0, order: 3, pointStyle: 'line' });
+    if (S.showHighs && A.FH) {
+      ds.push({ label: 'Highest close of each window', data: done.map(function (w) { return { x: w.high.day, y: w.high.close, w: w, hi: true }; }), type: 'scatter', backgroundColor: 'transparent', borderColor: css('--yl-high', 'rgba(242,238,232,.6)'), borderWidth: 1.4, pointRadius: 4, pointHoverRadius: 6, order: 2, tip: 'high', pointStyle: 'rectRot' });
+      ds.push({ label: 'The line through the highs', data: linePts(A.FH.at, x0, x1), type: 'line', borderColor: css('--yl-high', 'rgba(242,238,232,.6)'), borderWidth: 1, borderDash: [2, 4], pointRadius: 0, order: 4, pointStyle: 'line' });
+    }
+    if (S.showTrend) {
+      ds.push({ label: 'Power Law trend', data: linePts(plPrice, x0, x1), type: 'line', borderColor: css('--yl-trend', 'rgba(224,148,34,.55)'), borderWidth: 1, pointRadius: 0, order: 5, pointStyle: 'line' });
+      ds.push({ label: 'Floor (0.42× trend)', data: linePts(floorAt, x0, x1), type: 'line', borderColor: css('--yl-floor', 'rgba(192,96,58,.8)'), borderWidth: 1, borderDash: [2, 3], pointRadius: 0, order: 6, pointStyle: 'line' });
+    }
+    ds.push({ label: 'Latest close', data: [{ x: last.day, y: last.close, latest: true }], type: 'scatter', pointRadius: 0, pointHoverRadius: 6, pointHitRadius: 12, hideInLegend: true, tip: 'latest' });
+    var opt = baseOpts('Daily close, USD (log scale)');
     opt.scales.x.min = x0; opt.scales.x.max = x1;
-    opt.scales.y.min = halfDecadeDown(D.res[0].low * 0.8);
-    opt.scales.y.max = halfDecadeUp(plPrice(x1) * 1.05);
-    opt.plugins.tooltip.filter = function (it) { return !!it.dataset.isLow; };
-    opt.plugins.tooltip.callbacks = {
-      title: function (it) { var p = it[0].raw; return p.latest ? 'Latest close' : p.ytd ? p.r.year + ' so far' : String(p.r.year); },
-      label: function (it) {
-        var p = it.raw;
-        if (p.latest) { var a = ageOf(S.lastIso), l = D.F.at(a); return [usd(S.last) + ' on ' + mdyShort(S.lastIso), 'The line that day ' + usd(l) + ' (' + signedPct(S.last / l - 1) + ')', fx(S.last / plPrice(a)) + ' the Power Law trend']; }
-        return lowLines(p.r, D.F);
-      }
-    };
-    if (charts.lines) charts.lines.destroy();
-    charts.lines = new Chart(cv, { type: 'scatter', data: { datasets: ds }, options: opt,
-      plugins: [pulsePlugin(function () { return S.last && S.lastIso && { x: ageOf(S.lastIso), y: S.last }; }, function () { return S.status === 'live'; })] });
-  }
-
-  function renderMult(D) {
-    var cv = $('ylMultChart'); if (!cv || typeof Chart === 'undefined') return;
-    var items = D.res.map(function (r) { return { label: String(r.year), v: r.mult, r: r, ytd: false }; });
-    if (D.ytd) items.push({ label: D.ytd.year + '*', v: D.ytd.mult, r: D.ytd, ytd: true });
-    var bar = css('--yl-bar', 'rgba(224,148,34,.42)'), edge = css('--yl-bar-edge', 'rgba(224,148,34,.75)');
-    var ds = [
-      { type: 'bar', label: 'Lowest close ÷ trend that day', data: items.map(function (i) { return i.v; }),
-        backgroundColor: items.map(function (i) { return i.ytd ? 'transparent' : bar; }), borderColor: edge,
-        borderWidth: items.map(function (i) { return i.ytd ? 1.6 : 0; }), order: 2 },
-      { type: 'line', label: 'Median of the completed years (' + fx(D.medMult) + ')', data: items.map(function () { return D.medMult; }), borderColor: css('--yl-median', 'rgba(242,238,232,.55)'), borderWidth: 1.2, borderDash: [6, 4], pointRadius: 0, order: 1, pointStyle: 'line' },
-      { type: 'line', label: 'Floor (' + fx(PL_FLOOR) + ')', data: items.map(function () { return PL_FLOOR; }), borderColor: css('--yl-floor', 'rgba(192,96,58,.8)'), borderWidth: 1.2, borderDash: [2, 3], pointRadius: 0, order: 1, pointStyle: 'line' }
-    ];
-    var opt = baseOpts('Multiple of the Power Law trend');
-    var muted = css('--text-muted', '#877e6f');
-    opt.scales.x = { type: 'category', grid: { display: false }, ticks: { color: muted, font: { size: 11 }, autoSkip: false, maxRotation: 0,
-      // Narrow: every second (or, on a phone, every third) year, counted back
-      // from the latest, so the last bar is always labelled.
-      callback: function (v, i) { var w = this.chart.width || 800, step = w < 420 ? 3 : w < 560 ? 2 : 1; return (items.length - 1 - i) % step ? '' : items[i].label; } } };
-    opt.scales.y = { type: 'linear', min: 0, max: Math.max(2, Math.ceil(Math.max.apply(null, items.map(function (i) { return i.v; })) * 4) / 4 + 0.25),
-      grid: { color: css('--yl-grid', 'rgba(255,255,255,.05)') }, ticks: { color: muted, font: { size: 11 }, stepSize: 0.25, callback: function (v) { return Math.abs(v * 2 - Math.round(v * 2)) < 1e-9 ? v.toFixed(1) + '×' : ''; } },
-      title: { display: true, text: 'Multiple of the Power Law trend', color: muted, font: { size: 10 } } };
-    opt.interaction = { mode: 'index', intersect: false };
-    opt.plugins.tooltip.filter = function (it) { return it.datasetIndex === 0; };
-    opt.plugins.tooltip.callbacks = {
-      title: function (it) { var i = items[it[0].dataIndex]; return i.ytd ? i.r.year + ' so far' : i.label; },
-      label: function (it) { var i = items[it.dataIndex]; return [fx(i.v) + ' the trend', 'Lowest close ' + usd(i.r.low) + ' on ' + mdyShort(i.r.iso)]; }
-    };
-    if (charts.mult) charts.mult.destroy();
-    charts.mult = new Chart(cv, { type: 'bar', data: { labels: items.map(function (i) { return i.label; }), datasets: ds }, options: opt });
-    setText('ylMultYtdNote', D.ytd ? '* ' + D.ytd.year + ' so far, outlined: the year is not over.' : '');
-  }
-
-  // ── did the line give the next year's low ──
-  function walkOf(D, Y) { return D.walk.filter(function (w) { return w.year === Y; })[0] || D.walk[D.walk.length - 1]; }
-  function renderChips(D) {
-    var box = $('ylYears'); if (!box) return;
-    var html = '<span class="yl-years-label">Year:</span>' + D.walk.map(function (w) {
-      var on = w.year === S.sel;
-      return '<button type="button" class="yl-chip' + (on ? ' is-active' : '') + '" data-year="' + w.year + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + w.year + (w.ytd ? '*' : '') + '</button>';
-    }).join('');
-    box.innerHTML = html;
-  }
-  function renderWalk(D) {
-    var w = walkOf(D, S.sel), Y = w.year;
-    setText('ylWalkTitle', Y + (w.ytd ? ' so far' : '') + ': the line through ' + FIT_FROM + '–' + (Y - 1));
-    var tense = w.ytd ? 'is' : 'was';
-    var rel = Math.abs(w.d) < 0.005 ? 'on the line' : pct(w.d) + (w.d < 0 ? ' below it' : ' above it');
-    setHtml('ylWalkRead', 'Fitted through ' + FIT_FROM + '–' + (Y - 1) + ', the line stood at <strong>' + usd(w.call) + '</strong> on January 1, ' + Y + '. ' + Y + '&rsquo;s lowest close' + (w.ytd ? ' so far' : '') + ' ' + tense +
-      ' <strong>' + usd(w.low) + '</strong>, on ' + md(w.iso) + ': ' + rel + '.');
-    var cv = $('ylWalkChart'); if (!cv || typeof Chart === 'undefined') return;
-    var x0 = ageOf(FIT_FROM + '-01-01') - 45, x1 = ageOf((Y + 1) + '-01-01') + 10, jan = ageOf(Y + '-01-01');
-    var used = D.res.filter(function (r) { return r.year < Y; }).map(function (r) { return { x: r.day, y: r.low, r: r }; });
-    var ds = [
-      { label: 'Years used for the fit', data: used, type: 'scatter', backgroundColor: css('--yl-used', 'rgba(143,179,201,.75)'), borderColor: css('--yl-used', 'rgba(143,179,201,.75)'), pointRadius: 4, pointHoverRadius: 6, order: 2, pointStyle: 'circle', tip: 'used' },
-      { label: 'The line through ' + FIT_FROM + '–' + (Y - 1), data: linePts(w.fit.at, x0, x1), type: 'line', borderColor: css('--yl-call', '#8fb3c9'), borderWidth: 1.6, borderDash: [7, 4], pointRadius: 0, order: 3, pointStyle: 'line' },
-      { label: 'Its value on January 1, ' + Y, data: [{ x: jan, y: w.call }], type: 'scatter', backgroundColor: 'transparent', borderColor: css('--yl-call', '#8fb3c9'), borderWidth: 2, pointRadius: 7, pointHoverRadius: 8.5, order: 1, pointStyle: 'circle', tip: 'call' },
-      { label: Y + '’s lowest close' + (w.ytd ? ' so far' : ''), data: [{ x: w.day, y: w.low }], type: 'scatter', backgroundColor: w.ytd ? 'transparent' : css('--yl-btc', '#F7931A'), borderColor: css('--yl-btc', '#F7931A'), borderWidth: 2, pointRadius: 6, pointHoverRadius: 7.5, order: 0, pointStyle: 'circle', tip: 'actual' }
-    ];
-    var opt = baseOpts('Lowest daily close, USD (log scale)');
-    opt.scales.x.min = x0; opt.scales.x.max = x1;
-    opt.scales.y.min = halfDecadeDown(D.res[0].low * 0.8);
-    opt.scales.y.max = halfDecadeUp(Math.max(w.call, w.low, w.fit.at(x1)) * 1.1);
+    var lo = done.length ? Math.min.apply(null, done.map(function (w) { return w.low.close; })) : 0.2;
+    var hi = Math.max(S.showHighs && done.length ? Math.max.apply(null, done.map(function (w) { return w.high.close; })) : 0, A.F ? A.F.at(x1) : 0, last.close, S.showTrend ? plPrice(x1) : 0);
+    opt.scales.y.min = decDown(lo * 0.8); opt.scales.y.max = decUp(hi * 1.2);
     opt.plugins.tooltip.filter = function (it) { return !!it.dataset.tip; };
     opt.plugins.tooltip.callbacks = {
-      title: function (it) { var t = it[0].dataset.tip; return t === 'used' ? String(it[0].raw.r.year) : t === 'call' ? 'January 1, ' + Y : Y + (w.ytd ? ' so far' : ''); },
+      title: function (it) { var p = it[0].raw; return p.latest ? 'Latest close' : (p.cur ? 'In progress: ' : '') + winLabel(p.w, sp); },
       label: function (it) {
-        var t = it.dataset.tip;
-        if (t === 'used') return ['Lowest close ' + usd(it.raw.r.low) + ' on ' + mdyShort(it.raw.r.iso)];
-        if (t === 'call') return ['The line through ' + FIT_FROM + '–' + (Y - 1) + ': ' + usd(w.call)];
-        return ['Lowest close ' + usd(w.low) + ' on ' + mdyShort(w.iso), signedPct(w.d) + ' against the line’s January 1 value'];
+        var p = it.raw;
+        if (p.latest) { var l = A.F ? A.F.at(last.day) : NaN; return [usd(last.close) + ' on ' + mdyShort(last.iso)].concat(A.F ? ['The line that day ' + usd(l) + ' (' + signedPct(last.close / l - 1) + ')'] : []); }
+        var r = p.hi ? p.w.high : p.w.low, F = p.hi ? A.FH : A.F;
+        var out = [(p.hi ? 'Highest close ' : 'Lowest close ') + usd(r.close) + ' on ' + mdyShort(r.iso)];
+        if (F) out.push('Its line that day ' + usd(F.at(r.day)) + ' (' + signedPct(r.close / F.at(r.day) - 1) + ')');
+        return out;
       }
     };
-    if (charts.walk) charts.walk.destroy();
-    charts.walk = new Chart(cv, { type: 'scatter', data: { datasets: ds }, options: opt });
-  }
-  function renderWalkTable(D) {
-    var body = $('ylWalkBody'); if (!body) return;
-    body.innerHTML = D.walk.map(function (w) {
-      return '<tr' + (w.year === S.sel ? ' class="is-on"' : '') + (w.ytd ? ' data-ytd="1"' : '') + '><td>' + w.year + (w.ytd ? ' so far' : '') + '</td><td class="yl-sm-hide">' + FIT_FROM + '–' + (w.year - 1) + '</td><td class="num">' + usdCell(w.call) +
-        '</td><td class="num"><strong>' + usdCell(w.low) + '</strong></td><td class="num">' + signedPct(w.d) + '</td></tr>';
-    }).join('');
-  }
-  function renderWalkSum(D) {
-    var C = D.walk.filter(function (w) { return !w.ytd; });
-    if (!C.length) { setHtml('ylWalkSum', ''); return; }
-    var med = median(C.map(function (w) { return Math.abs(w.d); }));
-    var below = C.filter(function (w) { return w.d < 0; }).length;
-    var hi = C.reduce(function (m, w) { return w.d > m.d ? w : m; }), lo = C.reduce(function (m, w) { return w.d < m.d ? w : m; });
-    var y = D.walk.filter(function (w) { return w.ytd; })[0];
-    setHtml('ylWalkSum', 'Across the ' + C.length + ' completed years from ' + WALK_FROM + ', the line missed the year&rsquo;s low by a median of <strong>' + pct(med) + '</strong>. The low came in below it in ' + word(below) + ' and above it in ' + word(C.length - below) +
-      '. The widest misses: ' + hi.year + ', ' + pct(hi.d) + ' above, and ' + lo.year + ', ' + pct(lo.d) + ' below.' +
-      (y ? ' ' + y.year + ' so far: ' + pct(y.d) + (y.d < 0 ? ' below.' : ' above.') : ''));
+    if (charts.main) charts.main.destroy();
+    charts.main = new Chart(cv, { type: 'scatter', data: { datasets: ds }, options: opt,
+      plugins: [pulsePlugin(function () { return { x: last.day, y: last.close }; }, function () { return S.status === 'live'; })] });
+    setText('ylMainTitle', 'Bitcoin’s lows against its age: windows of ' + lenLabel(sp));
   }
 
-  // ── if next year's low lands on the line (conditional, framed as one) ──
-  function renderNext(D) {
-    var y = D.ytd;
-    if (!y) {
-      setText('ylNextTitle', 'If next year’s low lands on the line');
-      setHtml('ylNext', '<div class="yl-next-item"><p>Once ' + S.curYear + '&rsquo;s first daily close completes, this section gives the line&rsquo;s value for January 1, ' + (S.curYear + 1) + '.</p></div>');
-      return;
+  function renderAhead() {
+    var A = D.A, F = A.F, last = A.last, done = A.W.done; if (!F) return;
+    var y0 = +last.iso.slice(0, 4) + 1, rows = [], prev = null;
+    for (var y = y0; y <= y0 + AHEAD; y++) {
+      var d = LW.ageOfIso(y + '-01-01'), v = F.at(d);
+      rows.push({ y: y, d: d, v: v, rise: prev ? v / prev - 1 : F.at(d) / F.at(LW.ageOfIso((y - 1) + '-01-01')) - 1 }); prev = v;
     }
-    var nx = y.year + 1, W = D.withYtd, val = W.at(ageOf(nx + '-01-01')), n = D.n;
-    setText('ylNextTitle', 'If ' + nx + '’s low lands on the line');
-    var items = [];
-    items.push(['The line&rsquo;s value', 'Refitted through every year to date, with ' + y.year + '&rsquo;s lowest close so far (' + usd(y.low) + ') counted as its low, the line stands at <strong>' + usd(val) + '</strong> on January 1, ' + nx +
-      '. A lower close before the year ends would lower it.' + (nx === FRED.year ? ' Fred Krueger&rsquo;s chart reads about ' + FRED.value + '.' : '')]);
-    var eq = D.res.filter(function (r) { return r.low >= r.first - 1e-9; }), others = D.res.filter(function (r) { return r.low < r.first - 1e-9; });
-    var drops = D.res.map(function (r) { return 1 - r.low / r.first; }), od = others.map(function (r) { return 1 - r.low / r.first; });
-    var need = '';
-    if (S.last && S.lastIso) {
-      var rel = val / S.last - 1;
-      need = rel > 0 ? ', ' + pct(rel) + ' above the latest close (' + usd(S.last) + ', ' + mdy(S.lastIso) + ')' : ', at or above where it closed on ' + mdy(S.lastIso) + ' (' + usd(S.last) + ')';
-    }
-    items.push(['What it would take', 'A year&rsquo;s lowest close can&rsquo;t be above its first close. For ' + nx + '&rsquo;s low to land on the line, bitcoin would have to close January 1, ' + nx + ' at ' + usd(val) + ' or more' + need +
-      ', and then close no lower all year. In the ' + n + ' completed years, the low matched the year&rsquo;s first close ' + (eq.length === 1 ? 'once' : word(eq.length) + ' times') + ' (' + list(eq.map(function (r) { return String(r.year); })) + '); in the others it came in ' +
-      pct(Math.min.apply(null, od)) + ' to ' + pct(Math.max.apply(null, od)) + ' lower. The median across all ' + n + ' is ' + pct(median(drops)) + '.']);
-    var all = D.res.concat([y]), near = [];
-    for (var k = 1; k < all.length; k++) {
-      if (all[k].first <= all[k - 1].low * NEAR_PREV) near.push({ year: all[k].year, rel: all[k].low / all[k - 1].low - 1, ytd: all[k] === y });
-    }
-    if (near.length) {
-      var t = cap(word(near.length)) + ' year' + (near.length === 1 ? '' : 's') + ' opened within 25% of the year before&rsquo;s lowest close. ' +
-        (near.length === 1 ? 'Its low, against the year before&rsquo;s: ' : 'Their lows, against the year before&rsquo;s: ') +
-        near.map(function (w) { return w.year + (w.ytd ? ' so far' : '') + ', ' + pct(w.rel) + (w.rel < 0 ? ' below' : ' above'); }).join('; ') + '.';
-      if (S.last && S.lastIso) {
-        var r2 = S.last / y.low - 1;
-        t += ' On ' + mdy(S.lastIso) + ', bitcoin closed ' + (r2 < 0.0005 ? 'at ' + y.year + '&rsquo;s low.' : pct(r2) + ' above ' + y.year + '&rsquo;s low.');
+    setHtml('ylAheadBody', rows.map(function (r) { return '<tr><td>' + r.y + '</td><td class="num"><strong>' + usdCell(r.v) + '</strong></td><td class="num">' + signedPct(r.rise) + '</td></tr>'; }).join(''));
+    var first = rows[0], lastR = rows[rows.length - 1], cagr = Math.pow(lastR.v / first.v, 1 / (lastR.y - first.y)) - 1;
+    var t = A.today;
+    setHtml('ylAheadRead', 'A price that did no better than the lows line would rise <strong>' + pct(t.rise) + '</strong> over the next year, and <strong>' + pct(cagr) + ' a year</strong> on average from January 1, ' + first.y +
+      ' to January 1, ' + lastR.y + ', when the line reaches ' + usd(lastR.v) + '. Its yearly rise falls from ' + pct(t.rise) + ' over the year ahead to ' + pct(lastR.rise) + ' in the year to January 1, ' + lastR.y + '. On ' + mdy(last.iso) + ', bitcoin closed ' +
+      (Math.abs(t.d) <= NEAR ? 'about on the line.' : pct(t.d) + (t.d < 0 ? ' below the line.' : ' above the line.')));
+    var cv = $('ylAheadChart'); if (!cv || typeof Chart === 'undefined') return;
+    var x0 = done[0].first.day - 45, x1 = lastR.d + 60;
+    var ds = [
+      { label: 'Lowest close of each year', data: done.map(function (w) { return { x: w.low.day, y: w.low.close, w: w }; }), type: 'scatter', backgroundColor: css('--yl-btc', '#F7931A'), borderColor: css('--yl-btc', '#F7931A'), pointRadius: 4, pointHoverRadius: 6, order: 1, tip: 'low', pointStyle: 'circle' },
+      { label: 'The yearly-lows line', data: linePts(F.at, x0, last.day), type: 'line', borderColor: css('--yl-line', '#f2c46b'), borderWidth: 1.8, borderDash: [7, 4], pointRadius: 0, order: 3, pointStyle: 'line' },
+      { label: 'Carried forward', data: linePts(F.at, last.day, x1), type: 'line', borderColor: css('--yl-line', '#f2c46b'), borderWidth: 1.2, borderDash: [2, 4], pointRadius: 0, order: 3, pointStyle: 'line' },
+      { label: 'Its value each January 1', data: rows.map(function (r) { return { x: r.d, y: r.v, r: r }; }), type: 'scatter', backgroundColor: 'transparent', borderColor: css('--yl-line', '#f2c46b'), borderWidth: 1.6, pointRadius: 4, pointHoverRadius: 6, order: 2, tip: 'ahead', pointStyle: 'circle' },
+      { label: 'Latest close', data: [{ x: last.day, y: last.close }], type: 'scatter', backgroundColor: css('--yl-btc', '#F7931A'), borderColor: css('--text-bright', '#f2eee8'), borderWidth: 1.5, pointRadius: 5, pointHoverRadius: 7, order: 0, tip: 'latest', pointStyle: 'circle' }
+    ];
+    if (A.cur) ds.splice(1, 0, { label: 'This year so far', data: [{ x: A.cur.low.day, y: A.cur.low.close, w: A.cur.w, cur: true }], type: 'scatter', backgroundColor: 'transparent', borderColor: css('--yl-ytd', '#F7931A'), borderWidth: 2, pointRadius: 6, pointHoverRadius: 7.5, order: 0, tip: 'low', pointStyle: 'circle' });
+    var opt = baseOpts('Daily close, USD (log scale)');
+    opt.scales.x.min = x0; opt.scales.x.max = x1;
+    opt.scales.y.min = decDown(done[0].low.close * 0.8); opt.scales.y.max = decUp(lastR.v * 1.3);
+    opt.plugins.tooltip.filter = function (it) { return !!it.dataset.tip; };
+    opt.plugins.tooltip.callbacks = {
+      title: function (it) { var p = it[0].raw, k = it[0].dataset.tip; return k === 'ahead' ? 'January 1, ' + p.r.y : k === 'latest' ? 'Latest close' : (p.cur ? 'So far: ' : '') + p.w.start.slice(0, 4); },
+      label: function (it) {
+        var p = it.raw, k = it.dataset.tip;
+        if (k === 'ahead') return ['The line: ' + usd(p.r.v), signedPct(p.r.rise) + ' over the year before'];
+        if (k === 'latest') return [usd(last.close) + ' on ' + mdyShort(last.iso)];
+        return ['Lowest close ' + usd(p.w.low.close) + ' on ' + mdyShort(p.w.low.iso)];
       }
-      items.push(['Years that opened near a low', t]);
-    }
-    var atLow = W.at(y.day), total = val / y.low - 1, perYear = W.at(y.day + 365.25) / W.at(y.day) - 1;
-    if (y.low < atLow) {
-      var share = Math.log(atLow / y.low) / Math.log(val / y.low);
-      items.push(['The line&rsquo;s own rise', 'From ' + y.year + '&rsquo;s low to the line&rsquo;s value for January 1, ' + nx + ' is a rise of ' + pct(total) + '. ' +
-        (share > 0.55 ? 'Most of it' : share >= 0.45 ? 'About half of it' : 'Less than half of it') + ' is the gap below the line: on ' + md(y.iso) + ' the low sat ' + pct(y.low / atLow - 1) + ' under the refitted line. The rest is that line&rsquo;s own rise from then to January 1, ' +
-        pct(val / atLow - 1) + '. At bitcoin&rsquo;s age it rises about ' + pct(perYear) + ' a year.']);
-    } else {
-      items.push(['The line&rsquo;s own rise', y.year + '&rsquo;s low so far sits above the refitted line, so its value for ' + nx + ' is mostly the line&rsquo;s own rise: about ' + pct(perYear) + ' a year at bitcoin&rsquo;s age.']);
-    }
-    setHtml('ylNext', items.map(function (i) { return '<div class="yl-next-item"><div class="yl-next-k">' + i[0] + '</div><p>' + i[1] + '</p></div>'; }).join(''));
+    };
+    if (charts.ahead) charts.ahead.destroy();
+    charts.ahead = new Chart(cv, { type: 'scatter', data: { datasets: ds }, options: opt });
   }
 
-  // ── Fred Krueger's chart and this one ──
-  function renderFred(D) {
-    var rows = D.rows.filter(function (r) { return r.year < FRED.year; });
-    var y = D.ytd && D.ytd.year < FRED.year ? S.ytd : null;
-    var W = YearlyLows.fit(y ? rows.concat([y]) : rows), v = W.at(ageOf(FRED.year + '-01-01'));
-    var gainF = Math.pow(2, FRED.b - PL_B) - 1, gainW = Math.pow(2, W.b - PL_B) - 1;
-    var through = y ? y.year + '&rsquo;s low so far' : 'the years before ' + FRED.year;
-    setHtml('ylFredOne', 'Fitted through ' + through + ', as his is, this page&rsquo;s line gives <strong>' + usd(v) + '</strong> for January 1, ' + FRED.year + '. On the value for ' + FRED.year + ', the two agree.');
-    setHtml('ylFredTwo', 'They differ on the slope: ' + FRED.b.toFixed(2) + ' on his chart, ' + W.b.toFixed(2) + ' here' + (y ? ' (' + D.F.b.toFixed(2) + ' through the completed years alone)' : '') +
-      '. The slope decides one question: whether the lows are gaining on the trend, whose slope is ' + PL_B.toFixed(2) + '. At ' + FRED.b.toFixed(2) + ' they would gain about ' + pct(gainF) + ' on it each time bitcoin&rsquo;s age doubles; at ' + W.b.toFixed(2) + ', ' +
-      (Math.abs(gainW) < 0.01 ? 'less than 1%.' : (gainW > 0 ? 'about ' + pct(gainW) + '.' : 'they would lose about ' + pct(gainW) + '.')));
+  function renderAssets() {
+    var cv = $('ylAssetsChart'); if (!cv || typeof Chart === 'undefined' || charts.assets) return;
+    var muted = css('--text-muted', '#877e6f'), grid = css('--yl-grid', 'rgba(255,255,255,.05)'), btc = css('--yl-btc', '#F7931A'), other = css('--yl-asset', 'rgba(242,238,232,.55)');
+    var labels = { id: 'ylAssetLabels', afterDatasetsDraw: function (chart) {
+      var ctx = chart.ctx, meta = chart.getDatasetMeta(0); ctx.save(); ctx.font = '12px Inter, sans-serif'; ctx.textBaseline = 'middle';
+      meta.data.forEach(function (pt, i) {
+        var a = ASSETS[i], right = pt.x > chart.chartArea.right - 120;
+        ctx.fillStyle = a.btc ? btc : css('--text-dim', '#908880'); ctx.textAlign = right ? 'right' : 'left';
+        ctx.fillText(a.name + '  ' + a.rise.toFixed(1) + '% · ' + a.r2.toFixed(1) + '%', pt.x + (right ? -12 : 10), pt.y + a.dy);
+      });
+      ctx.restore();
+    } };
+    charts.assets = new Chart(cv, { type: 'scatter',
+      data: { datasets: [{ data: ASSETS.map(function (a) { return { x: a.r2, y: a.rise }; }), pointRadius: ASSETS.map(function (a) { return a.btc ? 8 : 6; }),
+        backgroundColor: ASSETS.map(function (a) { return a.btc ? btc : other; }), borderColor: ASSETS.map(function (a) { return a.btc ? btc : other; }) }] },
+      options: { responsive: true, maintainAspectRatio: false, animation: false, layout: { padding: { right: 8, top: 8 } },
+        plugins: { legend: { display: false }, tooltip: { backgroundColor: css('--yl-tip-bg', 'rgba(20,17,13,.95)'), borderColor: css('--yl-tip-border', 'rgba(224,148,34,.3)'), borderWidth: 1,
+          callbacks: { title: function (it) { return ASSETS[it[0].dataIndex].name; }, label: function (it) { var a = ASSETS[it.dataIndex]; return ['Line’s rise a year: ' + a.rise.toFixed(2) + '%', 'R²: ' + a.r2.toFixed(2) + '%']; } } } },
+        scales: {
+          x: { type: 'linear', min: 80, max: 100, grid: { color: grid }, ticks: { color: muted, callback: function (v) { return v + '%'; } }, title: { display: true, text: 'How tightly the lows fit their line (R²)', color: muted, font: { size: 10 } } },
+          y: { type: 'linear', min: 0, max: 40, grid: { color: grid }, ticks: { color: muted, stepSize: 10, callback: function (v) { return v + '%'; } }, title: { display: true, text: 'The line’s rise a year', color: muted, font: { size: 10 } } }
+        } },
+      plugins: [labels] });
   }
 
-  // ── URL: ?year= for the year tested (written on a pick only, omitted at the default) ──
-  function defaultYear(D) { return D.walk[D.walk.length - 1].year; }
-  function readYear(D) {
-    var m = /[?&]year=(\d{4})(?:&|$)/.exec(location.search), y = m ? +m[1] : null;
-    return y && D.walk.some(function (w) { return w.year === y; }) ? y : null;
+  // ── tables ──
+  function renderWinTable() {
+    var rises = [];
+    var body = WIN_TABLE.map(function (w) {
+      var sp = { kind: w.kind, len: w.len, off: 0 }, A = LW.analyse(S.rows, sp);
+      var offs = w.kind === 'cal' ? Array.apply(null, { length: Math.min(w.len, 12) }).map(function (_, i) { return i; }) : Array.apply(null, { length: 10 }).map(function (_, i) { return i * w.len / 10; });
+      var r2s = offs.map(function (o) { var B = LW.analyse(S.rows, { kind: w.kind, len: w.len, off: o }); return B.F && B.n >= 3 ? B.F.r2 : NaN; }).filter(isFinite);
+      if (A.F) rises.push(A.today.rise);
+      var on = specKey(sp) === specKey(S.spec);
+      return '<tr' + (on ? ' class="is-on"' : '') + '><td>' + lenShort(sp) + (isDefault(sp) ? ' (default)' : '') + '</td><td class="num">' + A.n + '</td><td class="num">' + (A.F ? A.F.b.toFixed(2) : '—') + '</td><td class="num"><strong>' + (A.F ? pct1(A.F.r2) : '—') +
+        '</strong></td><td class="num">' + (A.F ? pct(A.today.rise) : '—') + '</td><td class="num yl-sm-hide">' + pct1(Math.min.apply(null, r2s)) + '–' + pct1(Math.max.apply(null, r2s)) + '</td></tr>';
+    }).join('');
+    setHtml('ylWinBody', body);
+    setHtml('ylWinNote', 'Every row puts the line&rsquo;s rise over the next year between ' + pct(Math.min.apply(null, rises)) + ' and ' + pct(Math.max.apply(null, rises)) + '. &ldquo;R&sup2;, any start&rdquo; is the range over every start month (calendar) or ten evenly spaced starts (blocks).');
   }
-  function writeYear(y, D) {
+  function renderEntry() {
+    var E = D.E; if (!E) return;
+    var last = S.rows[S.rows.length - 1];
+    function cells(a, sm) { var cls = sm ? ' yl-sm-hide' : ''; if (!a.length) return '<td class="num' + cls + '">—</td><td class="num' + cls + '">—</td>'; return '<td class="num' + cls + '">' + Math.round(LW.share(a, function (g) { return g > 0; }) * 100) + '%</td><td class="num' + cls + '">' + bigPct(LW.median(a)) + '</td>'; }
+    function row(name, key, days, strong) {
+      return '<tr' + (strong ? ' class="is-on"' : '') + '><td>' + (strong ? '<strong>' + name + '</strong>' : name) + '</td><td class="num yl-sm-hide">' + n0(days) + '</td>' + cells(E[key][365]) + cells(E[key][730]) + cells(E[key][1461], true) + '</tr>';
+    }
+    setHtml('ylEntryBody', row('Any day', 'all', E.days) + row('At or below the lows line', 'at', E.atDays, true) + row('At or below the floor', 'floor', E.floorDays));
+    setHtml('ylEntryNote', 'Days from ' + mdy(E.from) + ' to ' + mdy(last.iso) + '. &ldquo;Higher&rdquo; and &ldquo;median&rdquo; count only the days with a price one, two or four years later. The line on each day is the one fitted through the years completed before it.');
+    var a1 = E.at[365], a2 = E.at[730], all1 = E.all[365], all2 = E.all[730];
+    var m1 = LW.median(all1), m2 = LW.median(all2);
+    var beat1 = LW.share(a1, function (g) { return g > m1; }), beat2 = LW.share(a2, function (g) { return g > m2; });
+    var up = LW.share(a1, function (g) { return g > 0; }), worst = Math.min.apply(null, a1), lossAll = LW.share(all1, function (g) { return g < 0; });
+    setHtml('ylEntryRead', 'Bought on a day at or below the line, bitcoin was higher a year later on ' + (up === 1 ? '<strong>every one</strong> of the ' + n0(a1.length) + ' days' : '<strong>' + Math.round(up * 100) + '%</strong> of the ' + n0(a1.length) + ' days') +
+      ' that can be measured, by a median of ' + bigPct(LW.median(a1)) + '; the weakest of them still gained ' + bigPct(worst) + '. A day picked at random gained a median ' + bigPct(m1) + ' and lost money ' + pct(lossAll) + ' of the time. <strong>' + Math.round(beat1 * 100) + '%</strong> of the days at or below the line beat that median day over one year, and <strong>' + Math.round(beat2 * 100) + '%</strong> over two.');
+    var eps = E.episodes, open = entryOpen(E);
+    var deep = eps.reduce(function (m, e) { return e.deepest < m.deepest ? e : m; }, eps[0]);
+    var t = cap(word(eps.length)) + ' stretches hold those days: ' + list(eps.map(function (e) { return e.from === e.to ? mdyShort(e.from) : e === open ? my(e.from) + '–now' : my(e.from) === my(e.to) ? my(e.from) : my(e.from) + '–' + my(e.to); })) + '. ';
+    if (open) t += 'The latest began on ' + mdy(open.from) + (open === deep ? ' and reaches further below the line than any before it, ' + pct(open.deepest - 1) + ' at its deepest' : '') + (LW.ageOfIso(last.iso) - LW.ageOfIso(open.from) < 365 ? '; none of its days has a year since, so the record hasn&rsquo;t tested it.' : '.');
+    else t += 'The deepest went ' + pct(deep.deepest - 1) + ' below the line, in ' + my(deep.lowIso) + '.';
+    setHtml('ylEpisodes', t);
+  }
+  function renderHiLo() {
+    var A = D.A, last = S.rows[S.rows.length - 1];
+    var rows = [['Yearly lows', A.n, A.F], ['All daily closes', D.allN, D.all], ['Yearly highs', A.n, A.FH]];
+    setHtml('ylHiLoBody', rows.map(function (r, i) { return '<tr' + (i === 0 ? ' class="is-on"' : '') + '><td>' + (i === 0 ? '<strong>' + r[0] + '</strong>' : r[0]) + '</td><td class="num yl-sm-hide">' + n0(r[1]) + '</td><td class="num">' + r[2].b.toFixed(2) + '</td><td class="num"><strong>' + pct1(r[2].r2) + '</strong></td><td class="num">' + pct1(1 - r[2].r2) + '</td></tr>'; }).join(''));
+    var ratio = (1 - D.all.r2) / (1 - A.F.r2);
+    setHtml('ylHiLoNote', 'The completed years from 2011; every daily close from January 1, 2011 to ' + mdy(last.iso) + '. &ldquo;Unexplained&rdquo; is what the line leaves, 1 &minus; R&sup2;: every daily close leaves about ' + (ratio >= 1.5 ? Math.round(ratio) + ' times' : 'more than') + ' as much as the lows.');
+  }
+  function renderHist() {
+    var Hh = D.hist, A = D.A; if (!Hh.length) return;
+    setHtml('ylHistBody', Hh.map(function (h) {
+      var y = h.asOf.slice(0, 4), nx = h.next ? signedPct(h.next.d) : (A.cur ? signedPct(A.cur.d) + ' so far' : '—');
+      return '<tr><td>' + y + '</td><td class="num yl-sm-hide">2011–' + (+y - 1) + '</td><td class="num"><strong>' + pct1(h.r2) + '</strong></td><td class="num">' + h.b.toFixed(2) + '</td><td class="num">' + pct(h.rise) + '</td><td class="num">' + nx + '</td></tr>';
+    }).join(''));
+    var r2 = Hh.map(function (h) { return h.r2; }), bs = Hh.map(function (h) { return h.b; });
+    setHtml('ylHistRead', 'Through every refit since January 1, ' + Hh[0].asOf.slice(0, 4) + ', R&sup2; has stayed between ' + pct1(Math.min.apply(null, r2)) + ' and ' + pct1(Math.max.apply(null, r2)) + ', and the slope between ' + Math.min.apply(null, bs).toFixed(2) + ' and ' + Math.max.apply(null, bs).toFixed(2) +
+      '. The line&rsquo;s rise over the year ahead has slowed from ' + pct(Hh[0].rise) + ' to ' + pct(Hh[Hh.length - 1].rise) + ', as a power law does.');
+  }
+  function renderHonest() {
+    var A = D.A, done = A.W.done, F = A.F;
+    var ds = done.map(function (w) { return { y: w.start.slice(0, 4), d: w.low.close / F.at(w.low.day) - 1 }; });
+    var lo = ds.reduce(function (m, x) { return x.d < m.d ? x : m; }), hi = ds.reduce(function (m, x) { return x.d > m.d ? x : m; });
+    var B = LW.analyse(S.rows, { kind: 'cal', len: 24, off: 0 });
+    setHtml('ylHonestMiss', '<strong>Single windows miss widely.</strong> With one-year windows, the lows have landed from ' + pct(lo.d) + ' below the line (' + lo.y + ') to ' + pct(hi.d) + ' above it (' + hi.y + '). Two-year windows hold them closer: within ' + pct(B.F.worst) + '. The line describes where lows tend to land, not where any one will.');
+    var E = D.E; if (!E) return;
+    var open = entryOpen(E);
+    setHtml('ylHonestEp', '<strong>The test rests on a handful of stretches.</strong> Since ' + E.from.slice(0, 4) + ' the days at or below the line fall into ' + word(E.episodes.length) + ' stretches, not ' + n0(E.atDays) + ' separate trials. ' +
+      (open ? 'The latest, which began on ' + mdy(open.from) + ', ' + (LW.ageOfIso(S.rows[S.rows.length - 1].iso) - LW.ageOfIso(open.from) < 365 ? 'hasn&rsquo;t yet been tested by the record.' : 'is still open.') : 'None is open now.'));
+  }
+
+  // ── controls ──
+  function lensFor(kind) { return kind === 'cal' ? CAL_LENS : BLK_LENS; }
+  function syncControls() {
+    var sp = S.spec, lens = lensFor(sp.kind), li = lens.indexOf(sp.len);
+    var len = $('ylLen'), off = $('ylOff');
+    len.max = String(lens.length - 1); len.value = String(li < 0 ? 0 : li);
+    if (sp.kind === 'cal') { off.max = String(sp.len - 1); off.value = String(sp.off); }
+    else { off.max = '9'; off.value = String(Math.round(sp.off / sp.len * 10)); }
+    $('ylLenOut').textContent = lenLabel(sp);
+    $('ylOffOut').textContent = sp.kind === 'cal' ? MONTHS_LONG[sp.off % 12] + (sp.off >= 12 ? ', ' + (2011 + Math.floor(sp.off / 12)) : '') : (sp.off ? 'offset ' + n0(sp.off) + ' blocks' : 'block 0');
+    len.setAttribute('aria-valuetext', lenLabel(sp)); off.setAttribute('aria-valuetext', $('ylOffOut').textContent);
+    Array.prototype.forEach.call(document.querySelectorAll('.yl-seg-btn'), function (b) { var on = b.getAttribute('data-kind') === sp.kind; b.classList.toggle('is-active', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+    $('ylReset').hidden = isDefault(sp);
+  }
+  function readUrl() {
+    var q = location.search, m = /[?&]window=(\d+)(m|k)(?:&|$)/.exec(q), o = /[?&]start=(\d+)(?:&|$)/.exec(q);
+    if (!m) return;
+    var sp = m[2] === 'm' ? { kind: 'cal', len: +m[1], off: 0 } : { kind: 'blk', len: +m[1] * 1000, off: 0 };
+    if (lensFor(sp.kind).indexOf(sp.len) < 0) return;
+    if (o) sp.off = sp.kind === 'cal' ? Math.min(+o[1], sp.len - 1) : Math.min(+o[1], 9) * sp.len / 10;
+    S.spec = sp;
+  }
+  function writeUrl() {
     try {
-      var u = new URL(location.href);
-      if (y === defaultYear(D)) u.searchParams.delete('year'); else u.searchParams.set('year', String(y));
+      var u = new URL(location.href), sp = S.spec;
+      if (isDefault(sp)) { u.searchParams.delete('window'); u.searchParams.delete('start'); }
+      else {
+        u.searchParams.set('window', sp.kind === 'cal' ? sp.len + 'm' : sp.len / 1000 + 'k');
+        var st = sp.kind === 'cal' ? sp.off : Math.round(sp.off / sp.len * 10);
+        if (st) u.searchParams.set('start', String(st)); else u.searchParams.delete('start');
+      }
       history.replaceState(history.state, '', u.pathname + u.search + u.hash);
     } catch (e) { /* history unavailable: the view still changes */ }
   }
+  function explorerChanged() { X = LW.analyse(S.rows, S.spec); syncControls(); renderFitRead(); renderMain(); renderWinTable(); writeUrl(); }
+  function wire() {
+    Array.prototype.forEach.call(document.querySelectorAll('.yl-seg-btn'), function (b) {
+      b.addEventListener('click', function () {
+        var k = b.getAttribute('data-kind'); if (k === S.spec.kind) return;
+        S.spec = k === 'cal' ? { kind: 'cal', len: 12, off: 0 } : { kind: 'blk', len: 50000, off: 0 };
+        explorerChanged();
+      });
+    });
+    $('ylLen').addEventListener('input', function () {
+      var lens = lensFor(S.spec.kind), len = lens[+this.value];
+      var tenth = S.spec.kind === 'blk' ? Math.round(S.spec.off / S.spec.len * 10) : 0;
+      S.spec = { kind: S.spec.kind, len: len, off: S.spec.kind === 'cal' ? Math.min(S.spec.off, len - 1) : tenth * len / 10 };
+      explorerChanged();
+    });
+    $('ylOff').addEventListener('input', function () {
+      var v = +this.value; S.spec = { kind: S.spec.kind, len: S.spec.len, off: S.spec.kind === 'cal' ? v : v * S.spec.len / 10 };
+      explorerChanged();
+    });
+    $('ylShowTrend').addEventListener('change', function () { S.showTrend = this.checked; renderMain(); });
+    $('ylShowHighs').addEventListener('change', function () { S.showHighs = this.checked; renderMain(); });
+    $('ylReset').addEventListener('click', function () { S.spec = { kind: DEFAULT.kind, len: DEFAULT.len, off: DEFAULT.off }; explorerChanged(); });
+  }
 
-  var D = null;
   function renderAll() {
-    D = compute();
-    if (!S.picked) S.sel = readYear(D) || defaultYear(D);
-    else if (!D.walk.some(function (w) { return w.year === S.sel; })) S.sel = defaultYear(D);
-    renderReadout(D); renderFitRead(D); renderLines(D); renderMult(D); renderStepRead(D); renderTypical(D); renderTable(D);
-    renderChips(D); renderWalk(D); renderWalkTable(D); renderWalkSum(D); renderNext(D); renderFred(D);
+    D = computeDefault(); X = LW.analyse(S.rows, S.spec);
+    syncControls();
+    renderHeadline(); renderFitRead(); renderMain(); renderWinTable(); renderEntry(); renderAhead(); renderAssets(); renderHiLo(); renderHist(); renderHonest();
   }
 
-  function wireChips() {
-    var box = $('ylYears'); if (!box) return;
-    box.addEventListener('click', function (e) {
-      var b = e.target.closest ? e.target.closest('.yl-chip') : null; if (!b || !D) return;
-      var y = +b.getAttribute('data-year'); if (y === S.sel) return;
-      S.sel = y; S.picked = true;
-      renderChips(D); renderWalk(D); renderWalkTable(D); writeYear(y, D);
-      var nb = box.querySelector('.yl-chip[data-year="' + y + '"]'); if (nb) nb.focus();
-    });
-  }
-
-  // ── QA ──
+  // ── QA (stored closes only) ──
   function runQA() {
-    var errs = YearlyLows.qa();
-    var T = YearlyLows.table().filter(function (r) { return r.year >= FIT_FROM && r.year <= FIXTURE.to; });
-    var F = YearlyLows.fit(T);
+    var errs = [], rows = LW.series([]);
     function near(a, b, tol, what) { if (!(Math.abs(a - b) <= tol)) errs.push(what + ' ' + a + ' ≠ ' + b); }
-    near(F.b, FIXTURE.b, 1e-6, 'slope');
-    near(F.r2, FIXTURE.r2, 1e-6, 'R²');
-    near(F.at(ageOf('2027-01-01')), FIXTURE.line2027, 0.01, 'line on 2027-01-01');
-    near(median(T.map(function (r) { return r.low / plPrice(r.day); })), FIXTURE.medianMult, 1e-6, 'median multiple');
-    Object.keys(FIXTURE.walk).forEach(function (Y) {
-      var f = YearlyLows.fit(T.filter(function (r) { return r.year < +Y; }));
-      near(f.at(ageOf(Y + '-01-01')), FIXTURE.walk[Y], 0.01, 'walk ' + Y);
-    });
+    var A = LW.analyse(rows, DEFAULT), E = LW.entryTest(rows, DEFAULT, floorAt), Hh = LW.lineHistory(rows, DEFAULT);
+    near(A.F.b, FIXTURE.b, 1e-6, 'slope'); near(A.F.r2, FIXTURE.r2, 1e-6, 'R²');
+    near(A.F.at(LW.ageOfIso('2027-01-01')), FIXTURE.line2027, 0.01, 'line on 2027-01-01');
+    near(E.atDays, FIXTURE.atDays, 0, 'days at or below the line'); near(E.at[365].length, FIXTURE.at365, 0, 'days with a year since');
+    near(LW.share(E.at[365], function (g) { return g > 0; }), FIXTURE.up365, 1e-9, 'share higher a year later');
+    var B = LW.analyse(rows, { kind: 'cal', len: 24, off: 0 }), C = LW.analyse(rows, { kind: 'blk', len: 100000, off: 0 });
+    near(B.F.b, FIXTURE.b24, 1e-4, '2-year slope'); near(B.F.r2, FIXTURE.r2_24, 1e-5, '2-year R²'); near(C.F.b, FIXTURE.b100k, 1e-4, '100k-block slope');
+    near(Hh[0].b, FIXTURE.hist2016b, 1e-4, 'line as of 2016');
+    BTC_DAILY_HISTORY.closes.forEach(function (c, i) { if (!(c > 0)) errs.push('close ' + i + ' not positive'); });
     if (errs.length) console.error('[yl-qa] FAIL — ' + errs.join('; '));
-    else console.log('[yl-qa] pass — fit through ' + FIT_FROM + '–' + FIXTURE.to + ' b=' + F.b.toFixed(4) + ' R²=' + F.r2.toFixed(5) + ', ' + Object.keys(FIXTURE.walk).length + ' walk-forward values, table intact.');
+    else console.log('[yl-qa] pass — stored closes ' + BTC_DAILY_HISTORY.start + '–' + BTC_DAILY_HISTORY.through + ': yearly fit b=' + A.F.b.toFixed(4) + ' R²=' + A.F.r2.toFixed(5) + ', entry test ' + E.atDays + ' days, 2-year and 100k-block fits, line history intact.');
     return errs;
   }
   window.ylQA = function () {
-    var d = D || compute();
-    return { status: S.status, provider: S.provider, through: S.through, last: S.last, missing: S.missing, ytd: d.ytd,
-      fit: { b: d.F.b, r2: d.F.r2, from: d.F.from, to: d.F.to }, withYtd: d.withYtd && { b: d.withYtd.b, r2: d.withYtd.r2 },
-      walk: d.walk.map(function (w) { return { year: w.year, call: w.call, low: w.low, d: w.d, ytd: w.ytd }; }), medMult: d.medMult, qa: runQA() };
+    var A = D.A, E = D.E;
+    return { status: S.status, provider: S.provider, through: S.rows[S.rows.length - 1].iso, spec: S.spec,
+      fit: { b: A.F.b, r2: A.F.r2, n: A.n, rise: A.today.rise, today: A.today.d }, explorer: X.F && { b: X.F.b, r2: X.F.r2, n: X.n },
+      entry: E && { from: E.from, atDays: E.atDays, at365: E.at[365].length, up365: LW.share(E.at[365], function (g) { return g > 0; }), episodes: E.episodes.length }, qa: runQA() };
   };
 
   function init() {
-    var st = YEARLY_LOWS_STORED;
-    if (st && st.year === S.curYear) {
-      S.ytd = { year: st.year, iso: st.iso, day: ageOf(st.iso), low: st.low, first: st.first, stored: true };
-      S.last = st.lastClose; S.lastIso = st.throughIso; S.through = st.throughIso;
-      S.provider = YearlyLows.SOURCES[st.src] ? YearlyLows.SOURCES[st.src].name : '';
-    }
-    wireChips();
-    renderAll();
-    runQA();
-    YearlyLows.load(function (res) {
-      S.status = res.status; S.provider = res.provider; S.rows = res.rows; S.ytd = res.ytd;
-      S.through = res.through; S.last = res.last; S.lastIso = res.lastIso; S.missing = res.missing || 0;
-      if (QA_YTD && S.ytd) { S.ytd = { year: S.ytd.year, iso: S.ytd.iso, day: S.ytd.day, low: QA_YTD, first: Math.max(S.ytd.first, QA_YTD) }; S.status = 'qa'; }
+    readUrl(); wire(); renderAll(); runQA();
+    if (typeof DailyCloses === 'undefined') { S.status = 'stored'; renderAll(); return; }
+    DailyCloses.load({ since: BTC_DAILY_HISTORY.through, minRows: 1, maxAgeDays: 3 }, function (res) {
+      if (res.status === 'ok') { S.rows = LW.series(res.rows); S.status = 'live'; S.provider = res.provider; }
+      else S.status = 'stored';
+      if (QA_CLOSE) { var l = S.rows[S.rows.length - 1]; S.rows = S.rows.slice(0, -1).concat([{ iso: l.iso, day: l.day, h: l.h, close: QA_CLOSE }]); S.status = 'qa'; }
       renderAll();
     });
   }

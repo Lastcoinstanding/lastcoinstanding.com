@@ -698,13 +698,13 @@ CARDS = [
         "wait_after_navigate_ms": 3500,
         "wait_after_scroll_ms": 800,
         "chrome": {
-            "title": "Bitcoin's ",
-            "titleAccent": "yearly lows",
+            "title": "Bitcoin's lows: ",
+            "titleAccent": "the tightest power law",
             "titleAfter": "",
-            "subtitle": "The lowest daily close of each year since 2011, against bitcoin's age: one rising line, in step with the Power Law trend.",
+            "subtitle": "The lowest daily close of each year since 2011, against bitcoin's age: one rising line, tighter than any other reading of its price.",
             "statsHTML": (
-                '<strong style="color:#F7931A; font-weight:700;">A typical low, not a floor</strong>'
-                '  ·  tested year by year'
+                '<strong style="color:#F7931A; font-weight:700;">Any window, calendar or blocks</strong>'
+                '  ·  what buying at the line has done'
             ),
             "urlText": "lastcoinstanding.com/bitcoin-yearly-lows",
         },
