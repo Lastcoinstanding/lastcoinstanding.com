@@ -29,7 +29,7 @@ related:
     label: "Read on Substack"
 faq:
   - q: "Why does STRC trade away from par?"
-    a: "STRC is designed to trade near its $100 par, with a monthly dividend-rate mechanism meant to encourage it. When it trades below par, the market is demanding a higher yield than the stated rate delivers at par — pricing in some mix of dividend risk, issuer stress from bitcoin's drawdown, and structural doubt; the other side of that is that the same $12 coupon on a lower price is a higher effective yield. When it trades above par, the market is accepting a yield below the stated rate — paying up for the mechanism's credibility. Either way the distance from par is information, and this page shows both readings with arithmetic rather than choosing between them. It has recently traded below par."
+    a: "STRC is designed to trade near its $100 par, with a monthly dividend-rate mechanism meant to encourage it. When it trades below par, the market is demanding a higher yield than the stated rate delivers at par — pricing in some mix of dividend risk, issuer stress from bitcoin's drawdown, and structural doubt; the other side of that is that the same $12 coupon on a lower price is a higher effective yield. When it trades above par, the market is accepting a yield below the stated rate — paying up for the mechanism's credibility. Either way the distance from par is information, and this page shows both readings with arithmetic rather than choosing between them. It traded below par from June to October 2026 and dipped again in November; the post-mortem on this page has the record."
   - q: "Is STRC's dividend guaranteed?"
     a: "No. STRC dividends are cumulative but payable only when and if the board declares them — rate-setting is board discretion, and the published rate-bracket framework is management policy that can be modified or abandoned without shareholder consent. There are holder-friendly guardrails on the downside (cuts are capped per month, floored at term SOFR, and legally barred while any cumulative dividends remain unpaid), but none of that makes the dividend a guarantee. Full suspension is also contractually available — arrears would accrue (blocking any rate cut until paid) rather than trigger a default; the Suspended scenario in the interactive models it. The interactive lets you see the sustained, cut, and suspended cases side by side, including where the suspended case turns clearly negative."
   - q: "What does STRC's buyback program do?"
@@ -61,6 +61,13 @@ companion:
         resolved." At that point the nav slot RETIRES (sunset rule, design §2):
         reachability reverts to the parent (/bitcoin-fixed-income) + the related
         strip. The site never carries a stale dashboard in its nav.
+
+    STATE SINCE 2026-12 (JM, 2026-12-01): (b) RESOLVED, POST-MORTEM. The episode
+    closed in October 2026 (VWAP ≈ $99.28); the post-mortem section (#post-mortem)
+    is dated and closed, so the monthly review does not refresh its figures; the
+    nav slot is retired (group "Retired" in explorations.json, which keeps the
+    slug resolvable for related links). The live tools below it stay current.
+    Re-open (back to (a), or a new episode) if STRC closes below $92.
 
     The test for (b), JM 2026-09-30: a full calendar month with STRC's VWAP at
     or above $99, or Strategy changing the rate or stating par is regained,
@@ -99,7 +106,27 @@ companion:
 
   <div class="section-intro sb-prose">
     <p>STRC is Strategy&rsquo;s variable-rate perpetual preferred &mdash; dividends in cash, a stated design goal of trading around $100 par, and a rate the board adjusts monthly to steer it there. That mechanism is the subject of this page: how the lever targets par, and what the price is saying whenever it sits away from par. Below par, the same $12 coupon on a sub-$100 price is a higher effective yield &mdash; and a mechanism built to hold par that isn&rsquo;t holding it is pricing a risk. Above par, the market is accepting a yield below the stated rate &mdash; paying up for the mechanism&rsquo;s credibility. This page reads both directions with arithmetic and recommends neither. For where STRC sits among bitcoin-backed income instruments, see <a href="/bitcoin-fixed-income">Bitcoin and Fixed Income</a>, the parent page.</p>
+    <p>The page was built during STRC&rsquo;s 2026 below-par episode, which has since closed; <a href="#post-mortem">the post-mortem</a> comes first, then the mechanism on today&rsquo;s figures.</p>
   </div>
+
+  <!-- ════════ POST-MORTEM — the 2026 below-par episode (converted 2026-12, JM) ════════
+       Figures: Strategy's 8-Ks (STRC_DATA logs, DATA_AUDIT STRC-2) and STRC's daily
+       bars (Yahoo; the monthly averages are estimates, Σ typical price × volume ÷ Σ
+       volume). Dated and closed: do not refresh these numbers at the monthly review;
+       re-open the episode instead if STRC closes below $92. -->
+  <section class="sb-section" id="post-mortem" aria-labelledby="sbPmTitle">
+    <div class="sb-eyebrow">Post-mortem &middot; June to November 2026</div>
+    <h2 class="sb-h2" id="sbPmTitle">What below par was telling you, and how it resolved</h2>
+    <p class="sb-lead">From June to October 2026 STRC traded below its $100 par, at one point by more than a quarter. By the test this page set itself in September, a full calendar month averaging $99 or more, the episode closed in October. This is the record of it, from Strategy&rsquo;s filings and STRC&rsquo;s daily trading. The tools further down still run on today&rsquo;s numbers.</p>
+    <div class="sb-prose">
+      <p><strong>The break (June).</strong> From January to May 2026 STRC&rsquo;s monthly average price ran between $98.56 and $99.94. In June bitcoin fell to about $58,000 and STRC went with it: its first close under $95 came on June 3, and on June 26 it traded as low as $71.25 (close $74.57). June averaged about $88.43 and July about $87.53. At those prices the $12 coupon was a yield of roughly 13.5% to 16%.</p>
+      <p><strong>What the issuer did.</strong> The rate lever moved once. On June 29 Strategy raised STRC&rsquo;s rate by 50 basis points to 12.00% under a new Digital Credit Capital Framework, and has held it there every month since. The rest came from the balance sheet. Strategy sold 6,916 bitcoin between late June and early August, said on July 27 that it would not sell STRC below par, and from July 20 bought it back: 31.7 million shares by November 29, for $3.11 billion at an average of $97.87, retiring $3.17 billion of par and about $381 million a year of dividends. The float fell from about 104.6 million shares to 73.1 million. The buybacks were paid for with common stock sold while it traded below the value of Strategy&rsquo;s bitcoin, with a new pool of cash called USD Cash, and from November 23 with $1.0 billion moved into that pool from the USD Reserve kept for dividends. The repurchase authorization went from $1.0 billion to $4.0 billion.</p>
+      <p><strong>The return (August to October).</strong> STRC&rsquo;s last close under $95 was on August 18. Monthly averages rose to about $95.45 in August, $98.31 in September and $99.28 in October, which met the test. Strategy&rsquo;s third-quarter results, on October 29, said it had &ldquo;returned STRC to health&rdquo;. The dividend was declared in full for every period throughout, and from November 1 STRC pays it daily.</p>
+      <p><strong>The aftershock (November).</strong> Bitcoin fell again, from about $80,000 to under $60,000. STRC slid from $99.99 on November 11 to a $93.60 close on November 20 and ended the month at $97.94; November averaged about $98.17. That is below the $99 test but above the $92 close at which this page re-opens the episode. Strategy kept buying, $855.3 million of STRC in the month, and held the rate at 12.00% for December.</p>
+      <p><strong>What the two readings said, and what happened.</strong> The discount reading said a $12 coupon on a price in the $70s and $80s was a higher yield with a capped gain back to par on top. The price did return toward par, and the coupon was paid throughout. The warning reading said a peg built to hold $100 that wasn&rsquo;t holding it was pricing a risk the rate lever alone would not fix. That was borne out too: one rate rise did not bring par back. About $3.1 billion of the issuer&rsquo;s own buying did, paid for with bitcoin sales, common sold below the value of its bitcoin and, at the end, part of the dividend reserve, and November showed the price still moves with bitcoin. Neither reading was simply wrong. What holds STRC near par once the buying slows has not yet been tested.</p>
+      <p><strong>What it cost, and who paid.</strong> Strategy spent $3.11 billion to retire $3.17 billion of par, about 2% below it, which is roughly 12.3% a year on each buyback dollar for as long as the dividend would have run. Holders of the common paid in dilution, from shares sold below the bitcoin they represent, and in the bitcoin sold near the June and July lows; the reserve set aside for dividends is $1.0 billion smaller than it would otherwise be. Preferred holders who stayed were paid in full. The levers, their logs and the cost arithmetic are below, on current figures.</p>
+    </div>
+  </section>
 
   <!-- ════════ THE LIVE STATUS STRIP ════════ -->
   <section class="sb-status" aria-label="Where STRC sits right now">
@@ -123,7 +150,7 @@ companion:
       </div>
     </div>
     <p class="sb-status-meta" id="sbStatusMeta"></p>
-    <p class="sb-episode"><strong>Episode status: resolved, under watch.</strong> This page set its own test in September: a full calendar month with STRC&rsquo;s volume-weighted average price at or above $99. October met it, at about $99.28 (our estimate from daily trading data; Strategy does not publish one), and Strategy&rsquo;s Q3 results say it has &ldquo;returned STRC to health&rdquo;. Par came back with Strategy as a steady buyer, about $3.2B of STRC par retired since July, with $893.3M of buyback authority left after Strategy raised it to $4.0B on November 23, so what happens when that buying slows is the open question. The page stays live through November; the full post-mortem follows in early December, and the episode re-opens if STRC closes below $92.</p>
+    <p class="sb-episode"><strong>Episode status: closed; <a href="#post-mortem">post-mortem above</a>.</strong> The below-par episode of June to October 2026 met this page&rsquo;s test in October, a full month averaging about $99.28 (our estimate from daily trading data; Strategy does not publish one). November&rsquo;s slide, to a $93.60 close, stayed above the $92 close that would re-open it. The figures in this strip and below stay live.</p>
   </section>
 
   <!-- ════════ KEY INSIGHTS — the page in three numbers ════════ -->
@@ -404,11 +431,11 @@ companion:
   <section class="sb-section" id="record">
     <div class="sb-eyebrow">STRC&rsquo;s own short record</div>
     <h2 class="sb-h2">Price against par, since issuance</h2>
-    <p class="sb-lead">The lens, run over the instrument&rsquo;s whole history. What it shows: the peg held for months, then broke with bitcoin&rsquo;s drawdown &mdash; par is a magnet in calm and an aspiration in stress, on the evidence so far.</p>
+    <p class="sb-lead">The lens, run over the instrument&rsquo;s whole history. What it shows: the peg held for months, broke with bitcoin&rsquo;s drawdown in June 2026, and came back by October with the issuer buying &mdash; par is a magnet in calm and, in stress, something the issuer has had to pay to restore, on the evidence so far.</p>
 
     <div class="sb-record" id="sbRecordStrip" aria-label="STRC price against par, schematic since issuance"></div>
-    <p class="sb-record-cap" id="sbRecordCap">A schematic of shape, not tick data &mdash; anchored to the known points (issuance near par, the all-time high, the all-time low, and today) and annotated with the rate changes and issuer actions along the way.</p>
-    <p class="sb-note"><strong>The record is short &mdash; about one year.</strong> That is itself a risk disclosure, not a footnote: there is not yet enough history to know how STRC behaves across a full bitcoin cycle, and the floor that has held so far is evidence, not law. No instrument like this has existed before, and the entire record is one bitcoin drawdown &mdash; how STRC trades through a bull leg is unobserved, and cycles between discount and premium are plausible and untested.</p>
+    <p class="sb-record-cap" id="sbRecordCap">A schematic of shape, not tick data &mdash; anchored to the known points (issuance near par, the all-time high, the all-time low, October 2026&rsquo;s average when the episode closed, and today) and annotated with the rate changes and issuer actions along the way.</p>
+    <p class="sb-note"><strong>The record is short &mdash; about sixteen months.</strong> That is itself a risk disclosure, not a footnote: there is not yet enough history to know how STRC behaves across a full bitcoin cycle, and the floor that has held so far is evidence, not law. No instrument like this has existed before, and the record is mostly bitcoin drawdowns &mdash; how STRC trades through a sustained bull leg is unobserved, and cycles between discount and premium are plausible and untested.</p>
   </section>
 
   {# Common questions — layout-level page-faq component, from the `faq:` front
@@ -420,7 +447,7 @@ companion:
     <ul>
       <li><strong>Educational, not advice.</strong> This page is for education and information only; nothing here is investment advice or a recommendation to buy, hold, or sell STRC or any security. It is single-security commentary and sits closest to the advice line of anything on this site &mdash; read it as an examination, not a signal. Bitcoin and bitcoin-linked instruments carry significant risk, including total loss. Consult a qualified, licensed advisor before acting.</li>
       <li><strong>No position, no compensation.</strong> Last Coin Standing holds no position in STRC, MSTR, or any Strategy security, and receives nothing from any issuer, for this page or otherwise.</li>
-      <li><strong>An episode, resolved and under watch.</strong> This page examined a live episode, STRC below par. By its own test that episode resolved in October 2026; the page becomes a post-mortem in early December 2026, and re-opens if STRC closes below $92.</li>
+      <li><strong>A closed episode.</strong> This page examined a live episode, STRC below par, from June 2026. By its own test that episode closed in October 2026, and in December 2026 the page gained its post-mortem; it re-opens as a live episode if STRC closes below $92. The mechanism, the arithmetic and the coverage figures stay live. The monthly averages in the post-mortem are our estimates from daily trading data.</li>
       <li><strong>The figures.</strong> STRC price, the effective yield, and the three coverage ratios are computed live from bitcoin spot (Coinbase, or Kraken, mempool.space or CoinGecko if Coinbase does not answer; falling back to the most recent price in the site&rsquo;s data &mdash; labelled with its date whenever no live price loads). The dated constants &mdash; par, rate, shares outstanding, the claim stack, holdings, reserve, and the logs &mdash; are drawn from Strategy&rsquo;s 8-K filings as of the badged date and refreshed on the monthly checklist. Any figure that could not be independently reconciled at build carries a visible <span class="sb-verify-badge">verify</span> badge rather than being presented as settled.</li>
       <li><strong>Live trackers elsewhere.</strong> For STRC&rsquo;s price, yield and volume day by day, beside its sister preferreds, see the <a href="https://bitcointreasuries.net/digital-credit" target="_blank" rel="noopener">Bitcoin Treasuries Digital Credit dashboard</a>; for estimates of the at-the-market issuance and the bitcoin it buys, the <a href="https://bitcoinforcorporations.com/strc-atm-tracker/" target="_blank" rel="noopener">STRC ATM Tracker</a> from Bitcoin For Corporations (its figures are estimates; the 8-Ks are the record). Neither is affiliated with this site.</li>
       <li><strong>Assumptions, not predictions.</strong> The return-to-par arithmetic, the dividend scenarios, and the overlays are consequences of assumptions <em>you</em> choose. There are no buy zones, no verdicts, and no price targets on this page by design.</li>

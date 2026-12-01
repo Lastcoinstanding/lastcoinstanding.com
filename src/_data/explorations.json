@@ -618,11 +618,11 @@
     }
   },
   {
-    "_comment": "The STRC Mechanism (renamed 2026-08-10 from 'STRC Below Par', slug was /strc-below-par — 301 in _redirects) — condition-neutral examination of STRC against its $100 par, sub-page of /bitcoin-fixed-income. category numbers / group 'Living on Bitcoin' (nested under the parent, per design doc §2 — financialization stays one row back, not a top-level flagship). interactive: true (lever board, par lens, live coverage, daily official-close updater). NO calculator_tile by design (prominence control, design §2 — not a personal-decision tool; posture like discount-or-premium / bull-and-bear-cycles). Deliberately episodic with a nav sunset rule (design §7 / aging-policy comment in the .njk): when the monthly refresh declares the episode resolved, retire this registry entry and let reachability revert to the parent + related links.",
+    "_comment": "The STRC Mechanism (renamed 2026-08-10 from 'STRC Below Par', slug was /strc-below-par — 301 in _redirects) — condition-neutral examination of STRC against its $100 par, sub-page of /bitcoin-fixed-income. category numbers / group 'Living on Bitcoin' (nested under the parent, per design doc §2 — financialization stays one row back, not a top-level flagship). interactive: true (lever board, par lens, live coverage, daily official-close updater). NO calculator_tile by design (prominence control, design §2 — not a personal-decision tool; posture like discount-or-premium / bull-and-bear-cycles). Deliberately episodic with a nav sunset rule (design §7 / aging-policy comment in the .njk): when the monthly refresh declares the episode resolved, retire this registry entry and let reachability revert to the parent + related links. RETIRED FROM THE NAV 2026-12-01 (JM: post-mortem now): group set to \"Retired\", which is in no numbersGroups list in base.njk, so the page drops out of the dropdowns and the mobile overlay. The entry itself stays, because related.njk resolves internal slugs from this registry (the parent and four siblings link here). To re-open the episode, set group back to \"Living on Bitcoin\".",
     "slug": "the-strc-mechanism",
     "title": "The STRC Mechanism",
     "category": "numbers",
-    "group": "Living on Bitcoin",
+    "group": "Retired",
     "interactive": true
   },
   {

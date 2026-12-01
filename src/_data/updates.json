@@ -2,6 +2,12 @@
   {
     "display": "12/01/26",
     "date": "2026-12-01",
+    "page": "/the-strc-mechanism",
+    "summary": "The STRC Mechanism: STRC's 2026 below-par episode has closed, and the page now opens with its post-mortem. STRC fell to $71.25 in June, came back by October as Strategy bought back $3.1 billion of it, and slid to $93.60 in November's bitcoin drop. What each reading of the discount said, what happened, and who paid. The page leaves the menu; the mechanism and its live figures stay."
+  },
+  {
+    "display": "12/01/26",
+    "date": "2026-12-01",
     "page": "/bitcoin-yearly-lows",
     "summary": "New: Bitcoin's Yearly Lows. The lowest close of each year lies on one power-law line, tighter than any other reading of bitcoin's price, after Fred Krueger's chart. Test it on any window, see where the line runs, and what buying at or below it has done."
   },
