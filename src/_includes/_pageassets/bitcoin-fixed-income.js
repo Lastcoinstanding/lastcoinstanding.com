@@ -1169,10 +1169,10 @@
 // fields in the "Strategy at a glance" indicator are snapshot values updated
 // monthly per MONTHLY_REFRESH_CHECKLIST.
 (function(){
-  // BTC count: snapshot, 849,327 BTC at November 1, 2026 (8-K filed November 2,
+  // BTC count: snapshot, 852,500 BTC at November 29, 2026 (8-K filed November 30,
   // 2026). Must equal the "Strategy at a glance" cell in bitcoin-fixed-income.njk;
   // update both when Strategy buys more (MONTHLY_REFRESH_CHECKLIST §7).
-  var BTC_HELD = 849327;
+  var BTC_HELD = 852500;
 
   function formatBigUSD(n){
     if (n >= 1e9) return '$' + (n / 1e9).toFixed(1) + 'B';
