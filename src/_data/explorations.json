@@ -185,7 +185,7 @@
   {
     "_comment": "Each year's lowest daily close since 2011, fitted as a power law of bitcoin's age (2026-11-28, JM; the idea is Fred Krueger's chart of 27 Nov 2026). An extension of the-bitcoin-floor, listed right after it in The Power Law group as its own page for discoverability (JM's ruling for gold and hash rate, SITE_GUIDE §63). Live: this year's low from daily closes (shared/daily-closes.js, shared/yearly-lows.js). interactive: true for the year chooser in the walk-forward test; otherwise a read, not a calculator: no inputs, nothing stored, no calculator_tile. ?year= deep-links the year tested. SITE_GUIDE §68.",
     "slug": "bitcoin-yearly-lows",
-    "launched": "2026-11-28",
+    "launched": "2026-12-01",
     "title": "Bitcoin's Yearly Lows",
     "category": "numbers",
     "group": "The Power Law",

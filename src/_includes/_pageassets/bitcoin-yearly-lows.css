@@ -213,3 +213,38 @@ body { background: var(--bg); color: var(--text); font-family: var(--font-b); fo
   .yl-stat { padding: .7rem .6rem; }
   .yl-controls { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* ===== 2026-11-30 (JM's second review) ===== */
+/* Help-tip (STYLE_GUIDE §6.13): ? in a circle, card on hover, focus or tap; display:none so it never adds overflow */
+.help-tip { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 1.05rem; height: 1.05rem; margin-left: .35rem;
+  border: 1px solid var(--text-muted); border-radius: 50%; font-family: var(--font-b); font-size: .62rem; font-weight: 600; font-style: normal; line-height: 1;
+  color: var(--text-muted); cursor: help; vertical-align: .12em; user-select: none; text-transform: none; letter-spacing: 0; }
+.help-tip:hover, .help-tip:focus { color: var(--amber); border-color: var(--amber); outline: none; }
+.tip-content { display: none; position: absolute; top: calc(100% + 8px); left: -8px; width: min(280px, calc(100vw - 32px)); background: var(--bg-card);
+  border: 1px solid var(--yl-card-border); border-radius: 6px; padding: .75rem .9rem; font-size: .8rem; font-weight: 400; font-style: normal; line-height: 1.5;
+  color: var(--text); white-space: normal; text-transform: none; letter-spacing: normal; text-align: left; z-index: 40; box-shadow: 0 8px 28px rgba(0,0,0,.55); }
+.tip-content.tip-end { left: auto; right: -8px; }
+.help-tip:hover .tip-content, .help-tip:focus .tip-content { display: block; }
+.yl-table th .help-tip { vertical-align: 0; }
+
+/* Two-tile headline */
+.yl-readout-two .yl-readout-row { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 720px; margin: 0 auto; }
+.yl-readout-two { margin-bottom: 1.6rem; }
+
+/* The explorer's reading, as facts */
+.yl-facts { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: .6rem 1.2rem; }
+.yl-facts li { display: flex; flex-direction: column; gap: .15rem; padding: .55rem .7rem; border-left: 2px solid var(--yl-card-border); background: var(--bg); border-radius: 0 4px 4px 0; }
+.yl-fact-k { font-size: .66rem; text-transform: uppercase; letter-spacing: .1em; color: var(--text-muted); font-weight: 600; }
+.yl-fact-v { font-size: .92rem; color: var(--text-body); line-height: 1.45; }
+.yl-fact-v strong { color: var(--text-bright); }
+
+/* Where bitcoin is now */
+.yl-now { max-width: 880px; margin: 0 auto 2.6rem; padding: 1.3rem 1.6rem; background: var(--bg-card); border: 1px solid var(--yl-card-border); border-radius: 8px; }
+.yl-now-label { font-size: .68rem; text-transform: uppercase; letter-spacing: .14em; color: var(--amber); font-weight: 600; margin-bottom: .6rem; }
+.yl-now .yl-verdict { margin: 0 0 .7rem; }
+.yl-dim { color: var(--text-muted); font-size: .86em; }
+@media (max-width: 600px) {
+  .yl-readout-two .yl-readout-row { grid-template-columns: minmax(0, 1fr); }
+  .yl-now { padding: 1.1rem 1rem; }
+}
+.yl-table td.yl-wrap { white-space: normal; text-align: left; min-width: 6rem; }

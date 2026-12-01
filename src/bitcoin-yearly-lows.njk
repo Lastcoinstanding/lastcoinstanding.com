@@ -37,15 +37,11 @@ eleventyComputed:
   </header>
 
   <!-- HEADLINE FINDINGS (the default window: one calendar year) -->
-  <section class="yl-readout" aria-live="polite">
+  <section class="yl-readout yl-readout-two" aria-live="polite">
     <div class="yl-readout-row">
-      <div class="yl-stat yl-stat-key"><div class="yl-stat-value" id="ylR2">&mdash;</div><div class="yl-stat-label" id="ylR2Label">of the variation in the yearly lows explained by one line (R&sup2;)</div></div>
-      <div class="yl-stat yl-stat-key"><div class="yl-stat-value" id="ylRise">&mdash;</div><div class="yl-stat-label">the line&rsquo;s rise over the next year</div></div>
-      <div class="yl-stat yl-stat-key"><div class="yl-stat-value" id="ylEntryUp">&mdash;</div><div class="yl-stat-label" id="ylEntryUpLabel">of days that closed at or below the line were higher a year later</div></div>
-      <div class="yl-stat"><div class="yl-stat-value" id="ylToday">&mdash;</div><div class="yl-stat-label" id="ylTodayLabel">the latest close against the line</div></div>
+      <div class="yl-stat yl-stat-key"><div class="yl-stat-value" id="ylR2">&mdash;</div><div class="yl-stat-label"><span id="ylR2Label">of the variation in the yearly lows explained by one line</span> (R&sup2;)<span class="help-tip" tabindex="0">?<span class="tip-content">R&sup2; is the share of the variation in the lows that one straight line, on log-log axes, accounts for. At 100%, every low would sit exactly on it. Bitcoin&rsquo;s price as a whole fits the same way at about 95%; its yearly highs at under 90%.</span></span></div></div>
+      <div class="yl-stat yl-stat-key"><div class="yl-stat-value" id="ylRise">&mdash;</div><div class="yl-stat-label">the yearly-lows line&rsquo;s rise over the next year<span class="help-tip" tabindex="0">?<span class="tip-content tip-end">The yearly-lows line: the power law fitted through the lowest daily close of each completed year since 2011. It marks where a typical year&rsquo;s low lands, not a floor: most years&rsquo; lows came in below it. A power law rises a little less each year, as bitcoin ages.</span></span></div></div>
     </div>
-    <p class="yl-verdict" id="ylVerdict">Reading the latest daily closes&hellip;</p>
-    <p class="yl-source" id="ylSource"></p>
   </section>
 
   <div class="yl-attribution">
@@ -67,22 +63,22 @@ eleventyComputed:
 
     <div class="yl-controls">
       <div class="yl-control">
-        <div class="yl-control-label" id="ylKindLabel">Measure time in</div>
+        <div class="yl-control-label" id="ylKindLabel">Measure time in<span class="help-tip" tabindex="0">?<span class="tip-content">Calendar time cuts history into months and years. Blocks cut it by bitcoin&rsquo;s own clock: about 144 blocks a day, so 50,000 blocks is just under a year and 100,000 just under two.</span></span></div>
         <div class="yl-seg" role="group" aria-labelledby="ylKindLabel">
           <button type="button" class="yl-seg-btn is-active" data-kind="cal" aria-pressed="true">Calendar time</button>
           <button type="button" class="yl-seg-btn" data-kind="blk" aria-pressed="false">Blocks</button>
         </div>
       </div>
       <div class="yl-control">
-        <label class="yl-control-label" for="ylLen">Window length: <output id="ylLenOut">1 year</output></label>
+        <label class="yl-control-label" for="ylLen">Window length: <output id="ylLenOut">1 year</output><span class="help-tip" tabindex="0">?<span class="tip-content">How much history each low is taken from. Each window gives one dot: its lowest daily close.</span></span></label>
         <input type="range" id="ylLen" class="yl-range" min="0" max="7" step="1" value="1">
       </div>
       <div class="yl-control">
-        <label class="yl-control-label" for="ylOff">Start: <output id="ylOffOut">January</output></label>
+        <label class="yl-control-label" for="ylOff">Start: <output id="ylOffOut">January</output><span class="help-tip" tabindex="0">?<span class="tip-content tip-end">Where the first window begins. A result that held for only one start would be cherry-picked; move this to check that the line doesn&rsquo;t depend on it.</span></span></label>
         <input type="range" id="ylOff" class="yl-range" min="0" max="11" step="1" value="0">
       </div>
       <div class="yl-control yl-control-toggles">
-        <div class="yl-control-label">Also show</div>
+        <div class="yl-control-label">Also show<span class="help-tip" tabindex="0">?<span class="tip-content tip-end">The Power Law trend is the line through all of bitcoin&rsquo;s prices, not just the lows. The floor is 0.42&times; the trend, the edge price has rarely closed below. Each window&rsquo;s high shows how much looser the highs fit.</span></span></div>
         <label class="yl-check"><input type="checkbox" id="ylShowTrend"> The trend and the floor</label>
         <label class="yl-check"><input type="checkbox" id="ylShowHighs"> Each window&rsquo;s high</label>
         <button type="button" class="yl-reset" id="ylReset">Back to one calendar year</button>
@@ -90,13 +86,23 @@ eleventyComputed:
     </div>
 
     <div class="yl-chart-wrapper" data-chart-copy data-chart-title="Bitcoin's lows against its age" data-chart-heading="closest:.yl-chart-container .yl-chart-title" data-chart-sub="closest:.yl-chart-container .yl-chart-subtitle"><canvas id="ylLinesChart" role="img" aria-label="The lowest daily close of each window since 2011 against bitcoin's age on log-log axes, with the line fitted through them."></canvas><div class="lcs-pulse-halo" id="ylPulse" aria-hidden="true"></div></div>
-    <p class="yl-walk-read" id="ylFitRead" aria-live="polite"></p>
+    <ul class="yl-facts" id="ylFitRead" aria-live="polite"></ul>
     <p class="yl-few" id="ylFew" hidden></p>
   </div>
 
+  <section class="yl-now" aria-live="polite">
+    <div class="yl-now-label">Where bitcoin is now</div>
+    <p class="yl-verdict" id="ylVerdict">Reading the latest daily closes&hellip;</p>
+    <p class="yl-source" id="ylSource"></p>
+  </section>
+
   <section class="yl-section" id="windows">
     <h3>Which window?</h3>
-    <p>A window has to be long enough to hold a real bottom. Shorter than about a year (50,000 blocks is just under one), a window can end before the cycle&rsquo;s low and catch a rebound instead, so the lows scatter and the fit loosens. Longer than about two years, there are too few windows left: with three or four points, almost any line fits. Between one and two years, the lows are both real bottoms and numerous enough to trust, and that is where the fit is tightest.</p>
+    <ul class="yl-list">
+      <li><strong>Under a year:</strong> a window can end before the cycle&rsquo;s real bottom and catch a rebound instead, so the lows scatter and the fit loosens.</li>
+      <li><strong>Over two years:</strong> too few windows are left. Three or four points fit almost any line, so a high R&sup2; means less.</li>
+      <li><strong>One to two years</strong> is the sweet spot: each low is a real bottom, and there are enough of them to trust the line. The fit is tightest there.</li>
+    </ul>
   </section>
   <div class="yl-wide">
     <div class="yl-table-wrap">
@@ -117,7 +123,7 @@ eleventyComputed:
     <div class="yl-table-wrap">
       <table class="yl-table yl-entry">
         <thead>
-          <tr><th rowspan="2">Bought on a day</th><th class="num yl-sm-hide" rowspan="2">Days</th><th class="yl-grp" colspan="2">One year later</th><th class="yl-grp" colspan="2">Two years later</th><th class="yl-grp yl-sm-hide" colspan="2">Four years later</th></tr>
+          <tr><th rowspan="2">Bought on a day<span class="help-tip" tabindex="0">?<span class="tip-content">The lows line on each day is the one fitted through the years completed before it, so the test uses only what was known at the time.</span></span></th><th class="num yl-sm-hide" rowspan="2">Days</th><th class="yl-grp" colspan="2">One year later</th><th class="yl-grp" colspan="2">Two years later</th><th class="yl-grp yl-sm-hide" colspan="2">Four years later</th></tr>
           <tr><th class="num">Higher</th><th class="num">Median</th><th class="num">Higher</th><th class="num">Median</th><th class="num yl-sm-hide">Higher</th><th class="num yl-sm-hide">Median</th></tr>
         </thead>
         <tbody id="ylEntryBody"></tbody>
@@ -131,22 +137,38 @@ eleventyComputed:
     <p>The lows line and the floor answer different questions. The floor, 0.42&times; the trend, is the edge price has rarely closed below: days there have been rare and, so far, the deepest bargains. The lows line marks where a typical year has bottomed. Days at or below it have come every few years, in stretches lasting from a few days to more than a year.</p>
   </section>
 
+  <section class="yl-section" id="back-to-trend">
+    <h3>From each low, back to the trend</h3>
+    <p>A low is only half the story. The other half is what came after it: how long bitcoin took to climb back to the Power Law trend, and what that climb paid. The table follows each year&rsquo;s lowest close to the first close back at the trend.</p>
+    <p class="yl-read" id="ylBackRead"></p>
+  </section>
+  <div class="yl-wide">
+    <div class="yl-table-wrap">
+      <table class="yl-table">
+        <thead><tr><th>Year</th><th class="num">Lowest close</th><th class="num yl-sm-hide">&times; trend</th><th class="num yl-sm-hide">Back at the trend</th><th class="num">Took</th><th class="num">Gain</th><th class="num">A year<span class="help-tip" tabindex="0">?<span class="tip-content tip-end">The gain as a yearly rate, shown only where the climb took a year or more; a dash marks a shorter climb, whose yearly rate would overstate it.</span></span></th></tr></thead>
+        <tbody id="ylBackBody"></tbody>
+      </table>
+    </div>
+    <p class="yl-table-note">The trend is the Power Law&rsquo;s (1.6&times;10<sup>&minus;17</sup> &times; days<sup>5.77</sup>). &ldquo;Back at the trend&rdquo; is the first daily close at or above it after the low.</p>
+  </div>
+
   <!-- §3 THE LINE AHEAD (conditional, STYLE_GUIDE §10.10) -->
   <section class="yl-section" id="the-line-ahead">
     <h2>If the lows keep to the line</h2>
     <p>A power law keeps rising, but each year by a little less, because each year adds a smaller share to bitcoin&rsquo;s age. The table carries the yearly-lows line forward ten years, read on January 1, as it stands today. It is the line, not a forecast: the record above shows how far single years have landed from it, on both sides.</p>
     <p class="yl-read" id="ylAheadRead"></p>
+    <p class="yl-read" id="ylAheadTrend"></p>
   </section>
   <div class="yl-chart-container">
     <div class="yl-chart-kicker">The yearly-lows line, carried forward</div>
     <div class="yl-chart-title">Where the line runs for the next ten years</div>
-    <div class="yl-chart-subtitle">Log-log. Dots: each year&rsquo;s lowest daily close. Dashed: the line through the completed years; past the latest close it is carried forward unchanged, with its value marked on each January 1.</div>
+    <div class="yl-chart-subtitle">Log-log. Dots: each year&rsquo;s lowest daily close. Dashed: the line through the completed years; past the latest close it is carried forward unchanged, with its value marked on each January 1. Solid: the Power Law trend, for comparison.</div>
     <div class="yl-chart-wrapper" data-chart-copy data-chart-title="The yearly-lows line, carried forward ten years" data-chart-heading="closest:.yl-chart-container .yl-chart-title" data-chart-sub="closest:.yl-chart-container .yl-chart-subtitle"><canvas id="ylAheadChart" role="img" aria-label="Bitcoin's yearly lows since 2011 and the line fitted through them, carried forward ten years with its value on each January 1."></canvas></div>
   </div>
   <div class="yl-wide">
     <div class="yl-table-wrap">
       <table class="yl-table">
-        <thead><tr><th>January 1</th><th class="num">The line</th><th class="num">Its rise over the year before</th></tr></thead>
+        <thead><tr><th>January 1</th><th class="num">The lows line</th><th class="num">Its rise over the year before</th><th class="num">The Power Law trend</th></tr></thead>
         <tbody id="ylAheadBody"></tbody>
       </table>
     </div>
@@ -235,7 +257,7 @@ eleventyComputed:
       <li><strong>Plan C</strong> (<a href="https://x.com/TheRealPlanC/status/2126989746366738486" target="_blank" rel="noopener">@TheRealPlanC</a>): protocol time, the lows of fixed runs of blocks, and the case that the core power law lives at the bottoms.</li>
       <li><strong>Sminston With</strong> (<a href="https://x.com/sminston_with/status/2127098085855936680" target="_blank" rel="noopener">@sminston_with</a>): the statistics of the lows and how they behave across windows.</li>
       <li><strong>Matthew Me&zcaron;inskis</strong> (<a href="https://www.porkopolis.io/thechart/" target="_blank" rel="noopener">Porkopolis Economics</a>): the Power Law calibration this site uses, and the case for dating each low exactly.</li>
-      <li><strong>Joe Burnett</strong>: among the first to point to the lows as where the signal is.</li>
+      <li><strong>Joe Burnett</strong> (<a href="https://x.com/IIICapital" target="_blank" rel="noopener">@IIICapital</a>): among the first to point to the lows as where the signal is.</li>
     </ul>
   </section>
 
