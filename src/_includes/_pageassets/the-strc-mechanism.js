@@ -174,6 +174,7 @@
     { label: "Issuance", date: "Jul 2025", price: 100.00, note: "IPO near par" },
     { label: "ATH",      date: "Jan 13, 2026", price: 100.42, note: "All-time high" },
     { label: "ATL",      date: "Jun 26, 2026", price: 71.25, note: "All-time low, with bitcoin's drawdown" },
+    { label: "Oct avg",  date: "Oct 2026", price: 99.28, note: "October's average (estimated): the episode closes" },
     { label: "Today",    date: (STRC_DATA.closeAsOf ? fmtCloseDate(STRC_DATA.closeAsOf) : "recent"), price: STRC_DATA.price, note: "Last close" }
   ];
   var RECORD_EVENTS = [
@@ -709,15 +710,17 @@
   function renderRecord() {
     var host = document.getElementById('sbRecordStrip');
     if (!host) return;
-    var W = 820, H = 260, padL = 46, padR = 20, padT = 24, padB = 44;
+    var W = 820, H = 260, padL = 46, padR = 44, padT = 24, padB = 44;
     var lo = 65, hi = 105; // dollar band
     function y(v) { return padT + (hi - v) / (hi - lo) * (H - padT - padB); }
     function x(i) { return padL + i / (RECORD_ANCHORS.length - 1) * (W - padL - padR); }
 
-    var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="STRC price against $100 par since issuance — a schematic through issuance, all-time high, all-time low, and today.">';
+    var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="STRC price against $100 par since issuance — a schematic through issuance, all-time high, all-time low, October 2026 average, and today.">';
     // Par reference line at 100
     svg += '<line x1="' + padL + '" y1="' + y(100) + '" x2="' + (W - padR) + '" y2="' + y(100) + '" stroke="' + AMBER + '" stroke-width="1.2" stroke-dasharray="5 4" opacity="0.6"/>';
-    svg += '<text x="' + (W - padR) + '" y="' + (y(100) - 6) + '" fill="' + AMBER + '" font-family="Inter, sans-serif" font-size="11" text-anchor="end">$100 par</text>';
+    // Label sits between the 2nd and 3rd anchors, where the path is well below par,
+    // so it never collides with an anchor's price label (the last one sits near par).
+    svg += '<text x="' + ((x(1) + x(2)) / 2).toFixed(1) + '" y="' + (y(100) - 6) + '" fill="' + AMBER + '" font-family="Inter, sans-serif" font-size="11" text-anchor="middle">$100 par</text>';
     // Y gridlines
     [70, 80, 90, 100].forEach(function (g) {
       svg += '<text x="' + (padL - 8) + '" y="' + (y(g) + 4) + '" fill="' + MUTED + '" font-family="Inter, sans-serif" font-size="10" text-anchor="end">$' + g + '</text>';

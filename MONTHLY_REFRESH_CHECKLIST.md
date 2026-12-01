@@ -784,6 +784,8 @@ The page's path reference rates (Treasury 4.3%, investment grade 5.5%, M2 6.5%, 
 
 ## 7.5. The STRC Mechanism — the `STRC_DATA` block (`/the-strc-mechanism.html`)
 
+**Episode state: RESOLVED, POST-MORTEM (JM, 2026-12-01).** The page opens with a dated post-mortem of the June–October 2026 episode (`#post-mortem` in the `.njk`); its figures are closed and are **not** refreshed at the monthly review. The nav entry is retired (`explorations.json` group "Retired"; the entry stays so related links resolve). The live tools, `STRC_DATA` and the last-updated line are still refreshed monthly as below, and every review checks the **re-open trigger: a close below $92** (then set the group back to "Living on Bitcoin" and treat it as a live episode again, or a new one).
+
 **Cadence — at least monthly, and on events (JM, 2026-10-19).** This is the site's one live-episode page, so it is reviewed:
 - **On the 1st of each month**, by a monthly scheduled task ("Monthly STRC page review") that works through this section and opens a PR for JM to review; it never merges.
 - **Whenever Strategy files something that changes the page**: the next month's rate (usually an 8-K in mid-month), a shareholder-vote result, a change to the repurchase authorization, a dividend action, or a material statement about par. Check Strategy's 8-Ks on EDGAR at each review and fold in anything since `STRC_DATA.asOf`.
