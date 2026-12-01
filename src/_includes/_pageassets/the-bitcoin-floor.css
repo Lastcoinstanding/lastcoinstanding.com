@@ -172,6 +172,13 @@ body { background: var(--bg); color: var(--text); }
 .fl-caveat { max-width: 880px; font-family: var(--font-b); font-size: 0.84rem; line-height: 1.75; color: var(--text-muted); margin: 0; border-left: 2px solid var(--border-strong); padding-left: 1rem; }
 .fl-caveat strong { color: var(--text-dim); }
 
+/* ── Teaser: Bitcoin's Yearly Lows (2026-11-28, SITE_GUIDE §68) ── */
+.fl-yl-teaser { max-width: 880px; margin: 2.4rem 0 0; background: var(--bg-card); border: 1px solid var(--border-strong); border-radius: 9px; padding: 1.3rem 1.5rem; }
+.fl-yl-title { font-family: var(--font-d); font-size: 1.45rem; font-weight: 500; color: var(--ink-bright); line-height: 1.2; margin: 0 0 .6rem; }
+.fl-yl-teaser p { font-family: var(--font-b); font-size: .95rem; line-height: 1.75; color: var(--text); margin: 0 0 .9rem; }
+.fl-yl-link { display: inline-block; padding: .55rem 0; font-family: var(--font-b); font-size: .92rem; font-weight: 600; color: var(--amber); text-decoration: none; border-bottom: 1px solid var(--border-strong); }
+.fl-yl-link:hover, .fl-yl-link:focus-visible { color: var(--amber-bright); border-bottom-color: var(--amber-bright); }
+
 /* ── Parity instrument ──────────────────────────────────── */
 .fl-endpoint-toggle { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; margin: 0 0 1.3rem; }
 .fl-endpoint-label { font-family: var(--font-b); font-size: 0.7rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-muted); margin-right: 0.3rem; }

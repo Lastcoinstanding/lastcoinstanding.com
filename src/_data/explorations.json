@@ -183,6 +183,15 @@
     }
   },
   {
+    "_comment": "Each year's lowest daily close since 2011, fitted as a power law of bitcoin's age (2026-11-28, JM; the idea is Fred Krueger's chart of 27 Nov 2026). An extension of the-bitcoin-floor, listed right after it in The Power Law group as its own page for discoverability (JM's ruling for gold and hash rate, SITE_GUIDE §63). Live: this year's low from daily closes (shared/daily-closes.js, shared/yearly-lows.js). interactive: true for the year chooser in the walk-forward test; otherwise a read, not a calculator: no inputs, nothing stored, no calculator_tile. ?year= deep-links the year tested. SITE_GUIDE §68.",
+    "slug": "bitcoin-yearly-lows",
+    "launched": "2026-12-01",
+    "title": "Bitcoin's Yearly Lows",
+    "category": "numbers",
+    "group": "The Power Law",
+    "interactive": true
+  },
+  {
     "_comment": "The upper side of the channel, as a counterpart to the-bitcoin-floor: where price sits now, every spike above trend since 2011 measured (shared/spike-record.js, modern set from MODERN_FROM, as on the Floor), and what holders did with them. interactive: true — live readout, an intent chooser with three answer cards (fund a bill, a one-time trim, a standing rule) and a tax-hurdle widget. Card B's headline is How Much Cash's own bandMetrics figure and hands off to /how-much-cash with ?pos&rebuy=trend&share&tax&from=spikes. No URL scenario params of its own; tabs take bare-token hash links (#decide, #record, #laws, #different). spikesQA() pins the record to the 2026-09-30 sample. Plural title signed off by JM 2026-10-04 (STYLE_GUIDE §10.4). Tile position 62 sits beside how-much-cash (60), its handoff target. SVG tile at components/calc-tile-icons/bitcoin-spikes.njk.",
     "slug": "bitcoin-spikes",
     "launched": "2026-10-04",

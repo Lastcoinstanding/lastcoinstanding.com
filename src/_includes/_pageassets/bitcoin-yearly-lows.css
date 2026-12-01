@@ -1,0 +1,250 @@
+/* =============================================================
+   Bitcoin's lows — page styles (2026-11-28; rebuilt 2026-11-30)
+
+   Container tier: MIXED-CONTENT (STYLE_GUIDE §4.2): 1100px page,
+   880px prose; charts, the readout and the tables take the full 1100.
+
+   Foundation preamble (NEW_PAGE_CHECKLIST §1): base.njk carries no
+   palette and no body theme, so :root and the body background are
+   declared here. Every colour routes through a var, including the
+   Chart.js configs, which read these tokens via getComputedStyle.
+   No colour state changes with distance to the line or the floor
+   (SITE_GUIDE §50): position is reported in words and on the chart.
+   Page-scoped prefix yl-.
+   ============================================================= */
+
+:root {
+  --bg: #0a0908;
+  --bg-card: #111110;
+  --border: #1e1c1a;
+  --border-lt: #2a2826;
+  --orange: #F7931A;
+  --orange-soft: rgba(247,147,26,.08);
+  --gold: #d4a843;
+  --amber: #e09422;
+  --text: #d8d2ca;
+  --text-dim: #908880;
+  --text-bright: #f2eee8;
+  --text-body: #d0c8c0;
+  --text-muted: #877e6f;
+  --font-d: 'Cormorant Garamond', Georgia, serif;
+  --font-b: 'Inter', -apple-system, 'Segoe UI', sans-serif;
+  color-scheme: dark;
+
+  /* Page tokens (charts read these) */
+  --yl-btc: #F7931A;                  /* a year's low, the pulse core */
+  --yl-ytd: #F7931A;                  /* the year in progress: ring, not filled */
+  --yl-line: #f2c46b;                 /* the yearly-lows line */
+  --yl-trend: rgba(224,148,34,.55);   /* the Power Law trend, for reference */
+  --yl-floor: rgba(192,96,58,.8);     /* the floor, 0.42x trend */
+  --yl-high: rgba(242,238,232,.6);    /* each window's high and its line (a toggle) */
+  --yl-asset: rgba(242,238,232,.55);  /* the other assets, beside bitcoin */
+  --yl-grid: rgba(255,255,255,.05);
+  --yl-tip-bg: rgba(20,17,13,.95);
+  --yl-tip-border: rgba(224,148,34,.3);
+  --yl-card-tint: rgba(224,148,34,.05);
+  --yl-card-border: rgba(224,148,34,.22);
+  --yl-link-line: rgba(224,148,34,.3);
+  --yl-chip-hover: rgba(224,148,34,.45);
+  --yl-chip-on: rgba(224,148,34,.1);
+  --yl-row-on: rgba(224,148,34,.07);
+  --yl-pulse-glow: rgba(247,147,26,.55);
+  --yl-pulse-ring: rgba(247,147,26,.7);
+}
+
+body { background: var(--bg); color: var(--text); font-family: var(--font-b); font-size: 1.05rem; line-height: 1.7; -webkit-font-smoothing: antialiased; }
+
+/* NAV palette accents (structural rules come from base.njk) */
+.site-nav .nav-links a.active { color: var(--orange); background: var(--orange-soft); font-weight: 600; }
+.mobile-overlay a.active { color: var(--orange); background: var(--orange-soft); font-weight: 600; }
+.nav-dropdown-menu a.active { color: var(--orange); background: var(--orange-soft); font-weight: 600; }
+
+.yl-page { max-width: 1100px; margin: 0 auto; padding: 40px 24px 60px; }
+
+/* HEADER */
+.yl-header { text-align: center; margin-bottom: 2.2rem; }
+.yl-eyebrow { font-size: .66rem; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; color: var(--amber); margin-bottom: .8rem; }
+.yl-header h1 { font-family: var(--font-d); font-size: clamp(2.2rem, 4.4vw, 3.6rem); font-weight: 500; color: var(--text-bright); margin-bottom: .7rem; letter-spacing: -.01em; line-height: 1.08; }
+.yl-header h1 em { font-style: italic; color: var(--amber); }
+.yl-subtitle { font-family: 'Source Serif 4', Georgia, serif; font-size: clamp(1.05rem, 2vw, 1.3rem); color: var(--text-dim); line-height: 1.6; max-width: 720px; margin: 0 auto; font-style: italic; }
+
+/* ATTRIBUTION + EXTENDS */
+.yl-attribution { background: var(--yl-card-tint); border: 1px solid var(--yl-card-border); border-radius: 8px; padding: 1.3rem 1.6rem; margin: 0 auto 2.6rem; max-width: 880px; }
+.yl-attribution-label { font-size: .7rem; text-transform: uppercase; letter-spacing: .15em; color: var(--amber); font-weight: 600; margin-bottom: .6rem; }
+.yl-attribution p { margin: 0; font-size: .95rem; line-height: 1.7; color: var(--text-dim); }
+.yl-attribution strong { color: var(--text-bright); }
+.yl-extends { max-width: 880px; margin: 0 auto 2.4rem; font-size: .92rem; color: var(--text-dim); line-height: 1.65; padding: 0 .2rem; }
+
+/* Links in prose blocks */
+.yl-attribution a, .yl-extends a, .yl-section a, .yl-caveats a, .yl-frame a, .yl-table-note a { color: var(--amber); text-decoration: none; border-bottom: 1px solid var(--yl-link-line); transition: border-color .2s, color .2s; }
+.yl-attribution a:visited, .yl-extends a:visited, .yl-section a:visited, .yl-caveats a:visited, .yl-frame a:visited, .yl-table-note a:visited { color: var(--amber); }
+.yl-attribution a:hover, .yl-extends a:hover, .yl-section a:hover, .yl-caveats a:hover, .yl-frame a:hover, .yl-table-note a:hover { color: var(--orange); border-bottom-color: var(--orange); }
+
+/* READOUT */
+.yl-readout { background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; padding: 1.5rem 1.7rem; margin: 0 auto 1.4rem; }
+.yl-readout-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .9rem; margin-bottom: 1.1rem; }
+.yl-stat { background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: .9rem 1rem; text-align: center; }
+.yl-stat-key { border-color: var(--yl-card-border); background: var(--yl-card-tint); }
+.yl-stat-value { font-family: var(--font-d); font-size: clamp(1.6rem, 3vw, 2.1rem); font-weight: 600; color: var(--text-bright); line-height: 1.1; font-variant-numeric: tabular-nums; }
+.yl-stat-key .yl-stat-value { color: var(--amber); }
+.yl-stat-label { font-size: .74rem; color: var(--text-dim); line-height: 1.35; margin-top: .3rem; }
+.yl-verdict { font-size: 1rem; color: var(--text-body); line-height: 1.7; margin: 0 0 .5rem; }
+.yl-verdict strong { color: var(--text-bright); }
+.yl-source { font-size: .78rem; color: var(--text-muted); margin: 0; }
+.yl-frame { max-width: 880px; margin: 0 auto 2.4rem; font-size: .88rem; color: var(--text-dim); font-style: italic; line-height: 1.65; }
+
+/* CHARTS */
+.yl-chart-container { background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; padding: 1.5rem 1.8rem; margin: 1.6rem auto 2.4rem; }
+.yl-chart-kicker { font-size: .62rem; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; color: var(--amber); margin-bottom: .5rem; }
+.yl-chart-title { font-family: var(--font-d); font-size: 1.45rem; font-weight: 600; color: var(--text-bright); margin-bottom: 4px; line-height: 1.2; }
+.yl-chart-subtitle { font-size: .82rem; color: var(--text-muted); margin-bottom: 1.1rem; line-height: 1.5; }
+.yl-chart-wrapper { position: relative; height: 460px; }
+.yl-chart-short { height: 320px; }
+
+/* SECTIONS */
+.yl-section { max-width: 880px; margin: 0 auto 2.6rem; }
+.yl-section h2 { font-family: var(--font-d); font-size: clamp(1.8rem, 3.4vw, 2.5rem); font-weight: 500; color: var(--text-bright); margin-bottom: .9rem; line-height: 1.18; }
+.yl-section h3 { font-family: var(--font-d); font-size: clamp(1.35rem, 2.4vw, 1.7rem); font-weight: 500; color: var(--text-bright); margin: 1.8rem 0 .7rem; }
+.yl-section p { font-size: 1.05rem; color: var(--text-body); line-height: 1.72; margin-bottom: 1.1rem; }
+.yl-section p strong { color: var(--text-bright); }
+.yl-read { border-left: 2px solid var(--amber); padding-left: 1rem; }
+.yl-pointer { background: var(--yl-card-tint); border: 1px solid var(--yl-card-border); border-radius: 8px; padding: 1.3rem 1.6rem; }
+.yl-pointer h2 { font-size: clamp(1.5rem, 2.8vw, 2rem); }
+.yl-pointer p:last-child { margin-bottom: 0; }
+.yl-formula { font-family: 'Source Serif 4', Georgia, serif; font-style: italic; white-space: nowrap; }
+
+/* TABLES */
+.yl-wide { max-width: 1100px; margin: 0 auto 2.6rem; }
+.yl-table-wrap { overflow-x: auto; margin: .4rem 0 1.2rem; -webkit-overflow-scrolling: touch; }
+.yl-table { width: 100%; border-collapse: collapse; font-size: .88rem; }
+.yl-table th { font-size: .68rem; text-transform: uppercase; letter-spacing: .1em; color: var(--text-muted); padding: .6rem .7rem; text-align: left; border-bottom: 1px solid var(--border); white-space: nowrap; font-weight: 600; }
+.yl-table td { padding: .55rem .7rem; border-bottom: 1px solid var(--border); color: var(--text); vertical-align: top; }
+.yl-table td.num, .yl-table th.num { font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; }
+.yl-table td strong { color: var(--text-bright); }
+.yl-table tr.is-ytd td { color: var(--text-dim); font-style: italic; }
+.yl-table td:first-child { white-space: nowrap; }
+.yl-table tr.is-on td { background: var(--yl-row-on); }
+.yl-table-note { font-size: .8rem; color: var(--text-muted); line-height: 1.6; margin: -.4rem 0 0; }
+
+/* EXPLORER CONTROLS (44px targets, STYLE_GUIDE §6.54) */
+.yl-controls { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem 1.4rem; margin: 0 0 1.2rem; padding: 1rem 1.1rem; background: var(--bg); border: 1px solid var(--border); border-radius: 6px; }
+.yl-control { display: flex; flex-direction: column; gap: .45rem; min-width: 0; }
+.yl-control-label { font-size: .68rem; text-transform: uppercase; letter-spacing: .12em; color: var(--text-muted); font-weight: 600; }
+.yl-control-label output { color: var(--amber); text-transform: none; letter-spacing: 0; font-size: .86rem; font-weight: 600; margin-left: .2rem; }
+.yl-seg { display: flex; border: 1px solid var(--border-lt); border-radius: 4px; overflow: hidden; }
+.yl-seg-btn { flex: 1; font-family: var(--font-b); font-size: .84rem; color: var(--text-dim); background: transparent; border: 0; min-height: 44px; padding: .4rem .6rem; cursor: pointer; transition: all 120ms ease; }
+.yl-seg-btn + .yl-seg-btn { border-left: 1px solid var(--border-lt); }
+.yl-seg-btn:hover, .yl-seg-btn:focus-visible { color: var(--text); outline: none; background: var(--yl-chip-on); }
+.yl-seg-btn.is-active { color: var(--amber); background: var(--yl-chip-on); font-weight: 600; }
+.yl-range { width: 100%; height: 44px; accent-color: var(--amber); cursor: pointer; margin: 0; }
+.yl-control-toggles { gap: .2rem; }
+.yl-check { display: flex; align-items: center; gap: .5rem; font-size: .86rem; color: var(--text-dim); min-height: 36px; cursor: pointer; }
+.yl-check input { width: 18px; height: 18px; accent-color: var(--amber); margin: 0; }
+.yl-reset { align-self: flex-start; font-family: var(--font-b); font-size: .8rem; color: var(--amber); background: transparent; border: 1px solid var(--yl-card-border); border-radius: 4px; padding: .35rem .7rem; min-height: 36px; cursor: pointer; margin-top: .2rem; }
+.yl-reset:hover, .yl-reset:focus-visible { border-color: var(--amber); outline: none; }
+.yl-reset[hidden] { display: none; }
+.yl-walk-read { font-size: 1rem; color: var(--text-body); line-height: 1.7; margin: 1rem 0 0; }
+.yl-walk-read strong { color: var(--text-bright); }
+.yl-few { font-size: .88rem; color: var(--amber); margin: .7rem 0 0; border-left: 2px solid var(--amber); padding-left: .8rem; }
+
+/* ENTRY TABLE: grouped headers */
+.yl-entry th.yl-grp { text-align: center; border-bottom: 1px solid var(--border-lt); }
+
+/* LISTS */
+.yl-list, .yl-people { margin: 0 0 1rem; padding-left: 1.2rem; }
+.yl-list li, .yl-people li { font-size: 1.02rem; color: var(--text-body); line-height: 1.7; margin-bottom: .7rem; }
+.yl-list li strong, .yl-people li strong { color: var(--text-bright); }
+.yl-people li:last-child { margin-bottom: 0; }
+
+/* METHOD */
+.yl-caveats { background: rgba(255,255,255,.02); border: 1px solid var(--border); border-radius: 8px; padding: 1.5rem 1.8rem; margin: 2.4rem auto 0; max-width: 880px; }
+.yl-caveats h3 { font-family: var(--font-d); font-size: 1.2rem; color: var(--text-bright); margin-bottom: .9rem; }
+.yl-caveats p { font-size: .88rem; color: var(--text-dim); line-height: 1.75; margin-bottom: .9rem; }
+.yl-caveats p:last-child { margin-bottom: 0; }
+.yl-caveats strong { color: var(--text); }
+
+/* "You are here" pulse (STYLE_GUIDE §6.23, canonical lcs-pulse-halo) on the
+   latest daily close. Still when the closes are stored, not live
+   (.is-static): liveness is a claim. */
+.lcs-pulse-halo {
+  position: absolute; width: 12px; height: 12px; border-radius: 50%;
+  pointer-events: none; transform: translate(-50%, -50%);
+  background-color: var(--yl-btc); box-shadow: 0 0 6px var(--yl-pulse-glow);
+  opacity: 0; transition: opacity .35s ease; z-index: 2;
+}
+.lcs-pulse-halo.is-visible { opacity: 1; }
+.lcs-pulse-halo::before, .lcs-pulse-halo::after {
+  content: ''; position: absolute; top: 50%; left: 50%; width: 12px; height: 12px;
+  border-radius: 50%; border: 2px solid var(--yl-pulse-ring);
+  transform: translate(-50%, -50%) scale(1);
+  animation: lcsPulseRing 2.6s cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
+}
+.lcs-pulse-halo::after { animation-delay: 1.3s; }
+.lcs-pulse-halo.is-static::before, .lcs-pulse-halo.is-static::after { animation: none; opacity: 0; }
+@keyframes lcsPulseRing {
+  0%   { transform: translate(-50%, -50%) scale(1); opacity: .85; }
+  100% { transform: translate(-50%, -50%) scale(4); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lcs-pulse-halo::before, .lcs-pulse-halo::after { animation: none; }
+}
+
+@media (max-width: 860px) {
+  .yl-readout-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .yl-table th, .yl-table th.num { white-space: normal; vertical-align: bottom; }
+}
+@media (max-width: 768px) {
+  .yl-page { padding: 32px 16px 48px; }
+  .yl-chart-wrapper { height: 400px; }
+  .yl-chart-short { height: 300px; }
+  .yl-chart-container, .yl-readout, .yl-caveats { padding: 1.2rem 1.1rem; }
+  .yl-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .yl-table { font-size: .8rem; }
+  .yl-table td, .yl-table th { padding: .5rem .45rem; }
+}
+@media (max-width: 600px) {
+  .yl-sm-hide { display: none; }
+  .yl-table th, .yl-table th.num { white-space: normal; letter-spacing: .05em; vertical-align: bottom; }
+  .yl-table td:first-child { white-space: normal; }
+}
+@media (max-width: 480px) {
+  .yl-chart-wrapper { height: 400px; }
+  .yl-chart-short { height: 300px; }
+  .yl-stat { padding: .7rem .6rem; }
+  .yl-controls { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ===== 2026-11-30 (JM's second review) ===== */
+/* Help-tip (STYLE_GUIDE §6.13): ? in a circle, card on hover, focus or tap; display:none so it never adds overflow */
+.help-tip { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 1.05rem; height: 1.05rem; margin-left: .35rem;
+  border: 1px solid var(--text-muted); border-radius: 50%; font-family: var(--font-b); font-size: .62rem; font-weight: 600; font-style: normal; line-height: 1;
+  color: var(--text-muted); cursor: help; vertical-align: .12em; user-select: none; text-transform: none; letter-spacing: 0; }
+.help-tip:hover, .help-tip:focus { color: var(--amber); border-color: var(--amber); outline: none; }
+.tip-content { display: none; position: absolute; top: calc(100% + 8px); left: -8px; width: min(280px, calc(100vw - 32px)); background: var(--bg-card);
+  border: 1px solid var(--yl-card-border); border-radius: 6px; padding: .75rem .9rem; font-size: .8rem; font-weight: 400; font-style: normal; line-height: 1.5;
+  color: var(--text); white-space: normal; text-transform: none; letter-spacing: normal; text-align: left; z-index: 40; box-shadow: 0 8px 28px rgba(0,0,0,.55); }
+.tip-content.tip-end { left: auto; right: -8px; }
+.help-tip:hover .tip-content, .help-tip:focus .tip-content { display: block; }
+.yl-table th .help-tip { vertical-align: 0; }
+
+/* Two-tile headline */
+.yl-readout-two .yl-readout-row { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 720px; margin: 0 auto; }
+.yl-readout-two { margin-bottom: 1.6rem; }
+
+/* The explorer's reading, as facts */
+.yl-facts { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: .6rem 1.2rem; }
+.yl-facts li { display: flex; flex-direction: column; gap: .15rem; padding: .55rem .7rem; border-left: 2px solid var(--yl-card-border); background: var(--bg); border-radius: 0 4px 4px 0; }
+.yl-fact-k { font-size: .66rem; text-transform: uppercase; letter-spacing: .1em; color: var(--text-muted); font-weight: 600; }
+.yl-fact-v { font-size: .92rem; color: var(--text-body); line-height: 1.45; }
+.yl-fact-v strong { color: var(--text-bright); }
+
+/* Where bitcoin is now */
+.yl-now { max-width: 880px; margin: 0 auto 2.6rem; padding: 1.3rem 1.6rem; background: var(--bg-card); border: 1px solid var(--yl-card-border); border-radius: 8px; }
+.yl-now-label { font-size: .68rem; text-transform: uppercase; letter-spacing: .14em; color: var(--amber); font-weight: 600; margin-bottom: .6rem; }
+.yl-now .yl-verdict { margin: 0 0 .7rem; }
+.yl-dim { color: var(--text-muted); font-size: .86em; }
+@media (max-width: 600px) {
+  .yl-readout-two .yl-readout-row { grid-template-columns: minmax(0, 1fr); }
+  .yl-now { padding: 1.1rem 1rem; }
+}
+.yl-table td.yl-wrap { white-space: normal; text-align: left; min-width: 6rem; }

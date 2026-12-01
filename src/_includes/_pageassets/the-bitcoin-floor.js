@@ -247,70 +247,27 @@
   // (UTC close), fetched on load. First source that answers wins; both send
   // CORS headers this origin accepts (tested from lastcoinstanding.com on
   // 2026-11-19). No storage: one request per page load, nothing remembered.
-  //   Coinbase Exchange — [start, low, high, open, close, volume], newest first
-  //   Kraken            — [start, open, high, low, close, vwap, volume, count], oldest first
-  // The candle still in progress is dropped: only completed days count.
-  var DAILY_SOURCES = [
-    { id: 'coinbase', name: 'Coinbase',
-      url: 'https://api.exchange.coinbase.com/products/BTC-USD/candles?granularity=86400',
-      rows: function (d) {
-        if (!Array.isArray(d)) return null;
-        return d.map(function (c) { return [c[0], parseFloat(c[4])]; });
-      } },
-    { id: 'kraken', name: 'Kraken',
-      url: 'https://api.kraken.com/0/public/OHLC?pair=XBTUSD&interval=1440',
-      rows: function (d) {
-        if (!d || (d.error && d.error.length) || !d.result) return null;
-        for (var k in d.result) {
-          if (k !== 'last' && Array.isArray(d.result[k])) {
-            return d.result[k].map(function (c) { return [c[0], parseFloat(c[4])]; });
-          }
-        }
-        return null;
-      } }
-  ];
+  // The candle still in progress is dropped: only completed days count. Each
+  // row carries the bitcoin age at its CLOSE (start + 1 day), the age the
+  // floor is computed at, so a close is always compared with that day's own
+  // floor.
+  //
+  // Since 2026-11-28 the sources (Coinbase Exchange, then Kraken), the
+  // completed-days rule and the normalising live in shared/daily-closes.js
+  // (DailyCloses), which Bitcoin's Yearly Lows also reads (SITE_GUIDE §55.7).
+  // Called without `since`, it requests exactly what this page always did:
+  // each source's default window. This page keeps its own tolerances.
   var DAILY_MIN_ROWS = 35;          // enough to see a full 30-day run
   var DAILY_MAX_AGE_D = 3;          // newest completed close must be this recent
   var daily = { status: 'loading', rows: null, provider: '' };
 
-  // Raw [startTs, close] pairs → completed days, oldest first. Each row carries
-  // the bitcoin age at its CLOSE (start + 1 day), which is the age the floor is
-  // computed at, so a close is always compared with that day's own floor.
-  function normaliseDaily(raw, nowTs) {
-    if (!raw) return null;
-    var rows = [];
-    for (var i = 0; i < raw.length; i++) {
-      var start = +raw[i][0], close = +raw[i][1];
-      if (!isFinite(start) || !isFinite(close) || close <= 0) continue;
-      var closeTs = start + 86400;
-      if (closeTs > nowTs) continue;                       // still in progress
-      rows.push({
-        iso: new Date(start * 1000).toISOString().slice(0, 10),
-        day: (closeTs - GENESIS_TS) / 86400,
-        close: close
-      });
-    }
-    rows.sort(function (a, b) { return a.day - b.day; });
-    if (rows.length < DAILY_MIN_ROWS) return null;
-    var newestCloseTs = GENESIS_TS + rows[rows.length - 1].day * 86400;
-    if (nowTs - newestCloseTs > DAILY_MAX_AGE_D * 86400) return null;
-    return rows;
-  }
-
   function loadDailyCloses(done) {
-    if (typeof lcsFetchJson !== 'function') { daily.status = 'failed'; done(); return; }
-    var nowTs = Date.now() / 1000;
-    (function tryNext(i) {
-      if (i >= DAILY_SOURCES.length) { daily.status = 'failed'; done(); return; }
-      var src = DAILY_SOURCES[i];
-      lcsFetchJson(src.url, 6000).then(function (d) {
-        var rows = null;
-        try { rows = normaliseDaily(src.rows(d), nowTs); } catch (e) { rows = null; }
-        if (!rows) { tryNext(i + 1); return; }
-        daily = { status: 'ok', rows: rows, provider: src.name };
-        done();
-      }, function () { tryNext(i + 1); });
-    })(0);
+    if (typeof DailyCloses === 'undefined') { daily.status = 'failed'; done(); return; }
+    DailyCloses.load({ minRows: DAILY_MIN_ROWS, maxAgeDays: DAILY_MAX_AGE_D }, function (res) {
+      if (res.status === 'ok') daily = { status: 'ok', rows: res.rows, provider: res.provider };
+      else daily.status = 'failed';
+      done();
+    });
   }
 
   // The two current runs, counted back from the newest completed close:
