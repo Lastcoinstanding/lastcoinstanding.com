@@ -7,10 +7,10 @@ title: The STRC Mechanism
 # Last-updated line under the hero (JM, 2026-10-19). Bump strc_reviewed at every
 # review, even a quiet one (MONTHLY_REFRESH_CHECKLIST §7.5); strc_filings_through
 # must equal STRC_DATA.asOf (the JS warns in the console if they differ).
-strc_reviewed: "2026-11-05"
-strc_reviewed_label: "November 5, 2026"
-strc_filings_through: "2026-11-01"
-strc_filings_through_label: "November 1, 2026"
+strc_reviewed: "2026-12-01"
+strc_reviewed_label: "December 1, 2026"
+strc_filings_through: "2026-11-29"
+strc_filings_through_label: "November 29, 2026"
 related:
   - slug: bitcoin-as-collateral
     desc: "Where economic collateral sits in the wider argument. STRC&rsquo;s bitcoin backs securities rather than a loan; that structure is scored on this page against every other way collateral gets pledged."
@@ -33,7 +33,7 @@ faq:
   - q: "Is STRC's dividend guaranteed?"
     a: "No. STRC dividends are cumulative but payable only when and if the board declares them — rate-setting is board discretion, and the published rate-bracket framework is management policy that can be modified or abandoned without shareholder consent. There are holder-friendly guardrails on the downside (cuts are capped per month, floored at term SOFR, and legally barred while any cumulative dividends remain unpaid), but none of that makes the dividend a guarantee. Full suspension is also contractually available — arrears would accrue (blocking any rate cut until paid) rather than trigger a default; the Suspended scenario in the interactive models it. The interactive lets you see the sustained, cut, and suspended cases side by side, including where the suspended case turns clearly negative."
   - q: "What does STRC's buyback program do?"
-    a: "The issuer stood up a repurchase program that buys STRC below par. Retiring a $100-par share for less than $100 extinguishes a perpetual 12% obligation at a discount — at the average price disclosed from July 20 to November 1, 2026 (about $97.60), that is roughly a 12.3% return on each buyback dollar, the accretion case. The same dollars are funded from outside the preferred (common-equity issuance and, conditionally, bitcoin sales), so the par defense is paid for elsewhere on the balance sheet. Both readings are computed on this page; neither is softened."
+    a: "The issuer stood up a repurchase program that buys STRC below par. Retiring a $100-par share for less than $100 extinguishes a perpetual 12% obligation at a discount — at the average price disclosed from July 20 to November 29, 2026 (about $97.90), that is roughly a 12.3% return on each buyback dollar, the accretion case. The same dollars are funded from outside the preferred (common-equity issuance and, conditionally, bitcoin sales), so the par defense is paid for elsewhere on the balance sheet. Both readings are computed on this page; neither is softened."
 eleventyComputed:
   head_extras: "{% include '_pageassets/the-strc-mechanism-head.html' %}"
   page_styles: "{% include '_pageassets/the-strc-mechanism.css' %}"
@@ -123,7 +123,7 @@ companion:
       </div>
     </div>
     <p class="sb-status-meta" id="sbStatusMeta"></p>
-    <p class="sb-episode"><strong>Episode status: resolved, under watch.</strong> This page set its own test in September: a full calendar month with STRC&rsquo;s volume-weighted average price at or above $99. October met it, at about $99.28 (our estimate from daily trading data; Strategy does not publish one), and Strategy&rsquo;s Q3 results say it has &ldquo;returned STRC to health&rdquo;. Par came back with Strategy as a steady buyer, about $2.3B of STRC par retired since July, with $748.6M of buyback authority left, so what happens when that buying slows is the open question. The page stays live through November; the full post-mortem follows in early December, and the episode re-opens if STRC closes below $92.</p>
+    <p class="sb-episode"><strong>Episode status: resolved, under watch.</strong> This page set its own test in September: a full calendar month with STRC&rsquo;s volume-weighted average price at or above $99. October met it, at about $99.28 (our estimate from daily trading data; Strategy does not publish one), and Strategy&rsquo;s Q3 results say it has &ldquo;returned STRC to health&rdquo;. Par came back with Strategy as a steady buyer, about $3.2B of STRC par retired since July, with $893.3M of buyback authority left after Strategy raised it to $4.0B on November 23, so what happens when that buying slows is the open question. The page stays live through November; the full post-mortem follows in early December, and the episode re-opens if STRC closes below $92.</p>
   </section>
 
   <!-- ════════ KEY INSIGHTS — the page in three numbers ════════ -->
@@ -390,13 +390,13 @@ companion:
       <div class="sb-cost-head">Which number to watch</div>
       <p class="sb-cost-body">Each failure mode has a figure on the board that would show it happening &mdash; so you can watch the number rather than be told a story. Each breakeven is the bitcoin price below which the treasury no longer covers everything owed at-or-above STRC, on that basis:</p>
       <ul class="sb-watch-list" id="sbBreakevens"></ul>
-      <p class="sb-cost-body">A breach of that line is a condition, not an event &mdash; no covenant forces sales; what would matter is how long coverage stays impaired while dividends draw the reserve (over three years of all preferred dividends and debt interest at its November 2026 size).</p>
+      <p class="sb-cost-body">A breach of that line is a condition, not an event &mdash; no covenant forces sales; what would matter is how long coverage stays impaired while dividends draw the reserve (about two and a half years of all preferred dividends and debt interest at its late-November 2026 size, after $1.0B of it moved to USD Cash).</p>
       <p class="sb-cost-foot">These replace the parent page&rsquo;s older $33K / $21K thresholds, which predate the recent bitcoin sales and current holdings &mdash; recomputed here, not inherited. The full failure taxonomy (bitcoin winter, at-the-market closure, coverage erosion, rate spiral) lives on the parent&rsquo;s <a href="/bitcoin-fixed-income">Risks</a> tab.</p>
     </div>
 
     <div class="sb-cost-block">
       <div class="sb-cost-head">The lever not pulled: suspension</div>
-      <p class="sb-cost-body">STRC dividends are non-mandatory &mdash; payable only when, as, and if declared &mdash; so full suspension is contractually available at any time. Because STRC is preferred equity rather than debt, unpaid dividends accrue and compound rather than trigger any default or bankruptcy. Pulling it has a priced structure: arrears accrue as a growing claim, rate cuts become legally barred while any arrears remain unpaid, and the framework&rsquo;s own capital engine depends on preferred markets staying open to the issuer. Against that, roughly three years of reserve at current rates makes it unnecessary today. During the June de-anchoring, suspension was openly debated in market coverage &mdash; raise, hold, or suspend were all treated as live possibilities. The <a href="#lens">Suspended toggle in the lens above</a> shows what that case does to the arithmetic.</p>
+      <p class="sb-cost-body">STRC dividends are non-mandatory &mdash; payable only when, as, and if declared &mdash; so full suspension is contractually available at any time. Because STRC is preferred equity rather than debt, unpaid dividends accrue and compound rather than trigger any default or bankruptcy. Pulling it has a priced structure: arrears accrue as a growing claim, rate cuts become legally barred while any arrears remain unpaid, and the framework&rsquo;s own capital engine depends on preferred markets staying open to the issuer. Against that, about two and a half years of reserve at current rates makes it unnecessary today. During the June de-anchoring, suspension was openly debated in market coverage &mdash; raise, hold, or suspend were all treated as live possibilities. The <a href="#lens">Suspended toggle in the lens above</a> shows what that case does to the arithmetic.</p>
     </div>
   </section>
 
