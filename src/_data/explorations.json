@@ -222,6 +222,14 @@
     "interactive": true
   },
   {
+    "_comment": "Bitcoin Power Law Reversion: Sooner or Higher (2026-12-02, JM's idea; first version). Discount, or Premium?'s arithmetic read for every return date at once: from today's price, a return to the trend by a date from 6 months to 6 years, the price then (rising) and, from a year out, the yearly rate (falling), beside the multiple never changing; the climbs back from every stretch under 0.6x trend since 2011 (daily closes) placed on the same curve. Listed right after Discount, or Premium?, its sibling. interactive: true (the return-date slider) but a market-state explorer with no personal inputs: nothing stored, no calculator_tile. URL ?y= (D-or-P's encoding) and a read-only ?mult=.",
+    "slug": "bitcoin-power-law-reversion",
+    "title": "Bitcoin Power Law Reversion",
+    "category": "numbers",
+    "group": "The Power Law",
+    "interactive": true
+  },
+  {
     "_comment": "Title uses &amp; entity for nav HTML safety (rendered via | safe), matching the-power-law. Sibling to /the-power-law (price-vs-adoption to its price-vs-time). Interactive data explorer (proxy/era selector + fit chart); no calculator_tile — not a personal-decision tool, like the-doubling-ladder and heatmap.",
     "slug": "bitcoin-and-metcalfes-law",
     "title": "Bitcoin &amp; Metcalfe's Law",

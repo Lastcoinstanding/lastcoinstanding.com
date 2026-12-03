@@ -1,0 +1,233 @@
+/* =============================================================
+   Bitcoin Power Law reversion: sooner or higher — page styles
+   (2026-12-02, first version)
+
+   Container tier: MIXED-CONTENT (STYLE_GUIDE §4.2): 1100px page,
+   880px prose; the readout, the explorer, the charts and the tables
+   take the full 1100.
+
+   Foundation (NEW_PAGE_CHECKLIST §1): base.njk carries no palette and
+   no body theme, so :root and the body background are declared here.
+   Every colour routes through a var, the Chart.js configs included
+   (they read these tokens through getComputedStyle). No colour state
+   changes with distance to the trend or the floor (SITE_GUIDE §50):
+   position is reported in words and on the charts.
+
+   The two readout cards are the SAME size (Discount, or Premium?'s
+   guardrail): a return to the trend is never shown without the case
+   where the multiple never changes beside it.
+   Page-scoped prefix rv-.
+   ============================================================= */
+
+:root {
+  --bg: #0a0908;
+  --bg-card: #111110;
+  --border: #1e1c1a;
+  --border-lt: #2a2826;
+  --orange: #F7931A;
+  --orange-soft: rgba(247,147,26,.08);
+  --amber: #e09422;
+  --text: #d8d2ca;
+  --text-dim: #908880;
+  --text-bright: #f2eee8;
+  --text-body: #d0c8c0;
+  --text-muted: #877e6f;
+  --font-d: 'Cormorant Garamond', Georgia, serif;
+  --font-b: 'Inter', -apple-system, 'Segoe UI', sans-serif;
+  color-scheme: dark;
+
+  /* Page tokens (the charts read these) */
+  --rv-trend: #e09422;                 /* the Power Law trend, and a return to it */
+  --rv-path: #e09422;                  /* the path to the date chosen (dashed) */
+  --rv-fan: rgba(224,148,34,.3);       /* the other paths, one a year */
+  --rv-stay: #6db3d4;                  /* the multiple never changes */
+  --rv-stay-line: rgba(109,179,212,.8);
+  --rv-floor: rgba(192,96,58,.8);      /* the floor, 0.42x trend */
+  --rv-price: #8a8276;                 /* daily closes */
+  --rv-btc: #F7931A;                   /* bitcoin now, when the price is live */
+  --rv-low: rgba(208,96,83,.95);       /* a stretch's lowest close */
+  --rv-back: #6db3d4;                  /* the first close back at the trend */
+  --rv-past: #f2eee8;                  /* a past climb, placed on today's curve */
+  --rv-grid: rgba(255,255,255,.05);
+  --rv-band: rgba(255,255,255,.025);   /* under a year: no rate */
+  --rv-chip: rgba(20,17,13,.85);
+  --rv-tip-bg: rgba(20,17,13,.95);
+  --rv-tip-border: rgba(224,148,34,.3);
+  --rv-card-tint: rgba(224,148,34,.05);
+  --rv-card-border: rgba(224,148,34,.22);
+  --rv-link-line: rgba(224,148,34,.3);
+  --rv-row-on: rgba(224,148,34,.07);
+  --rv-stay-edge: rgba(109,179,212,.5);
+}
+
+body { background: var(--bg); color: var(--text); font-family: var(--font-b); font-size: 1.05rem; line-height: 1.7; -webkit-font-smoothing: antialiased; }
+
+/* NAV palette accents (structural rules come from base.njk) */
+.site-nav .nav-links a.active { color: var(--orange); background: var(--orange-soft); font-weight: 600; }
+.mobile-overlay a.active { color: var(--orange); background: var(--orange-soft); font-weight: 600; }
+.nav-dropdown-menu a.active { color: var(--orange); background: var(--orange-soft); font-weight: 600; }
+
+.rv-page { max-width: 1100px; margin: 0 auto; padding: 40px 24px 60px; }
+/* The site-wide disclaimer strip carries its own side padding for pages without a container; inside this one it lines up with the cards. */
+.rv-page .tool-framing { padding: 0; }
+
+/* HEADER */
+.rv-header { text-align: center; margin-bottom: 2rem; }
+.rv-eyebrow { font-size: .66rem; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; color: var(--amber); margin-bottom: .8rem; }
+.rv-header h1 { font-family: var(--font-d); font-size: clamp(2.2rem, 4.4vw, 3.6rem); font-weight: 500; color: var(--text-bright); margin-bottom: .7rem; letter-spacing: -.01em; line-height: 1.08; }
+.rv-header h1 em { font-style: italic; color: var(--amber); }
+.rv-subtitle { font-family: 'Source Serif 4', Georgia, serif; font-size: clamp(1.05rem, 2vw, 1.3rem); color: var(--text-dim); line-height: 1.6; max-width: 760px; margin: 0 auto; font-style: italic; }
+
+/* Links in prose */
+.rv-section a, .rv-caveats a, .rv-now a, .rv-never a, .rv-table-note a, .rv-hypo a, .rv-read a { color: var(--amber); text-decoration: none; border-bottom: 1px solid var(--rv-link-line); transition: border-color .2s, color .2s; }
+.rv-section a:visited, .rv-caveats a:visited, .rv-now a:visited, .rv-never a:visited, .rv-table-note a:visited, .rv-hypo a:visited, .rv-read a:visited { color: var(--amber); }
+.rv-section a:hover, .rv-caveats a:hover, .rv-now a:hover, .rv-never a:hover, .rv-table-note a:hover, .rv-hypo a:hover, .rv-read a:hover { color: var(--orange); border-bottom-color: var(--orange); }
+
+/* WHERE BITCOIN IS NOW */
+.rv-status { background: linear-gradient(135deg, rgba(224,148,34,.06), rgba(20,18,16,.4)); border: 1px solid var(--rv-card-border); border-radius: 10px; padding: 1.4rem 1.6rem 1.2rem; margin: 0 auto 2.4rem; }
+.rv-status-label { font-size: .66rem; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; color: var(--amber); margin: 0 0 1rem; }
+.rv-live-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--orange); box-shadow: 0 0 5px rgba(247,147,26,.5); margin-right: .5rem; vertical-align: middle; position: relative; top: -.06em; animation: rvLivePulse 2.8s ease-in-out infinite; }
+.rv-live-dot[hidden] { display: none; }
+@keyframes rvLivePulse { 0%, 100% { box-shadow: 0 0 4px rgba(247,147,26,.3); } 50% { box-shadow: 0 0 9px rgba(247,147,26,.6); } }
+@media (prefers-reduced-motion: reduce) { .rv-live-dot { animation: none; } }
+.rv-status-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem 1.4rem; align-items: start; }
+.rv-stat-cap { font-size: .68rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--text-muted); margin: 0 0 .3rem; }
+.rv-stat-num { font-family: var(--font-d); font-size: clamp(1.6rem, 4vw, 2.3rem); font-weight: 600; line-height: 1; letter-spacing: -.02em; color: var(--text-bright); }
+.rv-stat-central .rv-stat-num { color: var(--amber); font-size: clamp(2rem, 5vw, 2.9rem); }
+.rv-stat-sub { font-size: .78rem; line-height: 1.5; color: var(--text-dim); margin: .35rem 0 0; }
+.rv-stat-sub strong { color: var(--text); font-weight: 600; }
+.rv-now { font-size: .98rem; line-height: 1.7; color: var(--text-body); margin: 1.1rem 0 0; padding-top: 1rem; border-top: 1px solid var(--border); }
+.rv-now strong { color: var(--text-bright); }
+.rv-status-meta { font-size: .74rem; color: var(--text-muted); margin: .7rem 0 0; }
+.rv-hypo { font-size: .84rem; line-height: 1.55; color: var(--text-dim); background: rgba(224,148,34,.06); border: 1px solid var(--rv-card-border); border-radius: 6px; padding: .6rem .8rem; margin: .8rem 0 0; }
+.rv-hypo strong { color: var(--text); }
+.rv-hypo[hidden] { display: none; }
+
+/* THE EXPLORER */
+.rv-explore { background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; padding: 1.5rem 1.8rem 1.4rem; margin: 0 auto 1.6rem; }
+.rv-kicker { font-size: .62rem; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; color: var(--amber); margin-bottom: .45rem; }
+.rv-explore-title { font-family: var(--font-d); font-size: clamp(1.5rem, 3.2vw, 2.1rem); font-weight: 500; color: var(--text-bright); line-height: 1.2; margin: 0 0 1.1rem; }
+.rv-explore-title em { font-style: italic; color: var(--amber); }
+.rv-slider-block { margin: 0 0 1.3rem; }
+.rv-control-label { display: block; font-size: .68rem; text-transform: uppercase; letter-spacing: .12em; color: var(--text-muted); font-weight: 600; margin-bottom: .2rem; }
+.rv-control-label output { color: var(--amber); text-transform: none; letter-spacing: 0; font-size: .92rem; font-weight: 600; margin-left: .25rem; }
+.rv-range { width: 100%; height: 44px; accent-color: var(--amber); margin: 0; }
+/* Scale labels sit under the thumb's position for their value (a native thumb is about 16px wide). */
+.rv-slider-scale { position: relative; height: 1.1rem; font-size: .66rem; letter-spacing: .08em; text-transform: uppercase; color: var(--text-muted); margin-top: -.2rem; }
+.rv-slider-scale span { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; }
+.rv-slider-scale span.is-start { left: 0; transform: none; }
+.rv-slider-scale span.is-end { right: 0; left: auto; transform: none; }
+
+.rv-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin: 0 0 .9rem; }
+.rv-cell { text-align: center; padding: 1rem 1.1rem; background: rgba(255,255,255,.015); border: 1px solid var(--border-lt); border-radius: 10px; }
+.rv-cell-primary { border-color: rgba(224,148,34,.3); background: rgba(224,148,34,.04); }
+.rv-cell-stay { border-color: rgba(109,179,212,.28); background: rgba(109,179,212,.035); }
+.rv-cell-cap { font-size: .68rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--text-muted); margin: 0 0 .45rem; }
+.rv-cell-num { font-family: var(--font-d); font-size: clamp(2.1rem, 5vw, 3rem); font-weight: 600; line-height: 1; letter-spacing: -.02em; color: var(--text-bright); }
+.rv-cell-primary .rv-cell-num { color: var(--amber); }
+.rv-cell-stay .rv-cell-num { color: var(--rv-stay); }
+.rv-cell-sub { font-size: .82rem; line-height: 1.5; color: var(--text-dim); margin: .5rem 0 0; }
+.rv-cell-sub strong { color: var(--text); font-weight: 600; }
+.rv-parts { font-size: .92rem; line-height: 1.65; color: var(--text-dim); margin: 0; padding: .8rem 1rem; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; }
+
+/* CHARTS */
+.rv-chart-container { background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; padding: 1.5rem 1.8rem; margin: 0 auto 2.2rem; }
+.rv-chart-kicker { font-size: .62rem; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; color: var(--amber); margin-bottom: .5rem; }
+.rv-chart-title { font-family: var(--font-d); font-size: 1.45rem; font-weight: 600; color: var(--text-bright); margin-bottom: 4px; line-height: 1.2; }
+.rv-chart-subtitle { font-size: .82rem; color: var(--text-muted); margin-bottom: 1rem; line-height: 1.55; }
+.rv-chart-wrapper { position: relative; height: 440px; }
+.rv-chart-tall { height: 520px; }
+.rv-chart-caption { font-size: .8rem; color: var(--text-muted); line-height: 1.6; margin: .9rem 0 0; }
+.rv-chart-caption strong { color: var(--text-dim); font-weight: 600; }
+
+/* Chart tooltip (HTML, one colour chip per row) */
+.rv-tt { position: absolute; z-index: 6; pointer-events: none; opacity: 0; transition: opacity .12s ease; background: var(--rv-tip-bg); border: 1px solid var(--rv-tip-border); border-radius: 6px; padding: 8px 10px; box-shadow: 0 4px 14px rgba(0,0,0,.45); min-width: 150px; }
+.rv-tt-title { font-size: .72rem; font-weight: 600; color: var(--text-bright); margin: 0 0 4px; }
+.rv-tt-row { display: flex; align-items: center; gap: 7px; font-size: .72rem; line-height: 1.65; color: var(--text); }
+.rv-tt-chip { flex: 0 0 auto; width: 18px; height: 0; border-top: 2px solid transparent; }
+.rv-tt-label { flex: 1 1 auto; white-space: nowrap; }
+.rv-tt-val { flex: 0 0 auto; padding-left: 12px; color: var(--text-bright); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* SECTIONS */
+.rv-section { max-width: 880px; margin: 0 auto 2.4rem; }
+.rv-section h2 { font-family: var(--font-d); font-size: clamp(1.8rem, 3.4vw, 2.5rem); font-weight: 500; color: var(--text-bright); margin-bottom: .9rem; line-height: 1.18; }
+.rv-section h3 { font-family: var(--font-d); font-size: clamp(1.35rem, 2.4vw, 1.7rem); font-weight: 500; color: var(--text-bright); margin: 1.8rem 0 .7rem; }
+.rv-section p { font-size: 1.05rem; color: var(--text-body); line-height: 1.72; margin-bottom: 1.1rem; }
+.rv-section p strong { color: var(--text-bright); }
+.rv-read { border-left: 2px solid var(--amber); padding-left: 1rem; }
+.rv-chart-container .rv-read { font-size: .95rem; color: var(--text-body); line-height: 1.65; margin: 1rem 0 0; }
+.rv-chart-container .rv-read strong { color: var(--text-bright); }
+.rv-formula { font-family: 'Source Serif 4', Georgia, serif; font-style: italic; white-space: nowrap; }
+.rv-never { font-size: .98rem; line-height: 1.7; color: var(--text-body); margin: 0 0 1.1rem; padding: .95rem 1.2rem; background: rgba(255,255,255,.02); border: 1px solid var(--border); border-left: 3px solid var(--rv-stay-edge); border-radius: 8px; }
+.rv-pointer { background: var(--rv-card-tint); border: 1px solid var(--rv-card-border); border-radius: 8px; padding: 1.3rem 1.6rem; }
+.rv-pointer h2 { font-size: clamp(1.5rem, 2.8vw, 2rem); }
+.rv-pointer p:last-child { margin-bottom: 0; }
+.rv-source { font-size: .78rem; color: var(--text-muted); margin: -.4rem 0 0; }
+
+/* TABLES */
+.rv-wide { max-width: 1100px; margin: 0 auto 2.4rem; }
+.rv-table-wrap { overflow-x: auto; margin: .4rem 0 1rem; -webkit-overflow-scrolling: touch; }
+.rv-table { width: 100%; border-collapse: collapse; font-size: .88rem; }
+.rv-table th { font-size: .68rem; text-transform: uppercase; letter-spacing: .1em; color: var(--text-muted); padding: .6rem .7rem; text-align: left; border-bottom: 1px solid var(--border); white-space: nowrap; font-weight: 600; vertical-align: bottom; }
+.rv-table td { padding: .55rem .7rem; border-bottom: 1px solid var(--border); color: var(--text); vertical-align: top; }
+.rv-table td.num, .rv-table th.num { font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; }
+.rv-table td strong { color: var(--text-bright); }
+.rv-table td:first-child { white-space: nowrap; }
+.rv-table tr.is-on td { background: var(--rv-row-on); }
+.rv-table td.rv-wrap { white-space: normal; min-width: 9rem; }
+.rv-table-note { font-size: .8rem; color: var(--text-muted); line-height: 1.6; margin: 0; }
+.rv-dim { color: var(--text-muted); font-size: .86em; }
+/* A cell's second line: the detail under its figure, so a table stays four or five columns wide on a phone. */
+.rv-sub { display: block; color: var(--text-muted); font-size: .8em; line-height: 1.35; margin-top: .1rem; white-space: nowrap; }
+.rv-table td.rv-wrap .rv-dim { font-size: .92em; }
+
+/* LISTS */
+.rv-list { margin: 0 0 1rem; padding-left: 1.2rem; }
+.rv-list li { font-size: 1.02rem; color: var(--text-body); line-height: 1.7; margin-bottom: .7rem; }
+.rv-list li strong { color: var(--text-bright); }
+
+/* METHOD */
+.rv-caveats { background: rgba(255,255,255,.02); border: 1px solid var(--border); border-radius: 8px; padding: 1.5rem 1.8rem; margin: 2.4rem auto 0; max-width: 880px; }
+.rv-caveats h3 { font-family: var(--font-d); font-size: 1.2rem; color: var(--text-bright); margin-bottom: .9rem; }
+.rv-caveats p { font-size: .88rem; color: var(--text-dim); line-height: 1.75; margin-bottom: .9rem; }
+.rv-caveats p:last-child { margin-bottom: 0; }
+.rv-caveats strong { color: var(--text); }
+
+/* Help-tip (STYLE_GUIDE §6.13): ? in a circle, card on hover, focus or tap; display:none so it never adds overflow */
+.help-tip { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 1.05rem; height: 1.05rem; margin-left: .35rem;
+  border: 1px solid var(--text-muted); border-radius: 50%; font-family: var(--font-b); font-size: .62rem; font-weight: 600; font-style: normal; line-height: 1;
+  color: var(--text-muted); cursor: help; vertical-align: .12em; user-select: none; text-transform: none; letter-spacing: 0; }
+.help-tip:hover, .help-tip:focus { color: var(--amber); border-color: var(--amber); outline: none; }
+.tip-content { display: none; position: absolute; top: calc(100% + 8px); left: -8px; width: min(280px, calc(100vw - 32px)); background: var(--bg-card);
+  border: 1px solid var(--rv-card-border); border-radius: 6px; padding: .75rem .9rem; font-size: .8rem; font-weight: 400; font-style: normal; line-height: 1.5;
+  color: var(--text); white-space: normal; text-transform: none; letter-spacing: normal; text-align: left; z-index: 40; box-shadow: 0 8px 28px rgba(0,0,0,.55); }
+.tip-content.tip-end { left: auto; right: -8px; }
+.help-tip:hover .tip-content, .help-tip:focus .tip-content { display: block; }
+.rv-table th .help-tip { vertical-align: 0; }
+
+@media (max-width: 860px) {
+  .rv-table th, .rv-table th.num { white-space: normal; }
+}
+@media (max-width: 768px) {
+  .rv-page { padding: 32px 16px 48px; }
+  .rv-chart-wrapper { height: 400px; }
+  .rv-chart-tall { height: 500px; }
+  .rv-chart-container, .rv-explore, .rv-status, .rv-caveats { padding: 1.2rem 1.1rem; }
+  .rv-table { font-size: .8rem; }
+  .rv-table td, .rv-table th { padding: .5rem .45rem; }
+}
+@media (max-width: 600px) {
+  .rv-status-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .rv-stat-central { grid-column: 1 / -1; }
+  .rv-pair { grid-template-columns: minmax(0, 1fr); gap: .8rem; }
+  .rv-sm-hide { display: none; }
+  .rv-table { font-size: .76rem; }
+  .rv-table th, .rv-table th.num { letter-spacing: .03em; font-size: .6rem; }
+  .rv-table td, .rv-table th { padding: .5rem .3rem; }
+  .rv-sub { white-space: normal; }
+  .rv-slider-scale { font-size: .6rem; }
+}
+@media (max-width: 480px) {
+  .rv-chart-wrapper { height: 380px; }
+  .rv-chart-tall { height: 480px; }
+}

@@ -710,6 +710,31 @@ CARDS = [
         },
         "output_filename": "og-bitcoin-yearly-lows.jpg",
     },
+    {
+        # Bitcoin Power Law Reversion: Sooner or Higher (2026-12-02): daily
+        # closes since 2022, the rising trend and floor, and a straight path
+        # from today's price back to the trend for each of the next six years.
+        # Product-forward: today's price is read live, so it goes stale with
+        # the market (MONTHLY_REFRESH_CHECKLIST §6).
+        "name": "bitcoin-power-law-reversion",
+        "url": "https://lastcoinstanding.com/bitcoin-power-law-reversion",
+        "hero_selector": "#rvPathsChart",
+        "inject_js": "(()=>{const s=document.createElement('style');s.textContent='.chart-copy-btn{display:none!important}';document.head.appendChild(s);})()",
+        "wait_after_navigate_ms": 3500,
+        "wait_after_scroll_ms": 800,
+        "chrome": {
+            "title": "Bitcoin Power Law reversion: ",
+            "titleAccent": "sooner or higher",
+            "titleAfter": "",
+            "subtitle": "The trend keeps rising. From below it, a sooner return pays a higher yearly rate to a lower price; a later one, a lower rate to a higher price.",
+            "statsHTML": (
+                '<strong style="color:#F7931A; font-weight:700;">Any date, six months to six years</strong>'
+                '  ·  how long past climbs back took'
+            ),
+            "urlText": "lastcoinstanding.com/bitcoin-power-law-reversion",
+        },
+        "output_filename": "og-bitcoin-power-law-reversion.jpg",
+    },
 ]
 
 
