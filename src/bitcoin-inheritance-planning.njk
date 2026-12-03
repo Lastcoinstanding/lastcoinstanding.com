@@ -93,7 +93,7 @@ eleventyComputed:
             </table>
         </div>
         <p class="bi-moral">Every solution leaves your heirs depending on something. The choice is what.</p>
-        <p class="bi-solve-p">Whichever you choose, your heirs have to know the plan exists: where the instructions are, who to call, and what not to touch. A plan nobody can find works no better than no plan.</p>
+        <p class="bi-solve-p">Whichever you choose, your heirs have to know the plan exists: where the instructions are, who to call, and what not to touch. A plan nobody can find works no better than no plan. And a plan nobody has tried may not work: walk your heirs through it once, as far as you can without moving anything.</p>
     </section>
 
     {#- The three-question check (ruling 3: in v1, after the fundamentals and
@@ -253,7 +253,7 @@ eleventyComputed:
         <p>Many people pass bitcoin on with no company at all. The common ways, each with its own cost:</p>
         <ul class="bi-diy">
             <li><strong>A letter of instruction.</strong> A plain document kept with your will: what you hold, where the keys and backups are, which wallet software to use, and who to call. It sets nothing up by itself, and it shouldn&rsquo;t contain a seed phrase, because a will passes through several hands.</li>
-            <li><strong>A multisig with family keys.</strong> For example, two of three keys: you hold two, a family member one. At your death your heir needs a second key and the wallet&rsquo;s configuration. It is free and no company is involved; it also has no one to call, and everyone holding a key has to understand it.</li>
+            <li><strong>A multisig with family keys.</strong> For example, two of three keys: you hold two, a family member one. At your death your heir needs a second key and the wallet&rsquo;s configuration, which records every key, not just the ones that sign: two seed phrases alone can&rsquo;t rebuild a two-of-three wallet. Keep a copy with each key; it can&rsquo;t move the bitcoin, though it shows the balance. It is free and no company is involved; it also has no one to call, and everyone holding a key has to understand it. So rehearse it once: in a second wallet app, open the wallet from the configuration alone and check it shows the same balance, then have the two keys your heir would use sign a payment you never send.</li>
             <li><strong>One seed phrase, left to an heir.</strong> The simplest handover, and the most exposed: whoever finds the phrase controls the bitcoin, now, whether or not you have died.</li>
             <li><strong>A timelock wallet you run yourself.</strong> Liana, on its card above, is free software for this.</li>
         </ul>
