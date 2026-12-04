@@ -27,7 +27,7 @@ const lastCheck = entries.find((e) => e.kind === 'check') || null;
    pages, shown on the card ("Checked 1 Oct 2026"). The later of the card's
    asOf and the newest `check` entry that covered it; a check entry with no
    `lenders` list covered every card on the page. */
-const FIELDS = ['rate', 'open', 'call', 'liq', 'trig', 'catch', 'coins', 'terms', 'minimum', 'where', 'track', 'record'];
+const FIELDS = ['rate', 'open', 'call', 'liq', 'trig', 'catch', 'coins', 'terms', 'end', 'minimum', 'where', 'track', 'record'];
 const checked = {};
 for (const l of lenders.lenders) {
   let d = l.asOf;
