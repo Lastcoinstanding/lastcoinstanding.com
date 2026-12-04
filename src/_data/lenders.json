@@ -64,7 +64,9 @@
       "where": "Personal loans in every state except Delaware, Hawaii and Maryland (business accounts only in Delaware and Maryland), plus DC and Puerto Rico; the personal credit line not in CA, CT, DE, HI, KY, MD, MS, OH, TN or VT; the volatility-proof loan not in CT, DE, MD, NY, PR, SC or TX",
       "distinguishing": "A loan a falling price can’t liquidate (the volatility-proof loan), inside a full bitcoin app",
       "catch": "Small loans pay the highest rate, and your bitcoin may be held by funding partners Strike doesn’t name",
-      "track": "Lending since 2025; no custody incident on record",
+      "track": "Lending since 2025",
+      "recordSearched": "2026-12-03",
+      "record": [],
       "filters": {
         "bitcoinOnly": true,
         "noRehyp": true,
@@ -132,6 +134,8 @@
       "distinguishing": "A $500 minimum, a bitcoin-only lending record back to 2018, and published proof of reserves",
       "catch": "Getting excess bitcoin back during the loan is hard: the loan must be under 30% of the collateral’s value, at least 60 days old, and withdrawals are capped at $100,000 per 60 days",
       "track": "Lending since 2018; paused nothing in 2022",
+      "recordSearched": "2026-12-03",
+      "record": [],
       "filters": {
         "bitcoinOnly": true,
         "noRehyp": true,
@@ -202,6 +206,8 @@
       "distinguishing": "A large, state-licensed consumer lender ($11 billion of loans made) with same-day approval",
       "catch": "Your bitcoin stays locked until the loan is fully repaid, whatever the price does; the point at which Figure sells isn’t published; other coins share the platform",
       "track": "A consumer lender since 2018; crypto loans more recent; says it has “never lost coin assets or paused withdrawals”",
+      "recordSearched": "2026-12-03",
+      "record": [],
       "filters": {
         "bitcoinOnly": false,
         "noRehyp": true,
@@ -270,7 +276,9 @@
       "where": "Arch’s own pages disagree on states: its eligibility article names 43 states, DC and Puerto Rico; its site footer instead excludes California, Delaware, Mississippi, Montana, Nevada, North Dakota, Rhode Island and Vermont",
       "distinguishing": "Opens at 60% with a stated 24-hour window to fix a margin call and a sale that only trims the loan back to 60%; the bitcoin is held at a federally chartered bank",
       "catch": "Starting at 60% means a 14% fall already triggers the margin call; Arch’s pages disagree with each other on states, rates and fees, so only the quote in its app is reliable",
-      "track": "Founded 2022 (press); raised $75 million in 2024; no incidents or actions published",
+      "track": "Founded 2022 (press); raised $75 million in 2024",
+      "recordSearched": "2026-12-03",
+      "record": [],
       "filters": {
         "bitcoinOnly": false,
         "noRehyp": true,
@@ -374,13 +382,53 @@
         "mode": "auto",
         "extra": "If you borrowed 50%, the margin event comes after a 45% fall. <strong>Stabilization</strong> converts your bitcoin to a dollar stablecoin at the trigger instead of selling it; converting back costs 2% once the loan is under 83.33%."
       },
-      "coins": "SALT says it never lends your bitcoin on; it doesn’t name its custodian on its product pages (a 2024 post names BitGo Trust) and says collateral “may be transferred between custodial solutions”, so there is no fixed address to watch",
+      "coins": "SALT says it never lends your bitcoin on, though California’s regulator records that SALT’s loan agreements let it repledge or use the collateral for its own account; it doesn’t name its custodian on its product pages (a 2024 post names BitGo Trust) and says collateral “may be transferred between custodial solutions”, so there is no fixed address to watch",
       "terms": "1, 3 or 5 years; pay interest monthly, interest and principal monthly, or let the interest build to the end; no fee to open or to repay early; 1.5% on crypto payments made off autopay",
       "minimum": "$5,000; no published maximum",
       "where": "Every US state except New York, North Dakota and South Dakota, plus DC and Puerto Rico; also Canada, the UK, Switzerland, the UAE, Australia and others",
       "distinguishing": "Fixed 3- and 5-year terms, and the option to have bitcoin converted to dollars rather than sold at the trigger",
-      "catch": "The trigger at 90.91% leaves little room and costs 3–5% plus 2% to re-enter; SALT froze withdrawals in November 2022 and its California licence was suspended until January 2025",
-      "track": "Founded 2016; settled with the SEC in 2020 over its token sale ($250,000); froze withdrawals in November 2022 and was recapitalised in February 2023; California licence reinstated in 2025 under a regulator’s consent order; says “zero customer funds lost”",
+      "catch": "The trigger at 90.91% leaves little room and costs 3–5% plus 2% to re-enter; in 2024 California’s regulator found SALT had understated APRs, charged an undisclosed fee and required Stabilization at borrowers’ expense; SALT froze withdrawals in November 2022",
+      "track": "Founded 2016; settled with the SEC in 2020 over its token sale ($250,000); froze withdrawals in November 2022 and was recapitalised in February 2023; says “zero customer funds lost”",
+      "recordSearched": "2026-12-03",
+      "record": [
+        {
+          "date": "2024-12-23",
+          "type": "regulator",
+          "text": "California’s DFPI found that, on loans to Californians from 2019 to 2022, SALT understated APRs, charged an undisclosed 1.5% fee on liquidated collateral while advertising “No hidden fees”, and required borrowers to authorise Stabilization “for reasons unrelated to the borrowers but still at their expense”, which it called unsafe and injurious. SALT was ordered to refund about $162,800 and pay a $137,500 penalty, neither admitting nor denying. For Californians, Stabilization is now opt-in, with all its fees capped at 3%; SALT’s licence there was reinstated in January 2025.",
+          "sources": [
+            {
+              "name": "DFPI consent order",
+              "url": "https://dfpi.ca.gov/wp-content/uploads/2024/12/Consent-Order-SALT-Lending-LLC.pdf"
+            },
+            {
+              "name": "DFPI release",
+              "url": "https://dfpi.ca.gov/press_release/dfpi-secures-300000-in-borrower-refunds-and-penalties-from-crypto-lending-platform-salt-lending-llc/"
+            }
+          ]
+        },
+        {
+          "date": "2024-12-23",
+          "type": "regulator",
+          "text": "The same order records that SALT’s loan agreements let it “repledge, sell, or otherwise transfer or use” borrowers’ collateral for its own account, without further consent from the borrower.",
+          "sources": [
+            {
+              "name": "DFPI consent order",
+              "url": "https://dfpi.ca.gov/wp-content/uploads/2024/12/Consent-Order-SALT-Lending-LLC.pdf"
+            }
+          ]
+        },
+        {
+          "date": "2022-11-22",
+          "type": "regulator",
+          "text": "After SALT paused deposits and withdrawals on 15 November, California’s DFPI suspended its licence, and SALT agreed not to convert, pledge, lend or otherwise transfer Californians’ crypto while it stayed suspended.",
+          "sources": [
+            {
+              "name": "DFPI agreement",
+              "url": "https://dfpi.ca.gov/wp-content/uploads/sites/337/2022/12/Admin.-Action-Salt-Lending-LLC-Agreement.pdf"
+            }
+          ]
+        }
+      ],
       "filters": {
         "bitcoinOnly": false,
         "noRehyp": true,
@@ -444,7 +492,9 @@
       "where": "US and Canadian residents; US borrowers are paid in the USDC stablecoin rather than dollars; no US state list or state licence is published; APX’s Canadian regulatory relief (April 2025) covers Canadians only",
       "distinguishing": "A sale line of 90% that only trims the loan back to 85%, with no fee, and a wallet set aside for you that you can check",
       "catch": "For a US borrower the regulatory cover is a money-services registration, the payout is a stablecoin, the minimum is $25,000, and APX’s own risk disclosure says your claim could be treated as unsecured if APX failed",
-      "track": "Founded 2022 by the former Coinberry team; Canadian regulatory relief April 2025; no incidents published; not operating in 2022",
+      "track": "Founded 2022 by the former Coinberry team; Canadian regulatory relief April 2025; not operating in 2022",
+      "recordSearched": "2026-12-03",
+      "record": [],
       "filters": {
         "bitcoinOnly": false,
         "noRehyp": true,
@@ -504,7 +554,21 @@
       "where": "“Available globally”; no US state list or licence published",
       "distinguishing": "The lowest minimum among the custodial lenders ($100), and a credit line with no payments and no end date",
       "catch": "A liquidation takes everything and returns nothing, at a trigger the site doesn’t publish; the 2% capital charge is a second interest rate",
-      "track": "The credit line since November 2025; raised $200 million in November 2025; did not exist in 2022; no incidents published",
+      "track": "The credit line since November 2025; raised $200 million in November 2025; did not exist in 2022",
+      "recordSearched": "2026-12-03",
+      "record": [
+        {
+          "date": "2025-09-22",
+          "type": "press",
+          "text": "An in-app “Upgrade Your Lava Vaults” prompt moved loans from Discreet Log Contracts, in which the borrower held a key, to Lava-controlled cold storage without saying that custody was changing; users said they needed the upgrade to reach their loans. Lava’s CEO confirmed the switch on 4 November, said Lava “didn’t communicate with them properly” and added “we take responsibility for that”.",
+          "sources": [
+            {
+              "name": "Blockspace",
+              "url": "https://blockspace.media/insight/bitcoin-lending-app-lava-quietly-shifted-its-custody-model-users-are-demanding-answers"
+            }
+          ]
+        }
+      ],
       "filters": {
         "bitcoinOnly": true,
         "noRehyp": true,
@@ -566,6 +630,57 @@
       "distinguishing": "Fixed rates for terms as short as two days, paid out in your choice of stablecoin, bitcoin or other assets",
       "catch": "For a US individual it is in practice a product for the very wealthy; the collateral is an exchange balance, and 47 other assets share Kraken’s risk engine",
       "track": "Kraken has run an exchange since 2011 and says it has never been breached; Flexline since February 2026 (US June 2026)",
+      "recordSearched": "2026-12-03",
+      "record": [
+        {
+          "date": "2026-02-04",
+          "type": "lender",
+          "text": "During the February sell-off Kraken’s status page reported about two hours of connectivity and trading problems on spot and futures; for parts of it, orders were limited to cancel-only or post-only.",
+          "sources": [
+            {
+              "name": "Kraken’s status page, via IsDown",
+              "url": "https://isdown.app/status/kraken/incidents/525629-connectivity-and-trading-issues-spot-futures-web-mobile"
+            }
+          ]
+        },
+        {
+          "date": "2024-12-12",
+          "type": "court",
+          "text": "An Australian court fined Kraken’s Australian operator A$8 million for offering “margin extension”, which it found to be a credit facility, to more than 1,100 retail customers without the target-market determination the law requires; the judge called the contraventions “serious and motivated by a desire to maximise revenue”.",
+          "sources": [
+            {
+              "name": "ASIC release",
+              "url": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2024-releases/24-274mr-kraken-crypto-exchange-operator-to-pay-8-million-following-asic-enforcement-action"
+            }
+          ]
+        },
+        {
+          "date": "2021-09-28",
+          "type": "regulator",
+          "text": "The US CFTC found that from June 2020 to July 2021 Kraken offered US retail customers margined crypto trading, financing the positions itself, off a regulated exchange, and acted as an unregistered futures commission merchant. $1.25 million penalty.",
+          "sources": [
+            {
+              "name": "CFTC release",
+              "url": "https://www.cftc.gov/PressRoom/PressReleases/8433-21"
+            }
+          ]
+        },
+        {
+          "date": "2021-02-22",
+          "type": "press",
+          "text": "Ether fell to $700 on Kraken alone, far below its low on other exchanges, and margin traders were liquidated while users couldn’t reach the exchange; Kraken said its engine “processed orders correctly” and gave some customers “retention incentives” rather than refunds.",
+          "sources": [
+            {
+              "name": "Cointelegraph",
+              "url": "https://cointelegraph.com/news/kraken-users-demand-refunds-over-flash-crash-liquidations"
+            },
+            {
+              "name": "The Block",
+              "url": "https://www.theblock.co/news/markets/2021-03-03-kraken-eth-flash-crash-refunds-96967"
+            }
+          ]
+        }
+      ],
       "filters": {
         "bitcoinOnly": false,
         "noRehyp": false,
@@ -640,6 +755,57 @@
       "distinguishing": "The Kraken product an ordinary US customer can actually use, launched 24 September 2026; no term and no minimum payment",
       "catch": "It isn’t a loan against your bitcoin: the borrowed dollars can only buy more crypto on Kraken. It is leverage, and Kraken warns that losses “may exceed the initial investment”",
       "track": "Spot margin through NinjaTrader Clearing; launched 24 September 2026",
+      "recordSearched": "2026-12-03",
+      "record": [
+        {
+          "date": "2026-02-04",
+          "type": "lender",
+          "text": "During the February sell-off Kraken’s status page reported about two hours of connectivity and trading problems on spot and futures; for parts of it, orders were limited to cancel-only or post-only.",
+          "sources": [
+            {
+              "name": "Kraken’s status page, via IsDown",
+              "url": "https://isdown.app/status/kraken/incidents/525629-connectivity-and-trading-issues-spot-futures-web-mobile"
+            }
+          ]
+        },
+        {
+          "date": "2024-12-12",
+          "type": "court",
+          "text": "An Australian court fined Kraken’s Australian operator A$8 million for offering “margin extension”, which it found to be a credit facility, to more than 1,100 retail customers without the target-market determination the law requires; the judge called the contraventions “serious and motivated by a desire to maximise revenue”.",
+          "sources": [
+            {
+              "name": "ASIC release",
+              "url": "https://www.asic.gov.au/about-asic/news-centre/find-a-media-release/2024-releases/24-274mr-kraken-crypto-exchange-operator-to-pay-8-million-following-asic-enforcement-action"
+            }
+          ]
+        },
+        {
+          "date": "2021-09-28",
+          "type": "regulator",
+          "text": "The US CFTC found that from June 2020 to July 2021 Kraken offered US retail customers margined crypto trading, financing the positions itself, off a regulated exchange, and acted as an unregistered futures commission merchant. $1.25 million penalty.",
+          "sources": [
+            {
+              "name": "CFTC release",
+              "url": "https://www.cftc.gov/PressRoom/PressReleases/8433-21"
+            }
+          ]
+        },
+        {
+          "date": "2021-02-22",
+          "type": "press",
+          "text": "Ether fell to $700 on Kraken alone, far below its low on other exchanges, and margin traders were liquidated while users couldn’t reach the exchange; Kraken said its engine “processed orders correctly” and gave some customers “retention incentives” rather than refunds.",
+          "sources": [
+            {
+              "name": "Cointelegraph",
+              "url": "https://cointelegraph.com/news/kraken-users-demand-refunds-over-flash-crash-liquidations"
+            },
+            {
+              "name": "The Block",
+              "url": "https://www.theblock.co/news/markets/2021-03-03-kraken-eth-flash-crash-refunds-96967"
+            }
+          ]
+        }
+      ],
       "filters": {
         "bitcoinOnly": false,
         "noRehyp": false,
@@ -697,13 +863,38 @@
       "trig": {
         "mode": "auto"
       },
-      "coins": "Held in a pooled exchange “credit wallet”, in multi-signature cold storage with Bakkt and Fireblocks; whether Nexo may lend it on or re-pledge it isn’t published for the US; no address for you to check",
+      "coins": "Held in a pooled exchange “credit wallet”, in multi-signature cold storage with Bakkt and Fireblocks; whether Nexo may lend it on or re-pledge it isn’t published for the US, though the loan agreements behind its 2018–22 California loans gave it “ownership title” to the collateral (a 2026 California order); no address for you to check",
       "terms": "No fixed term; a 1-year maturity that renews automatically; no scheduled payments; repay in crypto (0.26% fee plus spread) or in stablecoins or dollars (free)",
       "minimum": "$50 (stablecoin) or $500 (bank); up to $2 million a day",
       "where": "Accounts not in New York or American Samoa; the credit line “may not be available in your jurisdiction”; no state list",
       "distinguishing": "More than 100 collateral assets in one credit line, a $50 minimum, and rates under 1% for large NEXO-token holders who borrow little",
       "catch": "Without Nexo’s own token the rate is 15.9%; Nexo sells automatically at 83.33% with no time to act; Nexo US is not the lender of record",
       "track": "Since 2018; left the US in December 2022; in January 2023 paid $45 million to the SEC and the states over its interest-earning product, without admitting or denying the findings; returned to the US in February 2026 through Bakkt",
+      "recordSearched": "2026-12-03",
+      "record": [
+        {
+          "date": "2026-02-05",
+          "type": "lawsuit",
+          "text": "A federal court in California let a borrower’s fraud claim go forward: he alleges Nexo induced him to take out loans with misleading statements about its NEXO token. Pending as of February 2026.",
+          "sources": [
+            {
+              "name": "Bloomberg Law",
+              "url": "https://news.bloomberglaw.com/litigation/nexo-capital-investor-cleared-to-proceed-with-lending-fraud-suit"
+            }
+          ]
+        },
+        {
+          "date": "2026-01-14",
+          "type": "regulator",
+          "text": "California’s DFPI found that Nexo Capital lent to 5,456 Californians from 2018 to 2022 without the required licence and without considering their ability to repay, while its website said “there are no credit checks”. $500,000 penalty, neither admitting nor denying; California customers’ funds were to move to its licensed affiliate, Nexo Financial. The order records that the loan agreements gave Nexo “ownership title” to borrowers’ collateral and let it dispose of it “at its sole and absolute discretion”.",
+          "sources": [
+            {
+              "name": "DFPI consent order",
+              "url": "https://dfpi.ca.gov/wp-content/uploads/2026/01/Consent-Order-Nexo-Capital-Inc.pdf"
+            }
+          ]
+        }
+      ],
       "filters": {
         "bitcoinOnly": false,
         "noRehyp": false,
@@ -769,7 +960,9 @@
       "where": "“All 50 US states” and “open globally with the exception of China” (its compare page); identity check through Sumsub; terms under Salvadoran law",
       "distinguishing": "No custodian and no margin call: both sides’ bitcoin sit in one on-chain contract that neither party nor Cadena can move; the only DLC lender on this page",
       "catch": "It isn’t a cash loan: you sell your own bitcoin for the money and the contract restores the exposure, which Cadena’s own table nonetheless calls “no taxable event”. One settled contract is shown; a one-year lock with no exit; a 50% fall at the end takes everything",
-      "track": "Founded 2023; one mainnet contract shown (funded November 2025, settled May 2026) (a “servers are currently down” banner seen on 30 Sep 2026 was gone by 5 Oct); no incidents or actions published",
+      "track": "Founded 2023; one mainnet contract shown (funded November 2025, settled May 2026) (a “servers are currently down” banner seen on 30 Sep 2026 was gone by 5 Oct)",
+      "recordSearched": "2026-12-03",
+      "record": [],
       "filters": {
         "bitcoinOnly": true,
         "noRehyp": true,
@@ -832,7 +1025,9 @@
       "where": "“Available globally”; the terms exclude sanctioned countries and Puerto Rico; each lender runs its own identity checks",
       "distinguishing": "A fourth, independent key, and a public list of named institutional lenders with their offers",
       "catch": "Your lender is whichever fund took your offer, with its own identity checks and its own liquidation line; Debifi’s FAQ and its terms disagree on what the 5% fee is charged on and on whether liquidation is manual or automatic; your key lives in Debifi’s app",
-      "track": "Launched 2022 (press); publishes monthly statistics; no incidents published",
+      "track": "Launched 2022 (press); publishes monthly statistics",
+      "recordSearched": "2026-12-03",
+      "record": [],
       "filters": {
         "bitcoinOnly": true,
         "noRehyp": true,
@@ -894,6 +1089,8 @@
       "distinguishing": "Once the bitcoin is in escrow no one, Firefish included, can send it anywhere except one of the pre-signed endings; investors need no bitcoin knowledge",
       "catch": "At 95% the whole collateral is lost, with no partial sale; both oracle keys belong to Firefish; the full term’s interest is owed whatever happens; Czech law",
       "track": "Since May 2022; more than $533 million processed; no liquidations through 2025, then about $2.5 million liquidated on 6 February 2026 at the disclosed 95%",
+      "recordSearched": "2026-12-03",
+      "record": [],
       "filters": {
         "bitcoinOnly": true,
         "noRehyp": true,
@@ -955,7 +1152,21 @@
       "where": "Terms effective 4 June 2026 bar US citizens, residents and anyone located in the US, all states and territories; also Russia, Belarus and sanctioned countries",
       "distinguishing": "No identity check, a $50 minimum, and loan terms you write yourself",
       "catch": "US persons are excluded (its 2020 post had opened to them); $25,000 cap; the lender is an anonymous user; lose the payment password and the collateral is lost",
-      "track": "Hodlex since 2016; the lending service since October 2020; publishes nothing about 2022; no incidents published",
+      "track": "Hodlex since 2016; the lending service since October 2020; publishes nothing about 2022",
+      "recordSearched": "2026-12-03",
+      "record": [
+        {
+          "date": "2021-08",
+          "type": "lender",
+          "text": "After an audit found two flaws that could expose users’ payment passwords, Hodl Hodl moved every active loan to new escrow addresses, liquidated some “high risk” contracts (“less than 1% of all our contracts”, most later recreated on the same terms) and stopped new loans until its relaunch in September. It reported no confirmed losses and apologised for its “lack of communication”.",
+          "sources": [
+            {
+              "name": "Hodl Hodl’s security report",
+              "url": "https://medium.com/hodl-hodl/lend-at-hodl-hodl-security-report-3bf1a170d765"
+            }
+          ]
+        }
+      ],
       "filters": {
         "bitcoinOnly": true,
         "noRehyp": true,
@@ -1017,6 +1228,20 @@
       "distinguishing": "You hold one of the three keys and can watch the address yourself; lending since June 2017 with “zero lost bitcoin”",
       "catch": "One of the highest rates and the largest minimum on the page; business purpose only; a 24-hour window to fix a violation; the sale at the line closes the whole loan",
       "track": "First loan June 2017; more than $1 billion lent; in November 2022 said it had no FTX exposure but that funding was “materially constrained”, with about 15% of staff let go",
+      "recordSearched": "2026-12-03",
+      "record": [
+        {
+          "date": "2026-02-02",
+          "type": "regulator",
+          "text": "California’s financial regulator (the DFPI) found that, from 2019 to 2022, Unchained hadn’t assessed some California borrowers’ ability to repay, relying instead on bitcoin collateral worth 200–250% of the loan. $200,000 penalty; underwriting policies revised. No refunds were ordered, and the order makes no finding of harm to borrowers or about custody, fees or liquidation.",
+          "sources": [
+            {
+              "name": "DFPI consent order",
+              "url": "https://dfpi.ca.gov/wp-content/uploads/2026/02/Consent-Order-Unchained-Capital_-Inc.pdf"
+            }
+          ]
+        }
+      ],
       "filters": {
         "bitcoinOnly": true,
         "noRehyp": true,
@@ -1091,7 +1316,9 @@
       "where": "All 50 US states: New York was added on 17 November 2026, with variable-rate loans against bitcoin, ether or solana only (no fixed-rate loans there yet; press: The Block, quoting Coinbase); limited access in the UK",
       "distinguishing": "The biggest brand on the page, and a loan that is really a position on a public lending protocol, with an 86% line and no margin call",
       "catch": "Interest is added to the loan, there is no margin call, and the collateral is a token on a protocol Coinbase doesn’t control; the 2% fee recurs",
-      "track": "Launched January 2025 (bitcoin only, $100,000 cap), since widened; New York, the last state, added 17 November 2026 after approval from the state’s financial regulator (press: The Block); the earlier “Coinbase Borrow” dollar loans stopped in May 2023; no lending incidents published",
+      "track": "Launched January 2025 (bitcoin only, $100,000 cap), since widened; New York, the last state, added 17 November 2026 after approval from the state’s financial regulator (press: The Block); the earlier “Coinbase Borrow” dollar loans stopped in May 2023",
+      "recordSearched": "2026-12-03",
+      "record": [],
       "filters": {
         "bitcoinOnly": false,
         "noRehyp": true,
@@ -1156,7 +1383,21 @@
       "where": "No identity check; only sanctioned territories are excluded; the terms leave it to you to know whether you may use it",
       "distinguishing": "Among the lowest rates and penalties on the page (4.38%), and the same pool as Coinbase’s loans without Coinbase’s fee",
       "catch": "No warning, a thin margin, a token that depends on Coinbase, and a protocol with no one to call",
-      "track": "These markets since September 2024; no bad debt recorded; a 2025 website bug was intercepted by a security researcher before funds were lost (press); the core contracts cannot be changed",
+      "track": "These markets since September 2024; no bad debt recorded; the core contracts cannot be changed",
+      "recordSearched": "2026-12-03",
+      "record": [
+        {
+          "date": "2025-04-10",
+          "type": "lender",
+          "text": "A configuration error in an update to the Morpho website let one user’s transaction be intercepted; a white-hat bot took the funds and returned them, and the update was rolled back within four minutes of the alert. Morpho says no funds were lost and its contracts were not affected.",
+          "sources": [
+            {
+              "name": "Morpho’s incident report",
+              "url": "https://morpho.org/blog/morpho-app-incident-april-10-2025/"
+            }
+          ]
+        }
+      ],
       "filters": {
         "bitcoinOnly": false,
         "noRehyp": true,
@@ -1216,7 +1457,32 @@
       "where": "No identity check; only sanctioned territories excluded; the US is not named",
       "distinguishing": "The only place on the page where your collateral is lent to other borrowers by design",
       "catch": "A loan at 81% is 5% from liquidation; the dollar side can run dry or spike (USDC reached 15% in September 2026); a 5–7.5% penalty with no warning; the token’s issuer is a counterparty you didn’t choose",
-      "track": "Since 2020; about $1.7 million of bad debt in November 2022, covered; in April 2026 about $191 million was borrowed against collateral that turned out to be unbacked (the rsETH incident), with the affected markets frozen within 90 minutes",
+      "track": "Since 2020; about $1.7 million of bad debt in November 2022, covered",
+      "recordSearched": "2026-12-03",
+      "record": [
+        {
+          "date": "2026-04",
+          "type": "lender",
+          "text": "About $191 million was borrowed against collateral that turned out to be unbacked (the rsETH incident); the affected markets were frozen within 90 minutes.",
+          "sources": [
+            {
+              "name": "Aave’s incident report",
+              "url": "https://governance.aave.com/t/rseth-incident-report-april-20-2026/24580"
+            }
+          ]
+        },
+        {
+          "date": "2026-03-10",
+          "type": "press",
+          "text": "A misconfigured price oracle undervalued wstETH by 2.85% on Aave’s Ethereum Core and Prime markets, setting off the liquidation of about 34 accounts (about $26 million); the affected users are being compensated from recovered funds and Aave’s treasury.",
+          "sources": [
+            {
+              "name": "The Block",
+              "url": "https://www.theblock.co/post/393121/aave-oracle-glitch-wsteth"
+            }
+          ]
+        }
+      ],
       "filters": {
         "bitcoinOnly": false,
         "noRehyp": false,
@@ -1277,7 +1543,9 @@
       "where": "37 states + DC per Milo’s state checker; not Alaska, Arkansas, Idaho, Kansas, Kentucky, Michigan, Minnesota, Nebraska, Nevada, New Hampshire, Oregon, South Dakota, Vermont or Puerto Rico",
       "distinguishing": "Buy a home with no cash down by pledging bitcoin equal to the loan, fixed for 30 years",
       "catch": "The bitcoin is locked until the house is sold or refinanced; the point of sale is in the loan documents; Milo’s own pages disagree on the trigger and the rate range",
-      "track": "Founded 2018; “$100 million+” of crypto mortgages; “no margin calls to date”, including through the 2022 fall; no actions published",
+      "track": "Founded 2018; “$100 million+” of crypto mortgages; “no margin calls to date”, including through the 2022 fall",
+      "recordSearched": "2026-12-03",
+      "record": [],
       "filters": {
         "bitcoinOnly": false,
         "noRehyp": true,
@@ -1379,7 +1647,21 @@
       "where": "“Select states and jurisdictions”, no list",
       "distinguishing": "No price-driven sale at any point, on a standard government-backed mortgage",
       "catch": "You still qualify on income and credit like any conforming borrower; only 40% of the bitcoin counts; the bitcoin stays pledged for the life of the mortgage, and the question of reuse is answered only in the press",
-      "track": "Announced March 2026; first loan June 2026; generally available since 26 August 2026; no incidents on this product",
+      "track": "Announced March 2026; first loan June 2026; generally available since 26 August 2026",
+      "recordSearched": "2026-12-03",
+      "record": [
+        {
+          "date": "2025-03",
+          "type": "lender",
+          "text": "Better’s annual report says audits of samples of its 2018, 2019 and 2021 mortgages found closing-cost errors (“TRID defects”) “which resulted in overcharges to consumers”, and that it had reserved about $6.6 million for refunds on loans made from 2018 to 2024. Nothing was found about the bitcoin-backed mortgage itself.",
+          "sources": [
+            {
+              "name": "Better’s 2024 annual report (10-K)",
+              "url": "https://www.sec.gov/Archives/edgar/data/1835856/000162828025013683/aurcu-20241231.htm"
+            }
+          ]
+        }
+      ],
       "filters": {
         "bitcoinOnly": false,
         "noRehyp": false,
