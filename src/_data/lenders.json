@@ -1,7 +1,7 @@
 {
-  "asOf": "2026-11-05",
-  "asOfLabel": "5 Nov 2026",
-  "note": "One object per lender card on /bitcoin-lenders. Every figure is what the lender published on each card's asOf, read from its sources. 'not published' is a value, never an estimate. The page computes trigger prices from ltv.open/call/liq and the live bitcoin price (trigger = price × open ÷ threshold; drawdown = 1 − open ÷ threshold), the same arithmetic as Borrowing Against Your Stack's loan-health calculator. ltv.reference marks a lender with no published maximum opening LTV, quoted at a 50% loan. trig.mode 'auto' builds the trigger sentence from the numbers; 'text' uses trig.static at build and trig.live (with {price} {call} {callPct} {liq} {liqPct} placeholders) once the live price is known. filters.* are booleans the filter chips read; states.type is all | include | exclude | unknown | none with states.list where published; states.rest 'unknown' on an exclude list means the lender names exclusions but publishes no list for the rest. `site` is the lender's own product page, linked from the card and the detail; `how` is the plain-language 'How this loan works' paragraph shown in the detail (JM, 2026-09-30: write for a reader who doesn't know the vocabulary). Refresh: MONTHLY_REFRESH_CHECKLIST (rates monthly, full card quarterly); DATA_AUDIT LEN-1 to LEN-19.",
+  "asOf": "2026-12-04",
+  "asOfLabel": "4 Dec 2026",
+  "note": "One object per lender card on /bitcoin-lenders. Every figure is what the lender published on each card's asOf, read from its sources. 'not published' is a value, never an estimate. The page computes trigger prices from ltv.open/call/liq and the live bitcoin price (trigger = price × open ÷ threshold; drawdown = 1 − open ÷ threshold), the same arithmetic as Borrowing Against Your Stack's loan-health calculator. ltv.reference marks a lender with no published maximum opening LTV, quoted at a 50% loan. trig.mode 'auto' builds the trigger sentence from the numbers; 'text' uses trig.static at build and trig.live (with {price} {call} {callPct} {liq} {liqPct} placeholders) once the live price is known. filters.* are booleans the filter chips read; states.type is all | include | exclude | unknown | none with states.list where published; states.rest 'unknown' on an exclude list means the lender names exclusions but publishes no list for the rest. `site` is the lender's own product page, linked from the card and the detail; `how` is the plain-language 'How this loan works' paragraph shown in the detail (JM, 2026-09-30: write for a reader who doesn't know the vocabulary). `end` is the 'At the end of the term' line in the detail (JM, 2026-12-04): what happens when the loan falls due, whether and on what conditions it renews, and what happens if it isn't repaid; 'not published' where the lender doesn't say. Refresh: MONTHLY_REFRESH_CHECKLIST (rates monthly, full card quarterly); DATA_AUDIT LEN-1 to LEN-19.",
   "groups": [
     {
       "id": "custodial",
@@ -41,7 +41,7 @@
       "qualifier": null,
       "rate": {
         "headline": "7.49–11.25%",
-        "note": "fixed for the term, set by loan size and when you pay the interest: monthly, 10.50% under $250,000 down to 8% at $2–5 million and 7.49% at $5–10 million; all at the end, 11.25% down to 8.75%. The volatility-proof loan costs 2.95 points more; the credit line is variable, 11.25% today"
+        "note": "fixed for the term, set by loan size and when you pay the interest: monthly, 10.50% under $250,000 down to 8% at $2–5 million and 7.49% at $5–10 million; all at the end, 11.25% down to 8.75%. The volatility-proof loan costs about 4 points more (14.50–14.90% under $250,000) and isn’t offered from $2 million; the credit line is variable, 11.25% today"
       },
       "ltv": {
         "open": 0.5,
@@ -56,12 +56,13 @@
       },
       "trig": {
         "mode": "auto",
-        "extra": "Strike’s 6-month <strong>volatility-proof</strong> loan is different: it opens at 40%, a falling price can never trigger a sale, and it costs 2.95 percentage points more; missing a payment can still cost you the collateral."
+        "extra": "Strike’s 6-month <strong>volatility-proof</strong> loan is different: it opens at 40%, a falling price can never trigger a sale, and it costs about 4 percentage points more; missing a payment can still cost you the collateral, and the protection ends with the 6-month term."
       },
       "coins": "Strike, or the firms that fund its loans (unnamed “capital providers”), hold your bitcoin in a wallet set aside for you; Strike says it is never lent on again",
       "terms": "12 months (6 for the volatility-proof loan), with interest paid monthly or all at the end, or a credit line you can draw on repeatedly; no fees to open, to repay early, for a late payment, or if Strike has to sell",
+      "end": "Term loans fall due 12 months after opening, or 6 for the volatility-proof loan, whose protection ends with its term. To carry on you refinance into a new loan, possible once the loan is 60 days old and at or under 60% of the collateral’s value; there is no fee, but interest owed must be paid first. Miss the payment at maturity and, after a 10-day grace period, Strike sells enough bitcoin to repay everything and closes the loan. The credit line has no end date.",
       "minimum": "$10,000 for a personal loan in most states (up to $26,000 in a few; loans paying interest monthly start at $74,000 in Iowa and Oklahoma and $136,000 in South Carolina); a personal credit line from $5,000 in most states; loans up to $10 million, larger by arrangement",
-      "where": "Personal loans in every state except Delaware, Hawaii and Maryland (business accounts only in Delaware and Maryland), plus DC and Puerto Rico; the personal credit line not in CA, CT, DE, HI, KY, MD, MS, OH, TN or VT; the volatility-proof loan not in CT, DE, MD, NY, PR, SC or TX",
+      "where": "Personal loans in every state except Hawaii and Maryland (business accounts only in Maryland), plus DC and Puerto Rico; in Idaho, personal accounts get only loans paid at the end; the personal credit line not in CA, CT, HI, KY, MD, MS, OH, TN or VT; the volatility-proof loan not in CT, MD, NY, PR, SC or TX",
       "distinguishing": "A loan a falling price can’t liquidate (the volatility-proof loan), inside a full bitcoin app",
       "catch": "Small loans pay the highest rate, and your bitcoin may be held by funding partners Strike doesn’t name",
       "track": "Lending since 2025",
@@ -77,11 +78,10 @@
       "states": {
         "type": "exclude",
         "list": [
-          "DE",
           "HI",
           "MD"
         ],
-        "note": "personal loans, from Strike’s state table; DE and MD for business accounts only; the credit line and the volatility-proof loan are offered in fewer states"
+        "note": "personal loans, from Strike’s state table; MD for business accounts only; the credit line and the volatility-proof loan are offered in fewer states"
       },
       "depth": {
         "label": "The four categories of lender",
@@ -93,11 +93,12 @@
         "https://strike.me/support/what-are-the-interest-rates-for-borrowing-against-bitcoin/",
         "https://strike.me/support/how-do-margin-calls-and-liquidations-happen",
         "https://strike.me/support/where-is-bitcoin-backed-borrowing-available/",
-        "https://strike.me/support/how-do-i-borrow-against-bitcoin/"
+        "https://strike.me/support/how-do-i-borrow-against-bitcoin/",
+        "https://strike.me/support/can-i-refinance-my-loan"
       ],
-      "asOf": "2026-11-05",
+      "asOf": "2026-12-04",
       "site": "https://strike.me/borrow/",
-      "how": "You send bitcoin to Strike and borrow up to half its value in dollars, at a fixed rate for 12 months or as a credit line you can draw on. Interest is charged on what you borrow, monthly or all at the end (paying monthly is cheaper); there are no fees to open, to repay early, or if Strike has to sell. If the price falls until the loan is 70% of the collateral’s value, Strike emails a margin call and you have 72 hours to add bitcoin or repay enough to get back under 65%; at 85% it sells just enough bitcoin to get there itself. Strike also offers a 6-month “volatility-proof” loan that opens at 40% and can never be sold because of price, for 2.95 percentage points more; missing a payment can still cost the collateral. Your bitcoin is held by Strike or the firms that fund its loans, and Strike says it is never lent on again."
+      "how": "You send bitcoin to Strike and borrow up to half its value in dollars, at a fixed rate for 12 months or as a credit line you can draw on. Interest is charged on what you borrow, monthly or all at the end (paying monthly is cheaper); there are no fees to open, to repay early, or if Strike has to sell. If the price falls until the loan is 70% of the collateral’s value, Strike emails a margin call and you have 72 hours to add bitcoin or repay enough to get back under 65%; at 85% it sells just enough bitcoin to get there itself. Strike also offers a 6-month “volatility-proof” loan that opens at 40% and can never be sold because of price, for about 4 percentage points more; missing a payment can still cost the collateral. Your bitcoin is held by Strike or the firms that fund its loans, and Strike says it is never lent on again."
     },
     {
       "id": "ledn",
@@ -129,8 +130,9 @@
       },
       "coins": "Ledn holds your bitcoin as a “custodied loan”: it may pass it to the institution funding the loan or to a ring-fenced vehicle, but no one may lend it out to earn interest; Ledn publishes proof of reserves",
       "terms": "12 months; interest builds up and is due when the loan ends (from 2027, in full at maturity); no penalty for repaying early; a 2% admin fee, waived for US and Canadian borrowers",
+      "end": "Renews automatically into a new 12-month term at Ledn’s posted rate if the loan is under 65% of the collateral’s value and, from 1 January 2027, all interest and fees are paid. If not, Ledn uses your stablecoin balance and then sells just enough bitcoin to pay what is owed and bring the loan down to 64%, after notice, so that it can renew. Where Ledn doesn’t lend (now including Louisiana and Vermont) a loan doesn’t renew, and one not repaid is liquidated at 11:59 pm on the maturity date, with no grace period.",
       "minimum": "$500",
-      "where": "Not available in California, Connecticut, Hawaii, Nevada, North Dakota, South Dakota, Tennessee, Washington or DC (Ledn’s eligibility tool); Ledn adds that loans may depend on the loan size, the rate or the loan’s purpose",
+      "where": "Not available in California, Connecticut, Hawaii, Louisiana, Nevada, North Dakota, South Dakota, Tennessee, Vermont, Washington or DC (Ledn’s eligibility tool, 4 Dec 2026); Ledn adds that loans may depend on the loan size, the rate or the loan’s purpose; US loans are made by Ledn US LLC",
       "distinguishing": "A $500 minimum, a bitcoin-only lending record back to 2018, and published proof of reserves",
       "catch": "Getting excess bitcoin back during the loan is hard: the loan must be under 30% of the collateral’s value, at least 60 days old, and withdrawals are capped at $100,000 per 60 days",
       "track": "Lending since 2018; paused nothing in 2022",
@@ -149,14 +151,16 @@
           "CA",
           "CT",
           "HI",
+          "LA",
           "NV",
           "ND",
           "SD",
           "TN",
+          "VT",
           "WA",
           "DC"
         ],
-        "note": "Ledn’s eligibility tool (Dollar Loans), read 1 Oct 2026"
+        "note": "Ledn’s eligibility tool (Dollar Loans), read 4 Dec 2026"
       },
       "depth": {
         "label": "Rehypothecation, the biggest variable",
@@ -165,9 +169,10 @@
       "sourcesLabel": "ledn.io/bitcoin-backed-loans, eligibility tool",
       "sources": [
         "https://ledn.io/bitcoin-backed-loans",
-        "https://help.ledn.io/hc/en-us/p/eligibility"
+        "https://help.ledn.io/hc/en-us/p/eligibility",
+        "https://help.ledn.io/hc/en-us/articles/28299459023767-How-Do-Loan-Renewals-and-Refinancing-Work"
       ],
-      "asOf": "2026-11-05",
+      "asOf": "2026-12-04",
       "site": "https://ledn.io/bitcoin-backed-loans",
       "how": "You send bitcoin to Ledn and borrow up to half its value in dollars for 12 months, with interest building up and due when the loan ends. If the price falls until the loan is 70% and then 75% of the collateral’s value, Ledn emails you to add bitcoin or repay; at 80% it sells automatically, and that sale can’t be reversed. The rate depends on loan size, from 11.49% for small loans to 9.25% above $2 million. Ledn holds the bitcoin as a “custodied loan”: it may pass it to the institution funding the loan, but no one may lend it out, and Ledn publishes proof of reserves. Taking excess bitcoin back during the loan is tightly limited."
     },
@@ -181,7 +186,7 @@
       "qualifier": null,
       "rate": {
         "headline": "10.0–12.6%",
-        "note": "includes the 1% fee to open; 8.91% interest if you borrow 50% of your bitcoin’s value, 11.5% if you borrow up to 75%"
+        "note": "includes a fee to open that varies by state (1% in Figure’s examples); 8.91% interest if you borrow 50% of your bitcoin’s value, 11.5% if you borrow up to 75%; a separate Flex Rate loan has a variable rate reset hourly"
       },
       "ltv": {
         "open": 0.5,
@@ -200,7 +205,8 @@
         "static": "A loan opened at 50% gets its margin-call warning after a 33% fall; one opened at 75%, after a 6% fall (its 80% line). For an extra 2% up front, <strong>Liquidation Protection</strong> stops price-triggered sales on 50% bitcoin loans in 10 states."
       },
       "coins": "Held in a wallet set aside for you (a multi-party computation wallet) whose address you can check on the blockchain; Figure says the bitcoin is never lent on",
-      "terms": "12 months, interest only, with the option to defer all the interest to the end; 1% to open, 2% if Figure has to sell; a soft credit check; Figure says rates “change frequently”",
+      "terms": "12 months, interest only, with the option to defer all the interest to the end at no extra cost; a fee to open that varies by state (1% in Figure’s examples), 2% if Figure has to sell; a soft credit check; Figure says rates “change frequently”. Figure Markets also offers a Flex Rate loan with no term, borrowed against your whole Figure Markets balance at a rate that moves every hour",
+      "end": "Due in full at 12 months, the principal and any deferred interest, unless you choose to renew, which may carry a fee. A missed payment can lead Figure to sell collateral, with a 2% fee.",
       "minimum": "$5,000",
       "where": "Not in DC, Idaho, Illinois, Kentucky, Maryland, Mississippi, South Dakota, Texas, Vermont or Virginia; outside the US through a separate entity",
       "distinguishing": "A large, state-licensed consumer lender ($11 billion of loans made) with same-day approval",
@@ -238,11 +244,13 @@
       "sources": [
         "https://figure.com/crypto-backed-loan",
         "https://figure.com/crypto-backed-loan/crypto-loan-calculator",
-        "https://figure.com/crypto-backed-loan/liquidation-protection"
+        "https://figure.com/crypto-backed-loan/liquidation-protection",
+        "https://www.figure.com/faqs/crypto-backed-loans/",
+        "https://www.figuremarkets.com/markets/prime/borrow/"
       ],
-      "asOf": "2026-11-05",
+      "asOf": "2026-12-04",
       "site": "https://figure.com/crypto-backed-loan",
-      "how": "You send bitcoin (or ether or solana) to a wallet set aside for you and borrow 50% to 75% of its value for 12 months, interest only, with a 1% fee to open; you can defer all the interest to the end. If the price falls, Figure sends notices to restore the loan’s opening ratio; its calculator implies a 50% loan is warned at 75%, but the point at which Figure sells, and how long you get, aren’t published. For 2% up front in ten states, “Liquidation Protection” stops price-triggered sales on 50% bitcoin loans. The wallet address can be checked on the blockchain, and Figure says the bitcoin is never lent on; it stays locked until the loan is fully repaid."
+      "how": "You send bitcoin (or ether or solana) to a wallet set aside for you and borrow 50% to 75% of its value for 12 months, interest only, with a fee to open (1% in Figure’s examples); you can defer all the interest to the end. If the price falls, Figure sends notices to restore the loan’s opening ratio; its calculator implies a 50% loan is warned at 75%, but the point at which Figure sells, and how long you get, aren’t published. For 2% up front in ten states, “Liquidation Protection” stops price-triggered sales on 50% bitcoin loans. The wallet address can be checked on the blockchain, and Figure says the bitcoin is never lent on; it stays locked until the loan is fully repaid."
     },
     {
       "id": "arch",
@@ -272,6 +280,7 @@
       },
       "coins": "Held at Anchorage Digital Bank in a separate cold-storage account that Arch describes as protected if Arch itself failed; Arch says it never lends your bitcoin on; no address for you to check is published",
       "terms": "1–12 months, renewable at the end without repaying; interest monthly or at the end; no fee to repay early; late fees “may apply”",
+      "end": "Within 3 months of the end, a Rollover button starts a new term of up to 12 months at Arch’s rate on the day, with no principal to repay, if the loan is under 65% of the bitcoin’s value and no payment is pending; the opening fee is added to the loan each time, and deferred interest rolls into it. What happens if you neither repay nor roll over isn’t published.",
       "minimum": "$5,000 (varies by state); no published maximum",
       "where": "Arch’s own pages disagree on states: its eligibility article names 43 states, DC and Puerto Rico; its site footer instead excludes California, Delaware, Mississippi, Montana, Nevada, North Dakota, Rhode Island and Vermont",
       "distinguishing": "Opens at 60% with a stated 24-hour window to fix a margin call and a sale that only trims the loan back to 60%; the bitcoin is held at a federally chartered bank",
@@ -346,9 +355,10 @@
         "https://www.archlending.com/",
         "https://help.archlending.com/en/articles/13456506-what-are-the-interest-rates-and-aprs-for-arch-loans",
         "https://help.archlending.com/en/articles/9948814-when-do-i-get-margin-called-or-partially-liquidated",
-        "https://help.archlending.com/en/articles/9945241-am-i-an-eligible-borrower"
+        "https://help.archlending.com/en/articles/9945241-am-i-an-eligible-borrower",
+        "https://help.archlending.com/en/articles/11972500-how-do-i-rollover-a-loan-to-extend-the-duration"
       ],
-      "asOf": "2026-11-05",
+      "asOf": "2026-12-04",
       "site": "https://www.archlending.com/",
       "how": "You send bitcoin to Arch, which holds it at Anchorage Digital Bank, and borrow up to 60% of its value for 1 to 12 months, renewable. Interest is paid monthly or at the end; the rate depends on loan size and includes an opening fee. If the price falls until the loan is 70% of the collateral’s value you have 24 hours to add bitcoin or repay back to 60%; at 80% Arch sells just enough to get there, with a 2% fee. Arch says it never lends your bitcoin on. Its own pages disagree on which states it serves and on some rates, so the quote in its app is the one that counts."
     },
@@ -380,10 +390,11 @@
       },
       "trig": {
         "mode": "auto",
-        "extra": "If you borrowed 50%, the margin event comes after a 45% fall. <strong>Stabilization</strong> converts your bitcoin to a dollar stablecoin at the trigger instead of selling it; converting back costs 2% once the loan is under 83.33%."
+        "extra": "If you borrowed 50%, the margin event comes after a 45% fall. <strong>Stabilization</strong> converts your bitcoin to a dollar stablecoin at the trigger instead of selling it; converting back costs 2% once the loan is under 83.33%. For a one-time fee, <strong>SALT Shield</strong> stops margin calls and price-triggered sales until maturity on loans over $50,000 that are under 70%."
       },
       "coins": "SALT says it never lends your bitcoin on, though California’s regulator records that SALT’s loan agreements let it repledge or use the collateral for its own account; it doesn’t name its custodian on its product pages (a 2024 post names BitGo Trust) and says collateral “may be transferred between custodial solutions”, so there is no fixed address to watch",
       "terms": "1, 3 or 5 years; pay interest monthly, interest and principal monthly, or let the interest build to the end; no fee to open or to repay early; 1.5% on crypto payments made off autopay",
+      "end": "Repay in full, or refinance into a new loan if SALT approves it; there is no extension in place. SALT says there is no automatic default or sale at maturity, but an unpaid loan becomes past due, with fees it doesn’t publish. SALT Shield ends at maturity: the loan is due whatever its loan-to-value.",
       "minimum": "$5,000; no published maximum",
       "where": "Every US state except New York, North Dakota and South Dakota, plus DC and Puerto Rico; also Canada, the UK, Switzerland, the UAE, Australia and others",
       "distinguishing": "Fixed 3- and 5-year terms, and the option to have bitcoin converted to dollars rather than sold at the trigger",
@@ -433,7 +444,7 @@
         "bitcoinOnly": false,
         "noRehyp": true,
         "holdKey": false,
-        "noPriceLiq": false,
+        "noPriceLiq": true,
         "under5k": true
       },
       "states": {
@@ -452,13 +463,15 @@
       "sources": [
         "https://saltlending.com/rates-and-fees/",
         "https://saltlending.com/stabilization/",
+        "https://saltlending.com/salt-shield/",
+        "https://saltlending.com/what-happens-when-your-bitcoin-backed-loan-matures/",
         "https://saltlending.com/map-list/",
         "https://saltlending.com/california-dfpi-notice/",
         "https://saltlending.com/ca-dfpi-resolution/"
       ],
-      "asOf": "2026-11-05",
+      "asOf": "2026-12-04",
       "site": "https://saltlending.com/personal/",
-      "how": "You send bitcoin to SALT and borrow 30%, 50% or 70% of its value for 1, 3 or 5 years at a fixed rate; the smaller the share you borrow, the lower the rate. You can pay interest monthly, pay interest and principal monthly, or let the interest build to the end. SALT warns you at 75%, 83.33% and 88% of the collateral’s value, with no fixed time to act; at 90.91% it either sells your bitcoin (5% fee) or, if you chose “Stabilization” in advance, converts it to a dollar stablecoin instead (3% fee, and 2% to convert back once the loan is under 83.33%). SALT says it never lends your bitcoin on, but doesn’t name its custodian on its product pages and may move the bitcoin between custodians."
+      "how": "You send bitcoin to SALT and borrow 30%, 50% or 70% of its value for 1, 3 or 5 years at a fixed rate; the smaller the share you borrow, the lower the rate. You can pay interest monthly, pay interest and principal monthly, or let the interest build to the end. SALT warns you at 75%, 83.33% and 88% of the collateral’s value, with no fixed time to act; at 90.91% it either sells your bitcoin (5% fee) or, if you chose “Stabilization” in advance, converts it to a dollar stablecoin instead (3% fee, and 2% to convert back once the loan is under 83.33%). For a one-time fee that SALT prices on the day and doesn’t publish, “SALT Shield” stops margin calls and price-triggered sales until maturity on loans over $50,000 that are under 70% of the collateral’s value, bought at least three months before maturity and in some places only; while it runs you can’t withdraw bitcoin, and the loan is still due in full at maturity. SALT says it never lends your bitcoin on, but doesn’t name its custodian on its product pages and may move the bitcoin between custodians."
     },
     {
       "id": "apx",
@@ -467,10 +480,10 @@
       "model": "Custodial · APX Inc., Toronto · FinCEN MSB",
       "bitcoinOnly": false,
       "otherCollateral": "ETH",
-      "qualifier": null,
+      "qualifier": "US: businesses only",
       "rate": {
         "headline": "9.99–11.49%",
-        "note": "fixed for the full term; by loan size, 11.49% under $100,000, 10.99% to $1 million, 9.99% above; no fee to open, so the rate is the whole cost"
+        "note": "fixed for the full term; by loan size, 11.49% under $100,000, 10.99% to $1 million, 9.99% above; no fee to open, so held to the end the rate is the whole cost; a five-year revolving credit line starts at 10.49%"
       },
       "ltv": {
         "open": 0.6,
@@ -487,11 +500,12 @@
         "mode": "auto"
       },
       "coins": "Held in a cold-storage wallet set aside for you at BitGo Trust, whose address you can check on the blockchain; APX says it never pools or lends your bitcoin on. Its own risk disclosure adds that if APX went bankrupt your claim “could be treated as unsecured”",
-      "terms": "1 to 5 years; interest accrues daily and is billed monthly; repaying early, in full or in part, costs three months’ interest on the amount repaid",
-      "minimum": "$25,000 for US borrowers (C$10,000 in Canada); no fixed maximum",
-      "where": "US and Canadian residents; US borrowers are paid in the USDC stablecoin rather than dollars; no US state list or state licence is published; APX’s Canadian regulatory relief (April 2025) covers Canadians only",
+      "terms": "1 to 5 years; interest accrues daily and is billed monthly; repaying early, in full or in part, costs three months’ interest on the amount repaid; the credit line runs five years, you draw and repay as you like, and repaying it early costs nothing",
+      "end": "You can ask to extend in the app within 60 days of maturity; APX decides, and an approved loan continues on the same terms unless it says otherwise. What happens to a loan that is neither repaid nor extended isn’t published.",
+      "minimum": "$25,000 for US businesses (C$10,000 or the same in USDC in Canada); no fixed maximum",
+      "where": "Personal loans in Canada only; in the US only incorporated businesses can borrow (APX’s help centre, updated 17 Nov 2026), and are paid in the USDC stablecoin; no US state list or state licence is published; APX’s Canadian regulatory relief (April 2025) covers Canadians only",
       "distinguishing": "A sale line of 90% that only trims the loan back to 85%, with no fee, and a wallet set aside for you that you can check",
-      "catch": "For a US borrower the regulatory cover is a money-services registration, the payout is a stablecoin, the minimum is $25,000, and APX’s own risk disclosure says your claim could be treated as unsecured if APX failed",
+      "catch": "In the US it lends only to businesses, under a money-services registration, in a stablecoin, from $25,000; repaying a term loan early costs three months’ interest; APX’s own risk disclosure says your claim could be treated as unsecured if APX failed",
       "track": "Founded 2022 by the former Coinberry team; Canadian regulatory relief April 2025; not operating in 2022",
       "recordSearched": "2026-12-03",
       "record": [],
@@ -504,7 +518,7 @@
       },
       "states": {
         "type": "unknown",
-        "note": "APX publishes no US state list"
+        "note": "US loans for incorporated businesses only; no US state list"
       },
       "depth": {
         "label": "Rehypothecation, the biggest variable",
@@ -512,14 +526,17 @@
       },
       "sourcesLabel": "apxlending.com, help.apxlending.com, OSC decision",
       "sources": [
-        "https://apxlending.com/loans",
+        "https://apxlending.com/bitcoin-loans",
+        "https://help.apxlending.com/hc/en-us/articles/42122316431379-What-loan-sizes-and-terms-are-available",
+        "https://apxlending.com/line-of-credit",
         "https://apxlending.com/blog/zero-fee-partial-liquidations",
         "https://apxlending.com/collateral-risk-disclosure",
-        "https://help.apxlending.com/hc/en-us/articles/45014457352339-What-happens-if-APX-goes-bankrupt"
+        "https://help.apxlending.com/hc/en-us/articles/45014457352339-What-happens-if-APX-goes-bankrupt",
+        "https://help.apxlending.com/hc/en-us/articles/43763664263571-How-do-I-extend-my-loan-term"
       ],
-      "asOf": "2026-11-05",
-      "site": "https://apxlending.com/loans",
-      "how": "You send bitcoin or ether to a cold-storage wallet set aside for you at BitGo Trust, whose address you can check, and borrow 20% to 60% of its value for 3 to 60 months at a fixed rate; US borrowers are paid in the USDC stablecoin. Interest accrues daily and is billed monthly, or can be deferred to the end; closing early costs at least three months’ interest. APX makes no margin call as such: it sends notices from 80% and, at 90%, sells only enough bitcoin to bring the loan back to 85%, with no fee. APX says it never pools or lends your bitcoin on, while its own risk disclosure warns that in an APX bankruptcy your claim could be treated as unsecured."
+      "asOf": "2026-12-04",
+      "site": "https://apxlending.com/bitcoin-loans",
+      "how": "You send bitcoin or ether to a cold-storage wallet set aside for you at BitGo Trust, whose address you can check, and borrow 20% to 60% of its value for 1 to 5 years at a fixed rate. Personal loans are for Canadians; in the US, APX lends only to incorporated businesses, in the USDC stablecoin. Interest accrues daily and is billed monthly; repaying early costs three months’ interest on the amount repaid. APX makes no margin call as such: it sends notices from 80% and, at 90%, sells only enough bitcoin to bring the loan back to 85%, with no fee. APX says it never pools or lends your bitcoin on, while its own risk disclosure warns that in an APX bankruptcy your claim could be treated as unsecured."
     },
     {
       "id": "lava",
@@ -550,6 +567,7 @@
       },
       "coins": "Lava says your bitcoin is “never lent out, traded, or otherwise rehypothecated”. How it is held is described two ways: the FAQ says keys are split across “institutional-grade custodians”, the terms call the wallet “purely self-custodial”; no address for you to check is published",
       "terms": "No end date and no monthly payments; repay when you like and draw again up to your limit; no fee to open or to repay early",
+      "end": "No end date: the line runs until you repay, with interest added daily. The rate is fixed for a year from opening, and the 2% capital charge comes round every year, on that year’s highest balance.",
       "minimum": "$100; bespoke terms above $25 million",
       "where": "“Available globally”; no US state list or licence published",
       "distinguishing": "The lowest minimum among the custodial lenders ($100), and a credit line with no payments and no end date",
@@ -591,7 +609,7 @@
         "https://www.lava.xyz/faq/what-are-the-interest-rates-on-lava",
         "https://www.lava.xyz/termsofservice"
       ],
-      "asOf": "2026-11-05",
+      "asOf": "2026-12-04",
       "site": "https://www.lava.xyz/bloc",
       "how": "You deposit bitcoin with Lava and open a credit line you can draw on at up to 60% of its value, repay when you like, and draw again; there are no monthly payments and no end date. The rate is fixed for a year and depends on your balance, and Lava adds a 2% “capital charge” on the year’s highest balance. Lava makes no margin calls: it warns you as the loan grows against the collateral and shows a liquidation price in the app when you draw. If that price is hit, Lava sells everything and returns nothing; the excess is kept as the fee. Lava says the bitcoin is never lent on, and describes how it is held in two different ways."
     },
@@ -625,6 +643,7 @@
       },
       "coins": "They stay in your Kraken Pro main wallet, covered by Kraken’s proof of reserves; this is exchange custody, not a wallet set aside for you",
       "terms": "2 days to 2 years; 0.5% to open; interest charged every 4 hours; a fee for ending early; the loan is paid out in USDC, USDG, bitcoin or other assets",
+      "end": "At maturity the loan is repaid automatically from your main Kraken wallet, converting other assets (for a fee) if the borrowed asset runs short. Optional auto-renewal rolls it into a new loan of the same term if the new rate is at or below a ceiling you set and the collateral suffices, with a new opening fee each time.",
       "minimum": "$75,000 (US); $100,000 in Delaware and Minnesota",
       "where": "US: 40 states + DC, and only for “eligible contract participants”, roughly individuals with more than $10 million invested or firms with $10 million in assets; not in California, New York, Massachusetts, Connecticut and 7 others",
       "distinguishing": "Fixed rates for terms as short as two days, paid out in your choice of stablecoin, bitcoin or other assets",
@@ -713,9 +732,10 @@
       "sources": [
         "https://www.kraken.com/pro/flexline",
         "https://blog.kraken.com/product/flexline/now-available-in-the-us",
-        "https://support.kraken.com/articles/flexline-faq"
+        "https://support.kraken.com/articles/flexline-faq",
+        "https://support.kraken.com/articles/flexline-auto-renewals"
       ],
-      "asOf": "2026-11-05",
+      "asOf": "2026-12-04",
       "site": "https://www.kraken.com/pro/flexline",
       "how": "Inside a Kraken Pro account, you borrow against the assets you hold there, at a fixed rate for a term from two days to two years, and can withdraw the loan to a bank. Kraken doesn’t use a loan-to-value line: it discounts each asset by a set percentage and tracks a “margin level” across your whole account, calling at 80% of that measure and selling at 40%; the app shows your liquidation threshold before you confirm. The collateral stays in your exchange wallet. In the US the product is open only to “eligible contract participants”, roughly people with more than $10 million invested, in 40 states, with a $75,000 minimum."
     },
@@ -750,6 +770,7 @@
       },
       "coins": "The crypto bought with borrowed dollars is held at Kraken Derivatives US and can’t be withdrawn or sent until you repay; you can sell it",
       "terms": "No repayment deadline and no minimum payment; repay in dollars (free) or by selling any asset (conversion fee); the normal trading fee applies to the cash part of a purchase",
+      "end": "No end date and no minimum payment: the borrowing runs until you repay it, in dollars or by selling crypto, or until Kraken sells at “At risk”.",
       "minimum": "Not stated",
       "where": "48 states, not New York or Maine; <em>not</em> for “eligible contract participants” (over $10 million invested), the reverse of Flexline",
       "distinguishing": "The Kraken product an ordinary US customer can actually use, launched 24 September 2026; no term and no minimum payment",
@@ -831,7 +852,7 @@
         "https://blog.kraken.com/product/borrow/us-customers",
         "https://support.kraken.com/articles/borrow-us"
       ],
-      "asOf": "2026-11-05",
+      "asOf": "2026-12-04",
       "site": "https://www.kraken.com/features/borrow",
       "how": "Kraken Borrow US is buying power, not a loan you can withdraw: when you buy crypto for more than your cash balance, Kraken lends the difference, up to three times the value of your eligible assets, and the crypto you buy with it is held as security until you repay. The borrowed dollars can only buy more crypto on Kraken. There is no repayment deadline and no minimum payment; you pay a one-time borrowing fee plus daily interest at a rate shown before you confirm and not published. Kraken shows a health status rather than a loan-to-value line; at “At risk” it sells automatically, and losses can exceed what you put in. It is available in 48 states to customers who are not “eligible contract participants”, the opposite of Flexline."
     },
@@ -865,6 +886,7 @@
       },
       "coins": "Held in a pooled exchange “credit wallet”, in multi-signature cold storage with Bakkt and Fireblocks; whether Nexo may lend it on or re-pledge it isn’t published for the US, though the loan agreements behind its 2018–22 California loans gave it “ownership title” to the collateral (a 2026 California order); no address for you to check",
       "terms": "No fixed term; a 1-year maturity that renews automatically; no scheduled payments; repay in crypto (0.26% fee plus spread) or in stablecoins or dollars (free)",
+      "end": "No fixed end: the 1-year maturity renews automatically, without limit, and restarts with each new draw, so nothing falls due on a set date.",
       "minimum": "$50 (stablecoin) or $500 (bank); up to $2 million a day",
       "where": "Accounts not in New York or American Samoa; the credit line “may not be available in your jurisdiction”; no state list",
       "distinguishing": "More than 100 collateral assets in one credit line, a $50 minimum, and rates under 1% for large NEXO-token holders who borrow little",
@@ -922,7 +944,7 @@
         "https://nexo.com/blog/nexo-returns-to-the-us",
         "https://www.sec.gov/news/press-release/2023-11"
       ],
-      "asOf": "2026-11-05",
+      "asOf": "2026-12-04",
       "site": "https://nexo.com/borrow",
       "how": "You hold crypto in a Nexo account and draw a credit line against it, up to 50% of the value of bitcoin, with no fixed term and no scheduled payments. Interest compounds daily at a rate that depends on how much of your portfolio is held in Nexo’s own NEXO token: 15.9% with none, down to 7.9%, and under 3% only with NEXO and a loan under 20% of the collateral. Nexo may email a margin call as the loan passes 71%, 77% and 83.33% of the collateral’s value, but at 83.33% it sells part or all of your crypto automatically, with a fee of 2% to 3.5% plus the spread, and no time to act. The collateral sits in a pooled exchange wallet; whether Nexo may lend it on isn’t published for the US. Nexo returned to the US in February 2026 after paying $45 million to regulators in 2023."
     },
@@ -936,14 +958,14 @@
       "qualifier": "Synthetic · you sell your own bitcoin",
       "rate": {
         "headline": "13%",
-        "note": "all-in: 12% to the lender plus a 1% Cadena fee, paid in bitcoin at the end of the term (the lender’s dollar target converted at that day’s price)"
+        "note": "all-in: 12% to the lender, paid in bitcoin at the end of the term (the lender’s dollar target converted at that day’s price), plus a 1% Cadena fee taken in bitcoin from your collateral"
       },
       "ltv": {
         "open": 0.5,
         "call": null,
         "liq": null,
         "callLabel": "Margin call",
-        "openNote": "of your bitcoin’s value (an 80% option is listed)",
+        "openNote": "of your bitcoin’s value, the only level offered",
         "callDisplay": "none",
         "callNote": "no trigger of any kind during the term",
         "liqDisplay": "at maturity",
@@ -955,11 +977,12 @@
         "live": "No trigger during the term: the contract settles once, at maturity, when the lender’s dollar target is paid in bitcoin at that day’s price and you receive the residual. At {price} today, a 50% fall to <strong>{px0.5}</strong> leaves a residual of zero, with no top-up offered on the way down."
       },
       "coins": "Locked in a Discreet Log Contract together with the lender’s bitcoin; every outcome is signed before funding; an independent price reporter (the DLCP oracle) picks which pre-signed transaction is broadcast at the end; “Cadena holds no key”; the Signer App is open-source; the contract is a mainnet transaction you can watch",
-      "terms": "1 year as standard (90 days if a lender agrees; 30 and 180 are listed); one settlement at the end; no monthly payments and no early repayment, “locked for the full term”; the 1% fee is taken in bitcoin",
+      "terms": "1 year as standard, 90 days if a lender agrees; one settlement at the end; no monthly payments and no repaying during the term; the 1% fee is taken in bitcoin",
+      "end": "Nothing to repay or renew: at maturity the pre-signed settlement pays the lender’s dollar target in bitcoin at that day’s price and returns the rest to you. Another term means a new contract.",
       "minimum": "$1,000; $1 million per contract, split across several above that",
-      "where": "“All 50 US states” and “open globally with the exception of China” (its compare page); identity check through Sumsub; terms under Salvadoran law",
+      "where": "No country or state list now that its comparison page is gone (it said “all 50 US states” and everywhere but China until late November 2026); identity check through Sumsub in Cadena’s app; terms under Salvadoran law",
       "distinguishing": "No custodian and no margin call: both sides’ bitcoin sit in one on-chain contract that neither party nor Cadena can move; the only DLC lender on this page",
-      "catch": "It isn’t a cash loan: you sell your own bitcoin for the money and the contract restores the exposure, which Cadena’s own table nonetheless calls “no taxable event”. One settled contract is shown; a one-year lock with no exit; a 50% fall at the end takes everything",
+      "catch": "It isn’t a cash loan: you sell your own bitcoin for the money, a sale that can be taxable, and the contract restores the exposure. One settled contract is shown; a one-year lock with no exit; a 50% fall at the end takes everything",
       "track": "Founded 2023; one mainnet contract shown (funded November 2025, settled May 2026) (a “servers are currently down” banner seen on 30 Sep 2026 was gone by 5 Oct)",
       "recordSearched": "2026-12-03",
       "record": [],
@@ -971,8 +994,8 @@
         "under5k": true
       },
       "states": {
-        "type": "all",
-        "note": "“all 50 US states” per Cadena’s compare page"
+        "type": "unknown",
+        "note": "no list published since its comparison page was removed in late November 2026 (it said all 50 US states)"
       },
       "depth": {
         "label": "Collaborative-custody multisig",
@@ -981,12 +1004,11 @@
       "sourcesLabel": "cadenabitcoin.com home, compare, security, terms, llms.txt",
       "sources": [
         "https://cadenabitcoin.com/",
-        "https://cadenabitcoin.com/compare",
         "https://cadenabitcoin.com/security",
         "https://cadenabitcoin.com/terms",
         "https://cadenabitcoin.com/llms.txt"
       ],
-      "asOf": "2026-11-05",
+      "asOf": "2026-12-04",
       "site": "https://cadenabitcoin.com/",
       "how": "You and a lender each commit bitcoin to a Discreet Log Contract on the blockchain, in which every possible outcome is signed in advance; Cadena holds no key, and an independent oracle only chooses which pre-signed transaction settles. The lender never pays you cash: you sell your own bitcoin separately for the money, and the contract gives you back the exposure through the locked collateral. At maturity, one year as standard, the lender’s dollar target (the principal plus 12%) is paid out of the pool in bitcoin at that day’s price and you receive whatever remains. There are no margin calls, no payments and no early exit; at a 50% fall your residual is zero, and below that the lender absorbs the loss. The borrower pays a 1% fee, in bitcoin."
     },
@@ -1000,7 +1022,7 @@
       "qualifier": null,
       "rate": {
         "headline": "8.5–14.25%",
-        "note": "fixed per offer; the 24 offers listed on 5 Nov 2026 ran from 8.5% (over $1 million, 50%) to 14.25% (under $100,000, 70%), most above $100,000 at 50% between 8.5% and 10.25%; plus 1.0–1.5% to open by loan size, 0.3% more for a second year, in bitcoin"
+        "note": "fixed per offer; the 24 offers listed on 4 Dec 2026 ran from 8.5% (over $1 million, 50%) to 14.25% (under $100,000, 70%), most above $100,000 at 50% between 8.5% and 10.25%; plus 1.0–1.5% to open by loan size, 0.3% more for a second year, in bitcoin"
       },
       "ltv": {
         "open": 0.7,
@@ -1021,8 +1043,9 @@
       },
       "coins": "Locked in an address that needs three of four keys: yours, the lender’s, Debifi’s, and an independent key holder’s (AnchorWatch) who signs only if a party refuses to; one address per loan to watch on the blockchain; Debifi says the bitcoin is “never re-lent, staked, or traded”",
       "terms": "1–24 months; interest monthly to yearly depending on the offer, principal at the end; 0.6–1.5% to extend; no fee to repay early",
+      "end": "Repay the principal at the end. While the loan is healthy you can ask to extend it: the lender sets the new rate and loan-to-value and may ask for part of the debt or more bitcoin, and Debifi charges 0.6–1.5% of the principal. A missed payment is taken from the collateral.",
       "minimum": "$20,000 for dollar and stablecoin loans ($500 for card loans); no upper limit",
-      "where": "“Available globally”; the terms exclude sanctioned countries and Puerto Rico; each lender runs its own identity checks",
+      "where": "“Available globally” (card loans in the USA); the terms exclude sanctioned countries and Puerto Rico; every offer now needs an identity check (KYC/KYB), by Debifi’s provider or the lender’s, and a lender may add its own",
       "distinguishing": "A fourth, independent key, and a public list of named institutional lenders with their offers",
       "catch": "Your lender is whichever fund took your offer, with its own identity checks and its own liquidation line; Debifi’s FAQ and its terms disagree on what the 5% fee is charged on and on whether liquidation is manual or automatic; your key lives in Debifi’s app",
       "track": "Launched 2022 (press); publishes monthly statistics",
@@ -1050,7 +1073,7 @@
         "https://debifi.com/terms-of-service",
         "https://debifi.com/risks-transparency"
       ],
-      "asOf": "2026-11-05",
+      "asOf": "2026-12-04",
       "site": "https://debifi.com/",
       "how": "You post a request and one of Debifi’s named institutional lenders funds it in stablecoins or bank money. Your bitcoin goes into an address that needs three of four keys: yours, the lender’s, Debifi’s, and an independent key holder’s, so neither side can move it alone. You borrow 30% to 70% of its value for 1 to 24 months, paying interest monthly to yearly and the principal at the end, with 1% to 1.5% to open. Margin calls come at 75%, 80% and 85%; at 90%, or a stricter line the lender sets, the bitcoin is released to the lender at Debifi’s price feed, less a 5% fee, with any surplus returned. An optional 12–48 hour delay lets you cancel a liquidation by restoring the opening ratio."
     },
@@ -1084,6 +1107,7 @@
       },
       "coins": "Locked in an escrow that needs three signatures: two keys belong to Firefish’s oracles and one is a temporary key of yours that pre-signs every way the loan can end, then is thrown away; one address per loan to watch on the blockchain; a recovery transaction returns your bitcoin a month after maturity if Firefish disappears",
       "terms": "3–24 months; one repayment at the end; 1.5% a year to open, taken in bitcoin; if you don’t repay at maturity, default interest of 15% a year from the due date and a liquidation premium of about 5%; loans in euros, Swiss francs, Czech koruna, Polish złoty, USDC or USDT",
+      "end": "Repay in one sum by the maturity date. If you don’t, Firefish starts its default procedure: 15% a year default interest from the due date, and the collateral sold to cover the debt plus a premium of about 5%. Its protocol notes mention extensions for instant loans, but its FAQ doesn’t describe them.",
       "minimum": "€800; tiers up to €150,000, more by arrangement",
       "where": "Bank-currency loans in 34 European countries; elsewhere stablecoins only. Firefish’s list of banned countries doesn’t name the United States, but its terms make you promise you live somewhere it needs no licence: no explicit US statement",
       "distinguishing": "Once the bitcoin is in escrow no one, Firefish included, can send it anywhere except one of the pre-signed endings; investors need no bitcoin knowledge",
@@ -1110,11 +1134,12 @@
       "sources": [
         "https://firefish.io/borrow",
         "https://docs.firefish.io/faq/borrowing/collateral",
+        "https://docs.firefish.io/faq/borrowing/repaying-loans",
         "https://docs.firefish.io/firefish-protocol",
         "https://app.firefish.io/pdf/2026-01-02/fee-schedule.pdf",
         "https://firefish.io/blog/q1-2026-a-quarter-that-moved"
       ],
-      "asOf": "2026-11-05",
+      "asOf": "2026-12-04",
       "site": "https://firefish.io/borrow",
       "how": "You post an offer, an investor takes it, and your bitcoin goes into an escrow address on the blockchain. The escrow needs three signatures: two belong to Firefish’s oracles and one is a temporary key of yours that pre-signs every way the loan can end and is then deleted, so no one can send the bitcoin anywhere else. You receive the loan in euros, another European currency or a stablecoin, borrowing up to half of what the loan plus its full interest comes to, and repay in one sum at the end; the full term’s interest is owed even if you repay early. Firefish emails margin calls at 73%, 79% and 86%, which only adding bitcoin can fix; if the loan touches 95% of the collateral’s value, even for seconds, the entire collateral goes to the investor."
     },
@@ -1127,8 +1152,8 @@
       "otherCollateral": "",
       "qualifier": "US persons barred",
       "rate": {
-        "headline": "9.5–12.5%",
-        "note": "set by the lender as a fixed sum for the whole term; the 26 offers listed on 5 Nov 2026 ran 9.5–12.5% a year, most 9.9–10.5%; plus 1.5% to open, taken in bitcoin"
+        "headline": "10.5–20%",
+        "note": "set by the lender as a fixed sum for the whole term; the 25 offers listed on 4 Dec 2026 ran 10.5–20% a year, most 10.5–12% and the rest 15–20%, the dearest on 2- to 6-month loans; plus 1.5% to open, taken in bitcoin"
       },
       "ltv": {
         "open": 0.7,
@@ -1148,6 +1173,7 @@
       },
       "coins": "Locked in an address that needs two of three keys: yours, the lender’s and the platform’s; the keys are protected by a per-contract “payment password” that “cannot be restored”; you can watch the address on the blockchain",
       "terms": "1–12 months; repay at the end, with partial repayments allowed any time; crypto only (USDT, USDC, Liquid bitcoin, wrapped bitcoin, tokenised gold), no bank money",
+      "end": "Repay by the end of the term; if nothing is repaid within 24 hours after it ends, the collateral goes to the lender, with a 5% fee. Hodl Hodl’s FAQ describes no extension.",
       "minimum": "$50; at most $25,000 per loan",
       "where": "Terms effective 4 June 2026 bar US citizens, residents and anyone located in the US, all states and territories; also Russia, Belarus and sanctioned countries",
       "distinguishing": "No identity check, a $50 minimum, and loan terms you write yourself",
@@ -1188,7 +1214,7 @@
         "https://lend.hodlhodl.com/offers/borrow",
         "https://lend.hodlhodl.com/terms_of_service"
       ],
-      "asOf": "2026-11-05",
+      "asOf": "2026-12-04",
       "site": "https://lend.hodlhodl.com/",
       "how": "A peer-to-peer market with no identity check: another user lends you stablecoins or crypto against bitcoin locked in an address that needs two of three keys: yours, the lender’s and the platform’s. You borrow 30% to 70% of its value for 1 to 12 months at a rate the lender set, fixed as a sum for the term, with 1.5% to open. Margin calls come at 75%, 80% and 85%; at 90% the bitcoin is handed to the lender at the platform’s price, less 5%, and anything over the debt comes back. Loans are capped at $25,000, and since June 2026 the terms bar anyone in the United States."
     },
@@ -1223,6 +1249,7 @@
       },
       "coins": "Held in a 2-of-3 multisignature address: one key is yours, one is Unchained’s, one belongs to an independent “key agent” (Fortis Bank); you verify the address on your own hardware wallet; Unchained says it never lends your bitcoin on, and the loan sits in a subsidiary it describes as protected if it failed",
       "terms": "360 days; 12 interest-only payments, one every 30 days, with the principal due at the end; no penalty for repaying early; loans must be for a business purpose",
+      "end": "The principal falls due at 360 days. To carry on you apply for a new loan that refinances it, which Unchained has to approve; what happens to a loan left unpaid isn’t published.",
       "minimum": "$150,000 for companies; $500,000 for individuals and trusts “in most cases”; $1 million in Vermont",
       "where": "US only; not Louisiana, Montana, Nevada, New Mexico, New York, North Dakota, South Dakota or Puerto Rico; in Michigan, Mississippi and Ohio, companies only",
       "distinguishing": "You hold one of the three keys and can watch the address yourself; lending since June 2017 with “zero lost bitcoin”",
@@ -1273,9 +1300,10 @@
         "https://unchained.com/pricing",
         "https://help.unchained.com/is-my-state-eligible-for-a-loan",
         "https://help.unchained.com/how-is-my-collateral-liquidated",
-        "https://www.unchained.com/blog/update-from-our-ceo"
+        "https://www.unchained.com/blog/update-from-our-ceo",
+        "https://help.unchained.com/my-loan-is-ending.-what-happens-next"
       ],
-      "asOf": "2026-11-05",
+      "asOf": "2026-12-04",
       "site": "https://unchained.com/loans",
       "how": "You and Unchained put your bitcoin into an address that needs two of three keys: yours, Unchained’s, and an independent bank’s. You can check the address on your own hardware wallet, and Unchained says it never lends the bitcoin on. You borrow up to half its value for 360 days at 12% plus a 2% fee, paying interest every 30 days and the principal at the end; loans must be for a business purpose, with a $500,000 minimum for individuals. If the price falls until the loan is two-thirds of the collateral’s value, you have 24 hours to add bitcoin or repay; at 83%, Unchained sells enough to repay the whole loan and closes it, returning what is left."
     },
@@ -1312,6 +1340,7 @@
       },
       "coins": "Your bitcoin leaves your Coinbase account and becomes cbBTC, Coinbase’s token standing for bitcoin it holds, locked in a Morpho lending contract on the Base network; Coinbase says it has no access to it there",
       "terms": "Variable loans: no term and no due dates. Fixed loans: repaid in full at maturity, and repaying early doesn’t reduce the interest. The 2% fee is charged again every time you draw more",
+      "end": "Variable loans have no end date. A fixed-rate loan must be repaid in full at maturity or it can be liquidated, whatever the price; you can opt in to have it switched to a variable loan 6 hours before maturity instead, but only if the loan is healthy and the variable market has enough to lend, so the switch isn’t guaranteed.",
       "minimum": "Not published; up to 5,000,000 USDC against bitcoin",
       "where": "All 50 US states: New York was added on 17 November 2026, with variable-rate loans against bitcoin, ether or solana only (no fixed-rate loans there yet; press: The Block, quoting Coinbase); limited access in the UK",
       "distinguishing": "The biggest brand on the page, and a loan that is really a position on a public lending protocol, with an 86% line and no margin call",
@@ -1337,12 +1366,13 @@
       "sourcesLabel": "coinbase.com/borrow, help center loan articles; press: The Block 17 Nov 2026 on New York",
       "sources": [
         "https://www.coinbase.com/borrow",
+        "https://help.coinbase.com/en/coinbase/trading-and-funding/loan/loan-intro",
         "https://help.coinbase.com/en/coinbase/trading-and-funding/loan/loan-health",
         "https://help.coinbase.com/en/coinbase/trading-and-funding/loan/fee",
         "https://help.coinbase.com/en/coinbase/trading-and-funding/loan/collateral",
         "https://www.theblock.co/news/business/2026-11-17-coinbase-borrow-new-york-morpho-442842"
       ],
-      "asOf": "2026-11-05",
+      "asOf": "2026-12-04",
       "site": "https://www.coinbase.com/borrow",
       "how": "You ask Coinbase for a loan; it converts your bitcoin into cbBTC, its own token standing for bitcoin it holds, and locks it in a Morpho lending contract on the Base network, from which you borrow USDC. A variable loan has no term or due dates and a rate set by that market plus a Coinbase fee; a fixed loan is repaid in full at maturity, or sold whatever the price. Coinbase adds 2% to the loan on every draw. There is no margin call: Coinbase emails a “Danger” warning from 77.4% of the collateral’s value, and at 86% the contract sells enough to restore the loan, with a 4.38% penalty. Coinbase says it cannot stop that sale, because it doesn’t control the protocol."
     },
@@ -1355,8 +1385,8 @@
       "otherCollateral": "cbBTC, WBTC, others",
       "qualifier": "Wrapped bitcoin, not bitcoin",
       "rate": {
-        "headline": "5.7%",
-        "note": "variable (Base market, 6-hour average, 5 Nov 2026; Ethereum 5.8%); nothing to open, network fees only; the same pool Coinbase’s loans use, without Coinbase’s fee"
+        "headline": "4.9%",
+        "note": "variable (Base market, 6-hour average, 4 Dec 2026; Ethereum 3.5%); nothing to open, network fees only; the same pool Coinbase’s loans use, without Coinbase’s fee"
       },
       "ltv": {
         "open": null,
@@ -1379,7 +1409,8 @@
       },
       "coins": "cbBTC (Coinbase’s token standing for bitcoin it holds) locked in the Morpho contract; the position is visible on the blockchain; Coinbase’s own account of the integration says the collateral is not lent on",
       "terms": "No end date; interest is added to the loan; no fees beyond network fees (the protocol could switch on a fee of up to 25% of interest)",
-      "minimum": "None; limited by how much the pool has to lend ($177 million on 5 Nov 2026)",
+      "end": "No end date: the loan runs until you repay it or it is liquidated, and interest is added to it all the while.",
+      "minimum": "None; limited by how much the pool has to lend ($246 million on 4 Dec 2026)",
       "where": "No identity check; only sanctioned territories are excluded; the terms leave it to you to know whether you may use it",
       "distinguishing": "Among the lowest rates and penalties on the page (4.38%), and the same pool as Coinbase’s loans without Coinbase’s fee",
       "catch": "No warning, a thin margin, a token that depends on Coinbase, and a protocol with no one to call",
@@ -1416,10 +1447,10 @@
       "sourcesLabel": "app.morpho.org market pages, docs, terms (11 Sep 2026)",
       "sources": [
         "https://app.morpho.org/base/variable/0x9103c3b4e834476c9a62ea009ba2c884ee42e94e6e314a26f04d312434191836/usdc-cbbtc",
-        "https://docs.morpho.org/learn/concepts/liquidation/",
-        "https://morpho.org/stories/coinbase/"
+        "https://docs.morpho.org/learn/concepts/blue/liquidation/",
+        "https://morpho.org/stories/coinbase"
       ],
-      "asOf": "2026-11-05",
+      "asOf": "2026-12-04",
       "site": "https://app.morpho.org/base/borrow",
       "how": "You connect your own wallet to the Morpho app and deposit cbBTC, Coinbase’s token standing for bitcoin it holds, into a market that lends USDC against it, up to 86% of its value. There is no identity check, no term and no fees beyond the network’s; interest at a variable rate is added to the loan. There is no warning of any kind: the moment the loan passes 86% of the collateral’s value at the protocol’s price feed, anyone may sell any amount of it and keep a 4.38% penalty. Coinbase’s own loan product uses this same market, with its fee on top."
     },
@@ -1432,8 +1463,8 @@
       "otherCollateral": "any listed asset",
       "qualifier": "Wrapped bitcoin, not bitcoin",
       "rate": {
-        "headline": "4.6–5.6%",
-        "note": "variable, set by how much of the pool is lent: USDT 4.61%, USDC 5.63% on 5 Nov 2026 with 95% of the USDC pool lent out (it touched 15% in late September); nothing to open, network fees only"
+        "headline": "4.2–4.6%",
+        "note": "variable, set by how much of the pool is lent: USDT 4.22%, USDC 4.56% on 4 Dec 2026 with 84% of the USDC pool lent out (it touched 15% in late September); nothing to open, network fees only"
       },
       "ltv": {
         "open": 0.81,
@@ -1453,6 +1484,7 @@
       },
       "coins": "WBTC (a token issued by the BitGo / BiT Global venture) or cbBTC (Coinbase’s) in the pool contract, where it is itself lent out to other borrowers; everything is visible on the blockchain",
       "terms": "No end date; interest is added to the loan; no fees beyond network fees and the penalty",
+      "end": "No end date: the loan runs until you repay it or it is liquidated, and interest is added to it all the while.",
       "minimum": "None; limited by borrowing caps and what the pool has to lend",
       "where": "No identity check; only sanctioned territories excluded; the US is not named",
       "distinguishing": "The only place on the page where your collateral is lent to other borrowers by design",
@@ -1504,9 +1536,9 @@
         "https://aave.com/faq",
         "https://governance.aave.com/t/rseth-incident-report-april-20-2026/24580"
       ],
-      "asOf": "2026-11-05",
+      "asOf": "2026-12-04",
       "site": "https://app.aave.com/",
-      "how": "You connect your own wallet to the Aave app and deposit WBTC or cbBTC, tokens issued by firms that hold the real bitcoin, into a pool that lends them out and lets you borrow dollars (USDC or USDT) against them, up to 73% of their value. Interest at a variable rate, set by how much of the pool is lent, is added to the loan; there is no term and no identity check. The pool watches a “health factor” rather than sending margin calls: once the loan passes 78% of the collateral’s value, anyone may sell up to half of it, or all of it below a lower threshold, keeping a 5% to 7.5% penalty. The dollar side can run short: on the day read, 99.8% of the USDC pool was lent out and borrowing it cost 15%."
+      "how": "You connect your own wallet to the Aave app and deposit WBTC or cbBTC, tokens issued by firms that hold the real bitcoin, into a pool that lends them out and lets you borrow dollars (USDC or USDT) against them, up to 81% of their value. Interest at a variable rate, set by how much of the pool is lent, is added to the loan; there is no term and no identity check. The pool watches a “health factor” rather than sending margin calls: once the loan passes 85% of the collateral’s value, anyone may sell up to half of it, or all of it below a lower threshold, keeping a 5% to 7.5% penalty. The dollar side can run short: in late September 2026 almost all of the USDC pool was lent out and borrowing it cost 15%."
     },
     {
       "id": "milo",
@@ -1518,7 +1550,7 @@
       "qualifier": "Mortgage · not an open-use loan",
       "rate": {
         "headline": "7–9%",
-        "note": "fixed for 30 years, interest only; the product page says 7–9%, Milo’s 2026 guide 6.5–8.5% APR; the calculator quoted 7.625% on its default $400,000 purchase (credit 680–699); fees “about 2% to 4%” of the loan"
+        "note": "fixed for 30 years, interest only; the product page says 7–9%, Milo’s 2026 guide 6.5–8.5% APR; the calculator’s default quote is 7.75% (a $400,000 loan with 50% down, credit 760+); fees “about 2% to 4%” of the loan"
       },
       "ltv": {
         "open": 1.0,
@@ -1527,22 +1559,23 @@
         "callLabel": "Margin call",
         "openDisplay": "100%",
         "openNote": "of the home’s price, with bitcoin pledged equal to the whole loan",
-        "callDisplay": "−65 to −69%",
-        "callNote": "a fall in the bitcoin of “about 69%” (FAQ) or 65% (blog); no countdown",
+        "callDisplay": "−69%",
+        "callNote": "a fall in the bitcoin of about 69% from the start (Milo’s FAQ and guide); no countdown",
         "liqDisplay": "not published",
         "liqNote": "“disclosed in your loan documents”; only the shortfall is sold"
       },
       "trig": {
         "mode": "text",
-        "live": "At {price}, the margin call Milo describes comes at roughly <strong>{px0.31}–{px0.35}</strong>, a 65–69% fall, because the house is collateral too. The point at which Milo would sell is in the loan documents, not on its site. Bitcoin above about 125% of the loan can be withdrawn.",
-        "static": "The margin call Milo describes comes only after a 65–69% fall in bitcoin, because the house is collateral too. The point at which Milo would sell is in the loan documents, not on its site. Bitcoin above about 125% of the loan can be withdrawn."
+        "live": "At {price}, the margin call Milo describes comes at roughly <strong>{px0.31}</strong>, a 69% fall, because the house is collateral too. The point at which Milo would sell is in the loan documents, not on its site. Bitcoin above about 125% of the loan can be withdrawn.",
+        "static": "The margin call Milo describes comes only after a 69% fall in bitcoin, because the house is collateral too. The point at which Milo would sell is in the loan documents, not on its site. Bitcoin above about 125% of the loan can be withdrawn."
       },
       "coins": "Held by BitGo or Coinbase Custody in a sub-account in your name; not lent on, staked or converted; locked “for the entire duration of the loan”",
       "terms": "30-year fixed, interest only; the principal is repaid when you sell, refinance or choose to; some loans carry a prepayment penalty for up to three years; a credit score of 660 or more; payments in dollars only",
+      "end": "Nothing renews: the payments cover only interest, so the principal is repaid when you sell or refinance the house, or at the end of the 30 years; the bitcoin stays pledged until then, apart from any above about 125% of the loan.",
       "minimum": "$275,000 on the product page ($200,000 in Milo’s 2026 guide); up to $5 million, more case by case (the guide says up to $25 million)",
       "where": "37 states + DC per Milo’s state checker; not Alaska, Arkansas, Idaho, Kansas, Kentucky, Michigan, Minnesota, Nebraska, Nevada, New Hampshire, Oregon, South Dakota, Vermont or Puerto Rico",
       "distinguishing": "Buy a home with no cash down by pledging bitcoin equal to the loan, fixed for 30 years",
-      "catch": "The bitcoin is locked until the house is sold or refinanced; the point of sale is in the loan documents; Milo’s own pages disagree on the trigger and the rate range",
+      "catch": "The bitcoin is locked until the house is sold or refinanced; the point of sale is in the loan documents; Milo’s own pages disagree on the rate range",
       "track": "Founded 2018; “$100 million+” of crypto mortgages; “no margin calls to date”, including through the 2022 fall",
       "recordSearched": "2026-12-03",
       "record": [],
@@ -1608,9 +1641,9 @@
         "https://www.milo.io/rates/purchase-a-home/",
         "https://www.milo.io/blog/bitcoin-mortgage-complete-guide-2026/"
       ],
-      "asOf": "2026-11-05",
+      "asOf": "2026-12-04",
       "site": "https://www.milo.io/mortgage/crypto-backed-mortgage/",
-      "how": "Milo lends you up to the full price of a home, with bitcoin pledged equal to the loan and held by BitGo or Coinbase Custody for the life of the mortgage. The loan is a 30-year fixed, interest-only mortgage at 7–9%, with the principal repaid when you sell, refinance or choose to; fees are 2–4% of the loan. Because the house is collateral too, a margin call comes only after bitcoin falls about 65–69%, and the point at which Milo would sell is in the loan documents rather than on its site. Bitcoin above about 125% of the loan can be withdrawn; the rest cannot be lent on, staked or converted. A separate Milo mortgage counts bitcoin as reserves, with no pledge at all."
+      "how": "Milo lends you up to the full price of a home, with bitcoin pledged equal to the loan and held by BitGo or Coinbase Custody for the life of the mortgage. The loan is a 30-year fixed, interest-only mortgage at 7–9%, with the principal repaid when you sell, refinance or choose to; fees are 2–4% of the loan. Because the house is collateral too, a margin call comes only after bitcoin falls about 69%, and the point at which Milo would sell is in the loan documents rather than on its site. Bitcoin above about 125% of the loan can be withdrawn; the rest cannot be lent on, staked or converted. A separate Milo mortgage counts bitcoin as reserves, with no pledge at all."
     },
     {
       "id": "better",
@@ -1643,6 +1676,7 @@
       },
       "coins": "Held by Better in its own account at Coinbase Prime until the <em>whole</em> mortgage is repaid or refinanced, not just the down-payment loan; whether Better may reuse the bitcoin isn’t on its pages, though press reports it may while keeping an equal amount on hand",
       "terms": "Two loans signed together: an ordinary Fannie Mae-conforming mortgage plus a down-payment loan secured by the bitcoin and a second claim on the home, at the same rate and term, with one monthly payment; a credit score of 680 or more and full income underwriting",
+      "end": "Nothing to renew: an ordinary 15- or 30-year mortgage that the payments pay off; the bitcoin comes back only when the whole mortgage is repaid or refinanced, or when the house is sold and the down-payment loan paid off.",
       "minimum": "Not published (the first loan is a conforming mortgage)",
       "where": "“Select states and jurisdictions”, no list",
       "distinguishing": "No price-driven sale at any point, on a standard government-backed mortgage",
@@ -1684,7 +1718,7 @@
         "https://help.coinbase.com/en/coinbase/mortgages/crypto-backed-mortgages",
         "https://www.coindesk.com/business/2026/09/06/better-and-coinbase-s-bitcoin-backed-mortgages-can-reuse-borrowers-collateral"
       ],
-      "asOf": "2026-11-05",
+      "asOf": "2026-12-04",
       "site": "https://better.com/crypto-backed-mortgages",
       "how": "Better writes an ordinary Fannie Mae-conforming mortgage plus a second loan for the down payment, secured by bitcoin pledged through Coinbase and counted at 40% of its value, at the same rate and term with one monthly payment. You qualify on income and credit like any conforming borrower. The bitcoin price has no effect on either loan: the bitcoin is sold only if you fall 60 days behind on payments, and the house itself can be foreclosed from 180 days. Better holds the bitcoin in its own Coinbase Prime account until the whole mortgage is repaid or refinanced; whether it may reuse the bitcoin meanwhile isn’t stated on its pages."
     }
