@@ -284,6 +284,28 @@ a.ln-depth { display: inline-block; margin-top: 0.4rem; font-size: 0.82rem; colo
 .ln-hist time{color:rgba(255,255,255,0.5);margin-right:.3rem}
 .ln-tag.ln-changed[hidden]{display:none}
 
+/* ─── Regulators, courts and incidents (JM 2026-12-03) ───
+   A block after the detail list: one item per line, newest first: the date,
+   a word for who says so, what happened, and the source by name. Full width
+   in the dialog (the page script moves it below the two columns).
+   lenderRecord.js checks the data. */
+.ln-recblock { font-size: 0.86rem; line-height: 1.5; }
+.ln-recblock .l { display: block; font-weight: 600; font-size: 0.66rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--amber); margin-bottom: 0.3rem; }
+.ln-rec { margin: 0; padding-left: 1rem; }
+.ln-rec li { margin: 0 0 0.5rem; }
+.ln-rec time { color: rgba(255,255,255,0.5); margin-right: 0.3rem; white-space: nowrap; }
+.ln-rec-k { display: inline-block; font-size: 0.62rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-dim); border: 1px solid var(--line-muted); border-radius: 4px; padding: 0 0.32rem; margin-right: 0.2rem; line-height: 1.5; vertical-align: 0.08em; }
+.ln-rec-src a { color: var(--text-dim); text-decoration: underline dotted; text-underline-offset: 2px; overflow-wrap: anywhere; }
+.ln-rec-src a:hover { color: var(--amber); }
+.ln-rec-none { margin: 0; color: var(--text); }
+.ln-rec-when { margin: 0.1rem 0 0; color: var(--text-dim); font-size: 0.86em; }
+.ln-recblock.ln-hl { padding: 0.35rem 0.5rem 0.4rem; }
+.ln-dialog-body .ln-recblock { grid-column: 1 / -1; font-size: 0.98rem; line-height: 1.6; border-top: 1px solid var(--border); padding-top: 1rem; }
+.ln-dialog-body .ln-recblock.ln-hl { padding: 1rem 0.6rem 0.5rem; }
+.ln-dialog-body .ln-recblock .l { font-size: 0.72rem; }
+.ln-dialog-body .ln-rec li { margin-bottom: 0.6rem; }
+.ln-pair > .ln-hl { padding-left: 0.45rem; }
+
 /* ─── The fresh-change marker (JM 2026-10-01) ───
    For 14 days after a logged change (bitcoin-lenders.js, FRESH_DAYS) the card's
    badge carries a pulsing dot (the canonical halo, STYLE_GUIDE §6.23) and the
