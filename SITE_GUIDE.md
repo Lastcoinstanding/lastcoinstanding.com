@@ -3107,9 +3107,11 @@ The page links the Substack essay; JM edits the essay post-launch to link back (
 **The subscribe URL.** `https://lastcoinstanding.substack.com/subscribe?utm_source=site`. The `?utm_source=site` is analytics-lite (B4): it lets Substack's own stats distinguish site-driven subscribers, feeding the Reach plan's funnel metric. Keep the UTM if the URL is ever edited.
 
 **Register copy (canon — reuse verbatim if rebuilt; JM may wordsmith at eyeball but this is the register to hold):**
-- Heading: "Get the essays and tool updates"
-- Body: "A few emails a month when something new ships — an essay, a new tool, a meaningful update. No funnel, nothing for sale, unsubscribe anytime."
+- Heading: "Get new explorations first"
+- Body: "New explorations go to subscribers before they're announced anywhere else, and a few emails a month when something else ships: an essay, a tool, a meaningful update. No funnel, nothing for sale, unsubscribe anytime."
 - Button: "Subscribe on Substack →"
+
+**AMENDED 2026-12-05 — early access (JM).** New explorations go to Substack subscribers first, ahead of the public announcement (X, the homepage, the nav), starting with Bitcoin Power Law Reversion (§69). The block now says so; until then it read *"Get the essays and tool updates" / "A few emails a month when something new ships — an essay, a new tool, a meaningful update. No funnel, nothing for sale, unsubscribe anytime."* **What the promise is, exactly:** an order of announcement, not a lock. The new page is live and unlisted at its final address (`noindex, nofollow`, out of the registry, the sitemap and llms.txt, no sibling links: the Rundown's unlisted step, §54), the subscriber email carries the link, and the listing PR follows a few days later. Nothing is behind an account or a paywall, and nothing on the site claims otherwise. **The practice is the promise:** a new exploration that launches straight to X without the subscriber send first breaks it, so the launch order (merge unlisted → subscriber email → listing PR → public posts) is the default for every new exploration; a small update or fix needs none of it.
 
 Per `FUNDING_STRATEGY`'s no-funnel commitment: promises little and means it — update-only, no drip sequence, no upsell.
 
