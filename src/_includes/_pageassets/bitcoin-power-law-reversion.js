@@ -223,19 +223,26 @@
     }
 
     // The reading under the tiles: dated (STYLE_GUIDE §10.9), enumerated (§12).
+    // Two named moves, as a list (JM, 2026-12-05): the gap closing and the
+    // trend's own rise. They multiply; the explorer shows the product.
     var r1 = readAt(12), subj = hypothetical() ? 'At this position, bitcoin&rsquo;s price' : 'As of ' + localToday() + ', bitcoin&rsquo;s price';
-    var v;
+    var rise = '<strong>The trend&rsquo;s own rise:</strong> ' + pctS(r1.stayTotal) + ' over the next year, and a little less each year after';
+    var lead, items;
     if (side(m) === 'below') {
-      v = subj + ' is <strong>' + mx(m) + '</strong> its Power Law trend. Getting back to the trend means rising <strong>' + times(1 / m) +
-        '</strong> from here, to a trend that keeps rising while it does: ' + pct(r1.stayTotal) + ' over the next year, and a little less each year after.';
+      lead = subj + ' is <strong>' + mx(m) + '</strong> its Power Law trend. A return to the trend is two moves at once, and they multiply:';
+      items = ['<strong>The gap closing:</strong> the multiple going from ' + mx(m) + ' to 1.00&times;, which is ' + times(1 / m) + ' on its own, whenever it happens.',
+        rise + ', so a later return meets the trend higher up.'];
     } else if (side(m) === 'at') {
-      v = subj + ' is within 5% of its Power Law trend (' + mx(m) + '), so there is almost no gap to close: from here, a price that stays on the trend rises with it, ' +
-        pct(r1.stayTotal) + ' over the next year, and a little less each year after.';
+      lead = subj + ' is within 5% of its Power Law trend (' + mx(m) + '), so a return to the trend is mostly one move:';
+      items = ['<strong>The gap:</strong> almost none left to close (' + times(1 / m) + ').',
+        rise + '. A price that stays on the trend rises with it.'];
     } else {
-      v = subj + ' is <strong>' + mx(m) + '</strong> its Power Law trend. From above, a return to the trend means price rising more slowly than the trend, ' +
-        'or falling: the trend rises ' + pct(r1.stayTotal) + ' over the next year.';
+      lead = subj + ' is <strong>' + mx(m) + '</strong> its Power Law trend. From above, a return to the trend is two moves that pull opposite ways:';
+      items = ['<strong>The gap closing:</strong> the multiple going from ' + mx(m) + ' to 1.00&times;, which is ' + times(1 / m) + ' on its own: price rising more slowly than the trend, or falling.',
+        rise + '.'];
     }
-    setHtml('rvNow', v);
+    setHtml('rvNowLead', lead);
+    setHtml('rvNow', items.map(function (t) { return '<li>' + t + '</li>'; }).join(''));
     var meta = hypothetical() ? 'Hypothetical: ' : live ? 'Live: ' : 'As of ' + lastSampleDateShort() + ': ';
     setText('rvStatusMeta', meta + usd(p) + ' · ' + mx(m) + ' the trend · recomputed on every page load.');
   }
@@ -251,32 +258,94 @@
     setText('rvBackCap', 'Back at the trend by ' + by);
     setText('rvBackNum', usd(r.trend));
     setHtml('rvBackSub', sub
-      ? pctS(r.total) + ' from today&rsquo;s price over ' + hw + ', in total: not a yearly rate'
-      : pctS(r.total) + ' from today&rsquo;s price: <strong>' + pctS(r.ann) + ' a year</strong> over ' + hw);
-    setText('rvStayCap', 'If the multiple stays at ' + mx(m));
+      ? pctS(r.total) + ' from today&rsquo;s price, in total'
+      : pctS(r.total) + ' from today&rsquo;s price &middot; <strong>' + pctS(r.ann) + ' a year</strong>');
     setText('rvStayNum', usd(r.stay));
-    setHtml('rvStaySub', sub
-      ? pctS(r.stayTotal) + ' from today&rsquo;s price over ' + hw + ', in total: the trend&rsquo;s own rise'
-      : pctS(r.stayTotal) + ' from today&rsquo;s price: <strong>' + pctS(r.stayAnn) + ' a year</strong>, the trend&rsquo;s own rise');
-
-    var parts;
-    if (sd === 'below') {
-      parts = sub
-        ? 'Two parts make up the ' + pctS(r.total) + ', and they multiply: the trend&rsquo;s own rise over the wait (' + pctS(r.stayTotal) + ') and the gap to the trend closing (' + times(r.gap) + ').'
-        : 'Two parts make up the ' + pctS(r.ann) + ' a year, and they compound: the trend&rsquo;s own rise, ' + pctS(r.stayAnn) + ' a year, and the gap to the trend closing, ' + times(r.gap) +
-          ' in all, which over ' + hw + ' is ' + pctS(r.gapAnn) + ' a year.';
-      parts += ' The gap is the same ' + times(r.gap) + ' whenever it closes. Closed sooner, it is spread over fewer years, so the rate is higher; closed later, the trend has risen further, so the price is higher.';
-    } else if (sd === 'at') {
-      parts = 'Price is within 5% of its trend, so the two cards are nearly the same: almost all of the return is the trend&rsquo;s own rise, whenever it is measured.';
-    } else {
-      parts = sub
-        ? 'Above the trend, the gap works the other way: closing it multiplies the trend&rsquo;s own rise (' + pctS(r.stayTotal) + ') by ' + times(r.gap) + ', leaving ' + pctS(r.total) + '.'
-        : 'Above the trend, the gap works the other way: closing it multiplies the trend&rsquo;s own rise by ' + times(r.gap) + ', spread over ' + hw + ' (' + pctS(r.gapAnn) +
-          ' a year), leaving ' + pctS(r.ann) + ' a year. From above, a later return is higher on both counts: the price and the rate.';
-    }
-    setHtml('rvParts', parts);
+    setHtml('rvStaySub', 'Still ' + mx(m) + ' the trend: ' + (sub
+      ? pctS(r.stayTotal) + ' in total'
+      : pctS(r.stayTotal) + ' &middot; <strong>' + pctS(r.stayAnn) + ' a year</strong>'));
+    renderEq(r, sd);
+    var mk = $('rvMarks');
+    if (mk) [].forEach.call(mk.children, function (b) { b.classList.toggle('is-on', +b.getAttribute('data-mo') === S.months); });
 
     updatePaths(); updateTrade(); renderDates(); syncUrl();
+  }
+
+  // The return, as the product it is: the trend's own rise times the gap
+  // closing (JM asked for structure in place of the sentence, 2026-12-05).
+  function renderEq(r, sd) {
+    var el = $('rvEq'); if (!el) return;
+    var ann = r.ann != null;
+    function rate(a, tot) { return ann ? pctS(a) + ' a year' : pctS(tot) + ' in total'; }
+    function term(v, lab, rt, cls) {
+      return '<div class="rv-eq-term' + (cls ? ' ' + cls : '') + '"><span class="rv-eq-val">' + v.toFixed(2) + '</span>' +
+        '<span class="rv-eq-txt"><span class="rv-eq-lab">' + lab + '</span><span class="rv-eq-rate">' + rt + '</span></span></div>';
+    }
+    var h = '<div class="rv-eq-row">' +
+      term(r.trend / trendNow(), 'The trend&rsquo;s own rise', rate(r.stayAnn, r.stayTotal)) + '<span class="rv-eq-op" aria-label="times">&times;</span>' +
+      term(r.gap, 'The gap closing', rate(r.gapAnn, r.gap - 1)) + '<span class="rv-eq-op" aria-label="equals">=</span>' +
+      term(r.trend / price(), 'From today&rsquo;s price', rate(r.ann, r.total), 'is-total') + '</div>';
+    var note = sd === 'below'
+      ? 'The gap is ' + r.gap.toFixed(2) + ' at any date. Sooner, it is spread over fewer years: a higher rate. Later, the trend has risen further: a higher price.'
+      : sd === 'at' ? 'Within 5% of the trend there is almost no gap: nearly all of the return is the trend&rsquo;s own rise.'
+      : 'From above, the gap closing pulls the other way, so a later return is higher on both counts: the price and the rate.';
+    el.innerHTML = h + '<p class="rv-eq-note">' + note + '</p>';
+  }
+
+  // ── The record on the slider: one tick per past climb back (JM #15) ──
+  // Each climb's length, from its lowest close, placed on the return-date
+  // slider; choosing one sets that wait from today. Climbs shorter than the
+  // slider's floor are named in the caption, not pinned to its edge.
+  function yearsList(list) {
+    var y = list.map(function (o) { return o.low.iso.slice(0, 4); });
+    return y.length < 2 ? y.join('') : y.slice(0, -1).join(', ') + ' and ' + y[y.length - 1];
+  }
+  function layoutMarkRows(box) {
+    var els = [].slice.call(box.children);
+    els.forEach(function (el) { el.classList.remove('is-row1', 'is-row2'); });
+    els.sort(function (a, b) { return a.querySelector('.rv-mark-lbl').getBoundingClientRect().left - b.querySelector('.rv-mark-lbl').getBoundingClientRect().left; });
+    var rowRight = [], most = 0;
+    els.forEach(function (el) {
+      var r = el.querySelector('.rv-mark-lbl').getBoundingClientRect(), row = 0;
+      if (!r.width) return;
+      while (row < rowRight.length && r.left <= rowRight[row] + 4) row++;
+      rowRight[row] = r.right; most = Math.max(most, Math.min(row, 2));
+      if (row === 1) el.classList.add('is-row1'); else if (row >= 2) el.classList.add('is-row2');
+    });
+    box.classList.toggle('rows-2', most === 1); box.classList.toggle('rows-3', most === 2);
+  }
+  function renderMarks() {
+    var box = $('rvMarks'), key = $('rvMarksKey'), tip = $('rvMarksTip'); if (!box || !R) return;
+    var inR = [], under = [], over = [];
+    R.done.forEach(function (o) { (o.months < MIN_M ? under : o.months > MAX_M ? over : inR).push(o); });
+    box.innerHTML = '';
+    inR.slice().sort(function (a, b) { return a.months - b.months; }).forEach(function (o) {
+      var frac = (o.months - MIN_M) / (MAX_M - MIN_M), mo = Math.max(MIN_M, Math.min(MAX_M, Math.round(o.months)));
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'rv-mark' + (mo === S.months ? ' is-on' : '');
+      b.style.left = 'calc(8px + ' + frac.toFixed(4) + ' * (100% - 16px))';
+      b.setAttribute('data-mo', mo);
+      b.title = 'From the ' + my(o.low.iso) + ' low: ' + took(o.days) + ' back to the trend';
+      b.setAttribute('aria-label', b.title + '. Choose that wait from today.');
+      b.innerHTML = '<span class="rv-mark-tick" aria-hidden="true"></span><span class="rv-mark-lbl" aria-hidden="true">' + o.low.iso.slice(0, 4) + '</span>';
+      b.addEventListener('click', function () { setMonths(mo); });
+      box.appendChild(b);
+    });
+    layoutMarkRows(box);
+    if (key) key.hidden = !inR.length;
+    if (!tip) return;
+    var t = 'Each tick is a past climb from a low under ' + DEEP + '&times; the trend back to it, placed at its length as a wait from today' +
+      (inR.length ? ': ' + inR.slice().sort(function (a, b) { return a.months - b.months; }).map(function (o) { return o.low.iso.slice(0, 4) + ', ' + took(o.days); }).join('; ') : '') + '.';
+    if (under.length) t += ' ' + yearsList(under) + ' took under six months, quicker than this slider goes.';
+    if (over.length) t += ' ' + yearsList(over) + ' took longer than six years.';
+    tip.innerHTML = t + ' Choose a tick to try that wait.';
+  }
+  function setMonths(mo) {
+    mo = Math.max(MIN_M, Math.min(MAX_M, Math.round(mo)));
+    if (mo === S.months) return;
+    S.months = mo;
+    var sl = $('rvSlider'); if (sl) sl.value = mo;
+    renderExplorer();
   }
 
   // ════════ CHARTS ════════
@@ -331,7 +400,7 @@
   }
   // Hover: one x value on the chart, a crosshair and an HTML tooltip drawn from
   // the same rows, so the two can never disagree.
-  function hoverPlugin(id, rowsAt, titleAt) {
+  function hoverPlugin(id, rowsAt, titleAt, onPick) {
     return {
       id: id,
       afterEvent: function (chart, args) {
@@ -341,6 +410,8 @@
         var inside = e.x >= ca.left && e.x <= ca.right && e.y >= ca.top && e.y <= ca.bottom;
         var v = inside ? chart.scales.x.getValueForPixel(e.x) : null;
         if (v !== chart.$hover) { chart.$hover = v; args.changed = true; }
+        // A click or tap on a date chooses it; deferred, so the chart is not redrawn inside its own event.
+        if (e.type === 'click' && inside && onPick) setTimeout(function () { onPick(v); }, 0);
       },
       afterDraw: function (chart) {
         var el = tipEl(chart), v = chart.$hover;
@@ -425,7 +496,7 @@
     out.push({ label: 'Floor (0.42×)', y: PL_FLOOR * t, axis: 'y', color: c.floor, dashed: true, text: usd(PL_FLOOR * t) });
     if (d > TODAY_DAYS) {
       if (d <= selDay) out.push({ label: 'Back by ' + monYear(selDay), y: pathAt(d, selDay), axis: 'y', color: c.path, dashed: true, text: usd(pathAt(d, selDay)) });
-      out.push({ label: 'Multiple unchanged', y: mult() * t, axis: 'y', color: c.stayLine, dashed: true, text: usd(mult() * t) });
+      out.push({ label: 'If the gap never closes', y: mult() * t, axis: 'y', color: c.stayLine, dashed: true, text: usd(mult() * t) });
     }
     return out;
   }
@@ -440,15 +511,22 @@
         // The chosen date's price, above its endpoint on the trend.
         var label = usd(plPrice(selDay)) + ' · ' + monYear(selDay);
         ctx.font = '600 11px Inter, sans-serif';
-        var lw = ctx.measureText(label).width, lx = Math.max(ca.left + lw / 2 + 6, Math.min(ex, ca.right - lw / 2 - 6));
-        chipText(ctx, label, lx, Math.max(ca.top + 14, ey - 10), 'center', 'bottom', 11, c.trend, c.chip);
-        // "illustrative" alongside the path, three quarters of the way, on its open side.
+        var lw = ctx.measureText(label).width, lx = Math.max(ca.left + lw / 2 + 6, Math.min(ex, ca.right - lw / 2 - 6)), ly = Math.max(ca.top + 14, ey - 10);
+        // Clear of the copy-image button (30px square, 8px in from the wrapper's top right corner).
+        var bx0 = chart.width - 44;
+        if (lx + lw / 2 + 4 > bx0 && ly - 15 < 44) lx = bx0 - lw / 2 - 4;
+        var chip = chipText(ctx, label, lx, ly, 'center', 'bottom', 11, c.trend, c.chip);
+        // "illustrative" alongside the path, most of the way along, on its open side; left out
+        // where the path is too short to carry it without running into the price above.
         var f = 0.62, ax = sx + (ex - sx) * f, ay = sy + (ey - sy) * f, dx = ex - sx, dy = ey - sy, len = Math.sqrt(dx * dx + dy * dy) || 1;
         var nx = -dy / len, ny = dx / len, down = price() < plPrice(selDay);
         if (down ? ny < 0 : ny > 0) { nx = -nx; ny = -ny; }
         var tx = ax + nx * 13, ty = ay + ny * 13;
         tx = Math.max(ca.left + 40, Math.min(tx, ca.right - 40)); ty = Math.max(ca.top + 14, Math.min(ty, ca.bottom - 14));
-        chipText(ctx, 'illustrative', tx, ty, 'center', down ? 'top' : 'bottom', 10, c.path, c.chip);
+        ctx.font = '600 10px Inter, sans-serif';
+        var iw = ctx.measureText('illustrative').width + 7, itop = down ? ty - 4 : ty - 14;
+        var hits = !(tx + iw / 2 < chip.left - 3 || tx - iw / 2 > chip.right + 3 || itop + 18 < chip.top - 3 || itop > chip.bottom + 3);
+        if (len > 110 && !hits) chipText(ctx, 'illustrative', tx, ty, 'center', down ? 'top' : 'bottom', 10, c.path, c.chip);
         ctx.restore();
       }
     };
@@ -456,15 +534,15 @@
   function buildPaths() {
     var el = $('rvPathsChart'); if (!el || typeof Chart === 'undefined') return;
     var c = C(), P = pathsData(), ds = [];
-    ds.push({ label: 'Daily close', data: P.hist, borderColor: c.price, backgroundColor: c.price, borderWidth: 1.1, pointRadius: 0, tension: 0 });
-    ds.push({ label: 'Floor (0.42× trend)', data: P.floor, borderColor: c.floor, borderWidth: 1.1, borderDash: [5, 4], pointRadius: 0 });
+    ds.push({ label: 'Daily close', data: P.hist, borderColor: c.price, backgroundColor: c.price, borderWidth: 1.1, pointRadius: 0, tension: 0, _hist: true });
+    ds.push({ label: 'Floor (0.42×)', data: P.floor, borderColor: c.floor, borderWidth: 1.1, borderDash: [5, 4], pointRadius: 0 });
     ds.push({ label: 'Trend', data: P.trend, borderColor: c.trend, borderWidth: 2, pointRadius: 0 });
-    ds.push({ label: 'If the multiple never changes', data: P.stay, borderColor: c.stayLine, borderWidth: 1.6, borderDash: [4, 4], pointRadius: 0 });
-    P.fan.forEach(function (f, i) { ds.push({ label: 'A return each year', data: f, borderColor: c.fan, borderWidth: 1.1, pointRadius: 0, _noLegend: i > 0, _fan: true }); });
-    ds.push({ label: 'Back at the trend by ' + monYear(P.selDay), data: P.sel, borderColor: c.path, borderWidth: 2.2, borderDash: [7, 4], pointRadius: 0, _sel: true });
+    ds.push({ label: 'If the gap never closes', data: P.stay, borderColor: c.stayLine, borderWidth: 1.6, borderDash: [4, 4], pointRadius: 0, _stay: true });
+    P.fan.forEach(function (f, i) { ds.push({ label: 'Back by each year’s end', data: f, borderColor: c.fan, borderWidth: 1.1, pointRadius: 0, _noLegend: i > 0, _fan: true }); });
+    ds.push({ label: 'Back by ' + monYear(P.selDay), data: P.sel, borderColor: c.path, borderWidth: 2.2, borderDash: [7, 4], pointRadius: 0, _sel: true });
     ds.push({ label: 'Each year’s end point', data: P.fan.map(function (f) { return f[1]; }), showLine: false, pointRadius: 3, borderColor: c.trend, backgroundColor: c.bg, borderWidth: 1.4, _noLegend: true, _ends: true });
-    ds.push({ label: 'Lowest close of a stretch under 0.6× trend', data: P.marks.lows, showLine: false, pointRadius: 4, borderColor: c.bg, borderWidth: 1.2, backgroundColor: c.low, _lows: true });
-    ds.push({ label: 'First close back at the trend', data: P.marks.backs, showLine: false, pointRadius: 4, borderColor: c.bg, borderWidth: 1.2, backgroundColor: c.back, _backs: true });
+    ds.push({ label: 'Low under 0.6× trend', data: P.marks.lows, showLine: false, pointRadius: 4, borderColor: c.bg, borderWidth: 1.2, backgroundColor: c.low, _lows: true });
+    ds.push({ label: 'Back at the trend', data: P.marks.backs, showLine: false, pointRadius: 4, borderColor: c.bg, borderWidth: 1.2, backgroundColor: c.back, _backs: true });
     ds.push({ label: 'Bitcoin now', data: P.dot, showLine: false, pointRadius: 5.5, borderColor: c.bg, borderWidth: 1.5, backgroundColor: dotColor(), _noLegend: true, _dot: true });
     charts.paths = new Chart(el.getContext('2d'), {
       type: 'line', data: { datasets: ds },
@@ -484,7 +562,7 @@
         },
         onResize: legendOnResize
       },
-      plugins: [pathsAnno(), hoverPlugin('rvPathsHover', pathRowsAt, pathTitleAt)]
+      plugins: [pathsAnno(), hoverPlugin('rvPathsHover', pathRowsAt, pathTitleAt, function (d) { if (d > TODAY_DAYS) setMonths((d - TODAY_DAYS) / MONTH_D); })]
     });
   }
   function dotColor() { return (!hypothetical() && todayPriceIsLive(S.liveSource)) ? C().btc : C().muted; }
@@ -492,9 +570,9 @@
     var ch = charts.paths; if (!ch) return;
     var P = pathsData(), ds = ch.data.datasets;
     ds.forEach(function (d) {
-      if (d.label === 'Daily close') d.data = P.hist;
-      else if (d.label === 'If the multiple never changes') d.data = P.stay;
-      else if (d._sel) { d.data = P.sel; d.label = 'Back at the trend by ' + monYear(P.selDay); }
+      if (d._hist) d.data = P.hist;
+      else if (d._stay) d.data = P.stay;
+      else if (d._sel) { d.data = P.sel; d.label = 'Back by ' + monYear(P.selDay); }
       else if (d._ends) d.data = P.fan.map(function (f) { return f[1]; });
       else if (d._lows) d.data = P.marks.lows;
       else if (d._backs) d.data = P.marks.backs;
@@ -513,16 +591,9 @@
       trendP.push({ x: mo, y: r.trendPrice }); stayP.push({ x: mo, y: m * r.trendPrice });
       if (RW.mayAnnualise(mo)) { rate.push({ x: mo, y: r.annualised }); stayR.push({ x: mo, y: t.annualised }); }
     }
-    var pastP = [], pastR = [];
-    if (R) R.done.forEach(function (o) {
-      if (o.months > MAX_M) return;
-      var rr = RW.read(o.months, p);
-      pastP.push({ x: o.months, y: rr.trendPrice, o: o });
-      if (rr.annualised_ok) pastR.push({ x: o.months, y: rr.annualised, o: o });
-    });
     var rmax = 0; rate.concat(stayR).forEach(function (q) { rmax = Math.max(rmax, q.y); });
     var rmin = 0; rate.concat(stayR).forEach(function (q) { rmin = Math.min(rmin, q.y); });
-    return { trendP: trendP, stayP: stayP, rate: rate, stayR: stayR, pastP: pastP, pastR: pastR,
+    return { trendP: trendP, stayP: stayP, rate: rate, stayR: stayR,
       pmax: niceCeil(Math.max(trendP[trendP.length - 1].y, stayP[stayP.length - 1].y) * 1.04),
       rmax: niceCeil(rmax * 1.04), rmin: rmin < 0 ? -niceCeil(-rmin * 1.1) : 0 };
   }
@@ -537,8 +608,8 @@
     var c = C(), mo = Math.max(0, Math.min(MAX_M, v)), r = readAt(mo), out = [];
     out.push({ label: 'Back at the trend: price', y: r.trend, axis: 'yP', color: c.trend, text: usd(r.trend) });
     out.push({ label: r.ann != null ? 'From today, a year' : 'From today, in total', y: r.ann != null ? r.ann * 100 : null, axis: 'yR', color: c.trend, text: r.ann != null ? pctS(r.ann) : pctS(r.total) });
-    out.push({ label: 'Multiple unchanged: price', y: r.stay, axis: 'yP', color: c.stayLine, dashed: true, text: usd(r.stay) });
-    out.push({ label: r.stayAnn != null ? 'Multiple unchanged, a year' : 'Multiple unchanged, in total', y: r.stayAnn != null ? r.stayAnn * 100 : null, axis: 'yR', color: c.stayLine, dashed: true, text: r.stayAnn != null ? pctS(r.stayAnn) : pctS(r.stayTotal) });
+    out.push({ label: 'Gap never closes: price', y: r.stay, axis: 'yP', color: c.stayLine, dashed: true, text: usd(r.stay) });
+    out.push({ label: r.stayAnn != null ? 'Gap never closes, a year' : 'Gap never closes, in total', y: r.stayAnn != null ? r.stayAnn * 100 : null, axis: 'yR', color: c.stayLine, dashed: true, text: r.stayAnn != null ? pctS(r.stayAnn) : pctS(r.stayTotal) });
     return out;
   }
   function tradeTitle(v) { var mo = Math.max(0, Math.min(MAX_M, v)); return 'Back by ' + monYear(TODAY_DAYS + mo * MONTH_D) + (mo < 0.5 ? ' (now)' : ' (in ' + horizonWords(Math.round(mo)) + ')'); }
@@ -571,22 +642,6 @@
         function pt(y, axis, col) { var py = axis.getPixelForValue(y); if (!isFinite(py)) return; ctx.beginPath(); ctx.arc(px, py, 5, 0, Math.PI * 2); ctx.fillStyle = col; ctx.fill(); ctx.strokeStyle = c.bg; ctx.lineWidth = 1.5; ctx.stroke(); }
         pt(r.trend, yP, c.trend); pt(r.stay, yP, c.stayLine);
         if (r.ann != null) { pt(r.ann * 100, yR, c.trend); pt(r.stayAnn * 100, yR, c.stayLine); }
-        // The past climbs: their year, beside the marker, in rows so labels never overlap.
-        var D = tradeData(), placed = [];
-        function label(list, axis) {
-          list.slice().sort(function (a, b) { return a.x - b.x; }).forEach(function (q) {
-            var x = xS.getPixelForValue(q.x), y = axis.getPixelForValue(q.y), t = q.o.low.iso.slice(0, 4), row = 0, box;
-            ctx.font = '600 10px Inter, sans-serif';
-            var w = ctx.measureText(t).width + 7;
-            for (;;) {
-              var top = y - 12 - row * 15, clash = placed.some(function (b) { return !(x + w / 2 < b.left || x - w / 2 > b.right || top - 14 > b.bottom || top < b.top); });
-              if (!clash || row > 3) { box = chipText(ctx, t, x, top, 'center', 'bottom', 10, c.past, c.chip); break; }
-              row++;
-            }
-            placed.push(box);
-          });
-        }
-        label(D.pastP, yP); label(D.pastR, yR);
         ctx.restore();
       }
     };
@@ -598,11 +653,9 @@
       type: 'line',
       data: { datasets: [
         { label: 'Back at the trend', data: D.trendP, yAxisID: 'yP', borderColor: c.trend, backgroundColor: c.trend, borderWidth: 2.2, pointRadius: 0, tension: 0 },
-        { label: 'If the multiple never changes', data: D.stayP, yAxisID: 'yP', borderColor: c.stayLine, backgroundColor: c.stayLine, borderWidth: 1.6, borderDash: [4, 4], pointRadius: 0, tension: 0 },
+        { label: 'If the gap never closes', data: D.stayP, yAxisID: 'yP', borderColor: c.stayLine, backgroundColor: c.stayLine, borderWidth: 1.6, borderDash: [4, 4], pointRadius: 0, tension: 0 },
         { label: 'Back at the trend, a year', data: D.rate, yAxisID: 'yR', borderColor: c.trend, borderWidth: 2.2, pointRadius: 0, tension: 0, _noLegend: true },
-        { label: 'Multiple unchanged, a year', data: D.stayR, yAxisID: 'yR', borderColor: c.stayLine, borderWidth: 1.6, borderDash: [4, 4], pointRadius: 0, tension: 0, _noLegend: true },
-        { label: 'A past climb back, the same length from today', data: D.pastP, yAxisID: 'yP', showLine: false, pointRadius: 4.5, pointHoverRadius: 4.5, backgroundColor: c.past, borderColor: c.bg, borderWidth: 1.5, _past: 'P' },
-        { label: 'Past climb, a year', data: D.pastR, yAxisID: 'yR', showLine: false, pointRadius: 4.5, pointHoverRadius: 4.5, backgroundColor: c.past, borderColor: c.bg, borderWidth: 1.5, _past: 'R', _noLegend: true }
+        { label: 'Gap never closes, a year', data: D.stayR, yAxisID: 'yR', borderColor: c.stayLine, borderWidth: 1.6, borderDash: [4, 4], pointRadius: 0, tension: 0, _noLegend: true }
       ] },
       options: {
         responsive: true, maintainAspectRatio: false, parsing: false, animation: false,
@@ -627,33 +680,40 @@
         },
         onResize: legendOnResize
       },
-      plugins: [tradeAnno(), hoverPlugin('rvTradeHover', tradeRowsAt, tradeTitle)]
+      plugins: [tradeAnno(), hoverPlugin('rvTradeHover', tradeRowsAt, tradeTitle, function (v) { setMonths(v); })]
     });
   }
   function updateTrade() {
     var ch = charts.trade; if (!ch) return;
     var D = tradeData(), ds = ch.data.datasets;
-    ds[0].data = D.trendP; ds[1].data = D.stayP; ds[2].data = D.rate; ds[3].data = D.stayR; ds[4].data = D.pastP; ds[5].data = D.pastR;
+    ds[0].data = D.trendP; ds[1].data = D.stayP; ds[2].data = D.rate; ds[3].data = D.stayR;
     ch.options.scales.yP.max = D.pmax; ch.options.scales.yR.max = D.rmax; ch.options.scales.yR.min = D.rmin;
     ch.update('none');
   }
 
   // ════════ THE TABLES AND READINGS ════════
   function renderTradeRead() {
-    var m = mult(), sd = side(m), a = readAt(12), b = readAt(MAX_M);
-    var t;
+    var m = mult(), sd = side(m), a = readAt(12), b = readAt(MAX_M), lead, items;
+    var never = '<strong>If the gap never closes:</strong> price rises only as fast as the trend, ' + pctS(b.stayAnn) + ' a year over the same ' + horizonWords(MAX_M) +
+      ' (the dashed lines). ' + (R && R.done.length ? 'Each of the ' + word(R.done.length) + ' earlier falls under ' + DEEP + '&times; the trend since 2011 ended back at it; this is the case where the current one does not. ' : '') +
+      'It is not the worst case: the gap can also widen.';
     if (sd === 'below') {
-      t = 'Sooner pays a higher rate to a lower price: back at the trend by ' + monYear(a.day) + ', price would be ' + usd(a.trend) + ', ' + pctS(a.ann) + ' in a year. ' +
-          'Later reaches a higher price at a lower rate: by ' + monYear(b.day) + ', ' + usd(b.trend) + ', ' + pctS(b.ann) + ' a year over ' + horizonWords(MAX_M) +
-          '. The longer the wait, the closer the rate comes to the trend&rsquo;s own rise (' + pctS(b.stayAnn) + ' a year over the same ' + horizonWords(MAX_M) + '), the dashed line under it.';
+      lead = 'From below the trend, either end is a gain on today&rsquo;s price, &times;' + (a.trend / price()).toFixed(1) + ' by ' + monYear(a.day) + ' and &times;' + (b.trend / price()).toFixed(1) + ' by ' + monYear(b.day) +
+        '. What changes is how it shows up:';
+      items = ['<strong>Sooner:</strong> back at the trend by ' + monYear(a.day) + ', price would be ' + usd(a.trend) + ', ' + pctS(a.ann) + ' in a year. The highest rate, to the lowest price.',
+        '<strong>Later:</strong> back by ' + monYear(b.day) + ', ' + usd(b.trend) + ', ' + pctS(b.ann) + ' a year over ' + horizonWords(MAX_M) + '. A lower rate, to a higher price.', never];
     } else if (sd === 'at') {
-      t = 'Near the trend the two lines almost meet: by ' + monYear(a.day) + ' the trend is ' + usd(a.trend) + ' (' + pctS(a.ann) + ' in a year), by ' + monYear(b.day) + ' ' + usd(b.trend) +
-          ' (' + pctS(b.ann) + ' a year). There is little gap left, so the date changes the price more than the rate.';
+      lead = 'Near the trend the two lines almost meet: there is little gap left, so the date changes the price more than the rate.';
+      items = ['<strong>Sooner:</strong> by ' + monYear(a.day) + ', the trend is ' + usd(a.trend) + ', ' + pctS(a.ann) + ' in a year.',
+        '<strong>Later:</strong> by ' + monYear(b.day) + ', ' + usd(b.trend) + ', ' + pctS(b.ann) + ' a year over ' + horizonWords(MAX_M) + '.'];
     } else {
-      t = 'From above the trend there is no trade-off: a later return is higher on both counts. Back at the trend by ' + monYear(a.day) + ', price would be ' + usd(a.trend) + ' (' + pctS(a.ann) +
-          ' in a year); by ' + monYear(b.day) + ', ' + usd(b.trend) + ' (' + pctS(b.ann) + ' a year).';
+      lead = 'From above the trend there is no trade-off: a later return is higher on both counts, the price and the rate.';
+      items = ['<strong>Sooner:</strong> back at the trend by ' + monYear(a.day) + ', price would be ' + usd(a.trend) + ', ' + pctS(a.ann) + ' in a year.',
+        '<strong>Later:</strong> by ' + monYear(b.day) + ', ' + usd(b.trend) + ', ' + pctS(b.ann) + ' a year over ' + horizonWords(MAX_M) + '.',
+        '<strong>If the gap never closes:</strong> price stays ' + mx(m) + ' the trend and rises with it, ' + pctS(b.stayAnn) + ' a year over the same ' + horizonWords(MAX_M) + '.'];
     }
-    setHtml('rvTradeRead', t);
+    setHtml('rvTradeLead', lead);
+    setHtml('rvTradeRead', items.map(function (t) { return '<li>' + t + '</li>'; }).join(''));
   }
   function renderDates() {
     var body = $('rvDatesBody'); if (!body) return;
@@ -665,14 +725,6 @@
         '<td class="num">' + (r.ann != null ? '<strong>' + pctS(r.ann) + '</strong>' : '<span class="rv-dim" title="Under a year: not annualised">&mdash;</span>') + '</td>' +
         '<td class="num">' + usd(r.stay) + '<span class="rv-sub">' + (r.stayAnn != null ? pctS(r.stayAnn) + ' a year' : pctS(r.stayTotal) + ' in total') + '</span></td></tr>';
     }).join('');
-    var r = readAt(S.months);
-    setHtml('rvPartsWorked', side(mult()) === 'below'
-      ? (r.ann != null
-        ? 'At ' + monYear(r.day) + ': the trend&rsquo;s own rise, ' + times(r.trend / trendNow()) + ', times the gap closing, ' + times(r.gap) + ', is ' + times(r.trend / price()) +
-          ' in all, the ' + pctS(r.total) + ' in the first card. As yearly rates: ' + pctS(r.stayAnn) + ' and ' + pctS(r.gapAnn) + ' compound to ' + pctS(r.ann) + '.'
-        : 'At ' + monYear(r.day) + ': the trend&rsquo;s own rise, ' + times(r.trend / trendNow()) + ', times the gap closing, ' + times(r.gap) + ', is ' + times(r.trend / price()) +
-          ' in all, the ' + pctS(r.total) + ' in the first card.')
-      : 'At ' + monYear(r.day) + ': the trend&rsquo;s own rise, ' + times(r.trend / trendNow()) + ', times ' + times(r.gap) + ' for the gap, is ' + times(r.trend / price()) + ' in all.');
   }
   function renderRecord() {
     var body = $('rvRecordBody'); if (!body || !R) return;
@@ -743,8 +795,10 @@
   function renderNever() {
     var m = mult(), st = stateOf(m), r1 = readAt(12);
     var y6 = plPrice(TODAY_DAYS + MAX_M * MONTH_D) / plPrice(TODAY_DAYS + (MAX_M - 12) * MONTH_D) - 1;
-    var t = 'If the multiple never changes, bitcoin&rsquo;s price follows the trend&rsquo;s own rise: ' + pct(r1.stayTotal) + ' over the next year, and less each year after, ' +
-      pct(y6) + ' in the sixth. That is the dashed line under every return on the charts above; a return adds the gap closing on top of it.';
+    var sd = side(m), t = 'If the gap never closes, bitcoin&rsquo;s price follows the trend&rsquo;s own rise: ' + pct(r1.stayTotal) + ' over the next year, and less each year after, ' +
+      pct(y6) + ' in the sixth. ' + (sd === 'below' ? 'That is the dashed line under every return on the charts above; a return multiplies it by the gap closing.'
+        : sd === 'at' ? 'That is the dashed line on the charts above, almost on top of the returns: there is little gap to close.'
+        : 'That is the dashed line on the charts above; from above the trend it runs over every return, because closing the gap multiplies it by less than one.');
     var f;
     if (st === 'belowFloor') f = ' The multiple can also fall further. It is already under the 0.42× floor, the channel&rsquo;s lower edge, which price had gone beneath only briefly before November 2026; if it falls, even the trend&rsquo;s own rise is not reached.';
     else if (st === 'atFloor' || st === 'below') f = ' The multiple can also fall further: price closed under the 0.42× floor, the channel&rsquo;s lower edge, for weeks in late 2026, after going beneath it only briefly before. If it falls, even the trend&rsquo;s own rise is not reached.';
@@ -817,7 +871,7 @@
     else t = 'The latest daily closes did not load; the record runs through ' + mdy(last.iso) + '.';
     setHtml('rvClosesSource', t);
   }
-  function renderRecordAll() { R = record(S.rows); renderRecord(); renderShare(); renderClosesSource(); updatePaths(); updateTrade(); }
+  function renderRecordAll() { R = record(S.rows); renderRecord(); renderShare(); renderMarks(); renderTradeRead(); renderClosesSource(); updatePaths(); updateTrade(); }
   function renderAll() { renderStatus(); renderExplorer(); renderTradeRead(); renderRecord(); renderNever(); }
 
   function wire() {
@@ -826,11 +880,12 @@
       sl.min = MIN_M; sl.max = MAX_M; sl.value = S.months;
       sl.addEventListener('input', function () { S.months = parseInt(this.value, 10); renderExplorer(); });
     }
+    var rt; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { var b = $('rvMarks'); if (b) layoutMarkRows(b); }, 120); });
   }
   function init() {
     readUrl(); wire();
     R = record(S.rows);
-    renderAll(); renderShare(); renderClosesSource();
+    renderAll(); renderShare(); renderMarks(); renderClosesSource();
     var build = function () { if (!charts.paths) buildPaths(); };
     var build2 = function () { if (!charts.trade) buildTrade(); };
     if (window.lcsWhenNear) { lcsWhenNear('rvPathsChart', build); lcsWhenNear('rvTradeChart', build2); } else { build(); build2(); }
