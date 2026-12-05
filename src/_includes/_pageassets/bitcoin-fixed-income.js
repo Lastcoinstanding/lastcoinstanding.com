@@ -193,7 +193,7 @@
     }
     var sc = state.btcScenario, rate = resolveScenarioCagr(sc, H);
     var note = sc === 'upper' ? ' An upside path to test the income path against, not a forecast' + (upperRecordText() ? ': ' + upperRecordText() : '') + '.'
-             : sc === 'floor' ? ' A path to test: 0.42\u00d7 is the channel\u2019s floor, which price has gone below by 5.1% at most since the genesis era (2015).' : '';
+             : sc === 'floor' ? ' A path to test: 0.42\u00d7 is the channel\u2019s floor, which price went below by 5.1% at most from 2011 to October 2026 (in 2015), and has been well below since November 2026.' : '';
     window.PriceCases.render(el, {
       mult: m, selected: sc, drives: 'the outputs, the chart and the table below', stressWord: 'path to test',
       plan: { months: H * 12, phrase: 'all ' + yrs, words: yrs },
