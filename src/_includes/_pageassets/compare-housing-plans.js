@@ -296,7 +296,7 @@
       return { num: usd(Math.abs(x)), sub: 'Plan ' + (x > 0 ? 'B' : 'A') + ' ahead after ' + yrs(H) + ', if both sell everything, after costs and tax, ' + frame };
     }
     var pcNote = st.scenario === 'upper' ? ' A stress test, not a forecast: ' + (M.upperRecordText() || 'past cycle peaks were brief') + '.'
-               : st.scenario === 'floor' ? ' A stress test: 0.42× is the channel’s floor, which price has gone below by 5.1% at most since the genesis era (2015).' : '';
+               : st.scenario === 'floor' ? ' A stress test: 0.42× is the channel’s floor, which price went below by 5.1% at most from 2011 to October 2026 (in 2015), and has been well below since November 2026.' : '';
     window.PriceCases.render($('pcChp'), {
       mult: mNow, selected: st.scenario, drives: 'the verdict, the cards, the chart and the ledger below',
       plan: { months: H * 12, phrase: 'all ' + yrs(H), words: yrs(H) },

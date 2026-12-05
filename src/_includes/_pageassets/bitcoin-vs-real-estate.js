@@ -925,7 +925,7 @@ const mortgageRates={2013:3.98,2014:4.17,2015:3.85,2016:3.65,2017:3.99,2018:4.54
     }
     var g = P.impliedGrowthPct;
     var stressNote = scenario === 'upper' ? (_upperRecord ? ' A stress test, not a forecast: ' + _upperRecord + '.' : ' A stress test, not a forecast.')
-      : scenario === 'floor' ? ' A stress test: 0.42\u00d7 is the channel\u2019s floor, which price has gone below by 5.1% at most since the genesis era (2015).' : '';
+      : scenario === 'floor' ? ' A stress test: 0.42\u00d7 is the channel\u2019s floor, which price went below by 5.1% at most from 2011 to October 2026 (in 2015), and has been well below since November 2026.' : '';
     PriceCases.render(pcEl, {
       mult: P.mult0, selected: scenario, drives: 'the cards, chart and tables below',
       plan: { months: horizonYrs * 12, phrase: 'all ' + horizonYrs + ' years', words: horizonYrs + ' years' },
