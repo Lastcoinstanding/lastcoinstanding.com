@@ -345,15 +345,24 @@
     body.innerHTML = html;
     if (cur && deepestPriorG < Infinity) {
       var since = 'since ' + firstYear;
-      var gr = cur.g.mg / deepestPriorG, ur = cur.u.mu / deepestPriorU;
-      var gTxt = gr < 0.9 ? 'In gold, this bear market has gone well below every low ' + since + ': ' + fmtX(cur.g.mg) + ', against ' + fmtX(deepestPriorG) + ' at the deepest of them.'
-        : gr <= 1.1 ? 'In gold, this bear market has reached about the depth of the deepest low ' + since + ' (' + fmtX(cur.g.mg) + ' against ' + fmtX(deepestPriorG) + ').'
-        : 'In gold, this bear market has stayed above the lows ' + since + ' (' + fmtX(cur.g.mg) + ', against ' + fmtX(deepestPriorG) + ' at the deepest).';
+      // The table's open row reads the monthly fit rows, which stop at the last
+      // monthly sample. When the live reading is deeper (Dec 2026: 0.31x live
+      // against the table's 0.50x from July), the sentence uses the live one and
+      // says so, so it can't contradict the readout at the top of the page.
+      var curG = cur.g.mg, curU = cur.u.mu, liveG = '', liveU = '';
+      var lastLbl = FIT_ROWS.length ? monthLabel(FIT_ROWS[FIT_ROWS.length - 1].day) : '';
+      if (TODAY && isFinite(TODAY.mg) && TODAY.mg < curG) { curG = TODAY.mg; liveG = ' today'; }
+      if (TODAY && isFinite(TODAY.mu) && TODAY.mu < curU) { curU = TODAY.mu; liveU = ' today'; }
+      var gr = curG / deepestPriorG;
+      var gTxt = gr < 0.9 ? 'In gold, this bear market has gone well below every low ' + since + ': ' + fmtX(curG) + liveG + ', against ' + fmtX(deepestPriorG) + ' at the deepest of them.'
+        : gr <= 1.1 ? 'In gold, this bear market has reached about the depth of the deepest low ' + since + ' (' + fmtX(curG) + liveG + ' against ' + fmtX(deepestPriorG) + ').'
+        : 'In gold, this bear market has stayed above the lows ' + since + ' (' + fmtX(curG) + liveG + ', against ' + fmtX(deepestPriorG) + ' at the deepest).';
       var shallowU = Math.max.apply(null, LOWS.slice(0, 4).map(function (w) { var r = lowIn(w.from, w.to, 'mu'); return r ? r.mu : 0; }));
-      var uTxt = cur.u.mu < deepestPriorU * 0.9 ? 'In dollars it has gone deeper than any of them too (' + fmtX(cur.u.mu) + ' against ' + fmtX(deepestPriorU) + ').'
-        : cur.u.mu <= shallowU ? 'In dollars it looks like an ordinary bear market: ' + fmtX(cur.u.mu) + ', inside the range of the earlier lows (' + fmtX(deepestPriorU) + ' to ' + fmtX(shallowU) + ').'
-        : 'In dollars it has stayed shallower than all of them (' + fmtX(cur.u.mu) + ', against ' + fmtX(shallowU) + ' at the shallowest).';
-      setText('gbLowsRead', gTxt + ' ' + uTxt);
+      var uTxt = curU < deepestPriorU * 0.9 ? 'In dollars it has gone deeper than any of them too (' + fmtX(curU) + liveU + ' against ' + fmtX(deepestPriorU) + ').'
+        : curU <= shallowU ? 'In dollars it looks like an ordinary bear market: ' + fmtX(curU) + liveU + ', inside the range of the earlier lows (' + fmtX(deepestPriorU) + ' to ' + fmtX(shallowU) + ').'
+        : 'In dollars it has stayed shallower than all of them (' + fmtX(curU) + liveU + ', against ' + fmtX(shallowU) + ' at the shallowest).';
+      var liveNote = (liveG || liveU) ? ' Figures marked today are live; the table\u2019s monthly samples end in ' + lastLbl + '.' : '';
+      setText('gbLowsRead', gTxt + ' ' + uTxt + liveNote);
     } else setText('gbLowsRead', '');
   }
 

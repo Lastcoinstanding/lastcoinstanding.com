@@ -585,7 +585,7 @@
       return window.PriceCases.notes(currentBTCMultiple(), { months: H * 12, phrase: 'all ' + H + ' years', words: H + ' years' })[scenario];
     }
     if (scenario === 'floor') {
-      return 'Bitcoin\u2019s multiple moves in a straight line from today\u2019s to 0.42\u00d7 the Power Law trend, the channel\u2019s lower bound, by the end of the holding period. Price has approached the floor three times since the genesis era and gone below it by 5.1% at most (2015), and each time it moved back above; the one deep breach, 42.6% below, was in 2010, in the genesis era (<a href="/the-bitcoin-floor">see The Floor</a>). Drawn faintly on the chart whichever scenario you pick.';
+      return 'Bitcoin\u2019s multiple moves in a straight line from today\u2019s to 0.42\u00d7 the Power Law trend, the channel\u2019s lower bound, by the end of the holding period. From 2011 to October 2026 price approached the floor three times and went below it by 5.1% at most (2015), and each time it moved back above; since November 2026 it has been well below it, an episode still open; the deepest breach on record, 42.6% below, was in 2010, in the genesis era (<a href="/the-bitcoin-floor">see The Floor</a>). Drawn faintly on the chart whichever scenario you pick.';
     }
     if (scenario === 'upper') {
       var rec = window.RealEstateModel.upperRecordText();
@@ -1064,7 +1064,7 @@
     }
     var T = window.PriceCases.titles(m), sc = s.btcScenario;
     var note = sc === 'upper' ? ' A stress test, not a forecast: ' + (window.RealEstateModel.upperRecordText() || 'past cycle peaks were brief') + '.'
-             : sc === 'floor' ? ' A stress test: 0.42\u00d7 is the channel\u2019s floor, which price has gone below by 5.1% at most since the genesis era (2015).' : '';
+             : sc === 'floor' ? ' A stress test: 0.42\u00d7 is the channel\u2019s floor, which price went below by 5.1% at most from 2011 to October 2026 (in 2015), and has been well below since November 2026.' : '';
     window.PriceCases.render(el, {
       mult: m, selected: sc, drives: 'the chart, the verdict and the tables below',
       plan: { months: H * 12, phrase: 'all ' + H + ' years', words: H + ' years' },

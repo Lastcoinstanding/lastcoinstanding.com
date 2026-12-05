@@ -283,6 +283,9 @@
     // "How this loan works" reads first, full width, above the two columns
     var how = dBody.querySelector('.ln-how'), trig = dBody.querySelector('.ln-trig');
     if (how && trig && trig.parentNode === dBody) dBody.insertBefore(how, trig.nextSibling);
+    // "Regulators, courts and incidents" reads last, full width, below the two columns (its lines are long)
+    var rec = dBody.querySelector('.ln-recblock');
+    if (rec) dBody.appendChild(rec);
     dCrumb.textContent = groupTitle(card);
     dialog.dataset.id = id;
     if (!dialog.open) dialog.showModal();
