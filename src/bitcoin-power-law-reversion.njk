@@ -19,6 +19,8 @@ faq:
     a: "Because the trend keeps rising. From below it, a later return meets the trend higher up, so the total gain is larger; but the gap between price and trend, which is the same whenever it closes, is spread over more years, so the yearly rate is lower. The longer the wait, the closer the rate comes to the trend&rsquo;s own rise."
   - q: "How long has bitcoin taken to get back to its trend from a deep low?"
     a: "As of December 2026, bitcoin has fallen under 0.6&times; its trend seven times since 2011. In the six that have ended, the climb from the lowest close back to the trend took from 45 days (2011) to 21 months (2015), and the two deepest lows, in 2015 and 2022, took the longest. The seventh, part of a stretch below the trend that began in October 2025, has gone deeper than any of them and has not climbed back yet."
+  - q: "What does a return to the trend mean when bitcoin is above it?"
+    a: "From above, a return to the trend is a cost rather than a gain: price falling back to the trend, or rising more slowly than it. Sooner, it shows up as a fall; later, as a rise slower than the trend&rsquo;s own, because the trend keeps rising toward the price. As of December 2026, bitcoin has risen over 1.5&times; its trend five times since 2011, and each time it came back to the trend, from its highest close against the trend, within 3 to 14 months."
   - q: "Is a return to the trend guaranteed?"
     a: "No. The Power Law is a fit to bitcoin&rsquo;s history, not a law, and the multiple of trend can stay low or fall further: in November and December 2026 price closed under the 0.42&times; floor for weeks. If the gap never closes, price still rises with the trend, about 37% over the year from December 2026 and a little less each year after; if it falls, even that is not reached."
 eleventyComputed:
@@ -31,7 +33,7 @@ eleventyComputed:
   <header class="rv-header">
     <div class="rv-eyebrow">The Power Law &middot; the return to trend</div>
     <h1>Bitcoin Power Law reversion: <em>sooner or higher</em></h1>
-    <p class="rv-subtitle">From below bitcoin&rsquo;s Power Law trend, a return to it can come sooner or later, and either way it is a large gain: sooner, as a higher yearly rate; later, as a higher price, because the trend keeps rising. Choose a date to see both, how long past reversions have taken, and the case where it never comes.</p>
+    <p class="rv-subtitle" id="rvStandfirst">From below bitcoin&rsquo;s Power Law trend, a return to it can come sooner or later, and either way it is a large gain: sooner, as a higher yearly rate; later, as a higher price, because the trend keeps rising. Choose a date to see both, how long past reversions have taken, and the case where it never comes.</p>
   </header>
 
   {% include 'components/tool-framing.njk' %}
@@ -75,7 +77,7 @@ eleventyComputed:
         <p class="rv-cell-sub" id="rvBackSub">&nbsp;</p>
       </div>
       <div class="rv-cell rv-cell-stay">
-        <div class="rv-cell-cap" id="rvStayCap">If the gap never closes<span class="help-tip" tabindex="0">?<span class="tip-content tip-end">Price never gets back to the trend: it keeps today&rsquo;s distance below it and rises only as fast as the trend does. It is not the worst case: the gap can also widen.</span></span></div>
+        <div class="rv-cell-cap" id="rvStayCap">If the gap never closes<span class="help-tip" tabindex="0">?<span class="tip-content tip-end" id="rvStayTip">Price never gets back to the trend: it keeps today&rsquo;s distance below it and rises only as fast as the trend does. It is not the worst case: the gap can also widen.</span></span></div>
         <div class="rv-cell-num" id="rvStayNum">&mdash;</div>
         <p class="rv-cell-sub" id="rvStaySub">&nbsp;</p>
       </div>
@@ -84,14 +86,14 @@ eleventyComputed:
     <div class="rv-slider-block">
       <div class="rv-slider-head">
         <label class="rv-control-label" for="rvSlider">Back <span class="rv-sm-hide">at the trend </span>by<output id="rvSliderOut" for="rvSlider">&mdash;</output><span class="help-tip" tabindex="0">?<span class="tip-content">The date price is assumed to be back at the trend, from six months to six years ahead. It is an assumption you choose, not a forecast: the figures are what a return by that date would mean. You can also click or tap a date on either chart.</span></span></label>
-        <span class="rv-marks-key" id="rvMarksKey" hidden><span class="rv-mark-tick" aria-hidden="true"></span>Past climbs back to the trend<span class="help-tip" tabindex="0">?<span class="tip-content tip-end" id="rvMarksTip"></span></span></span>
+        <span class="rv-marks-key" id="rvMarksKey" hidden><span class="rv-mark-tick" aria-hidden="true"></span><span id="rvMarksKeyLabel">Past climbs back to the trend</span><span class="help-tip" tabindex="0">?<span class="tip-content tip-end" id="rvMarksTip"></span></span></span>
       </div>
       <input type="range" id="rvSlider" class="rv-range" min="6" max="72" step="1" value="36">
       <div class="rv-marks" id="rvMarks" aria-label="How long past reversions took"></div>
       <div class="rv-slider-scale" aria-hidden="true"><span class="is-start">6 months</span><span style="left:calc(8px + 0.4545 * (100% - 16px))">3 years</span><span class="is-end">6 years</span></div>
     </div>
     <div class="rv-chart-wrapper" data-chart-copy data-chart-title="Bitcoin's paths back to its Power Law trend" data-chart-heading="closest:.rv-explore .rv-explore-title" data-chart-sub="closest:.rv-explore .rv-chart-caption" data-chart-filename="bitcoin-power-law-reversion-paths.png"><canvas id="rvPathsChart" role="img" aria-label="Bitcoin's daily closes since 2022 on a log scale, its rising Power Law trend and floor, and straight paths from today's price to the trend at the end of each of the next six years: the sooner the date, the steeper the path and the lower the price where it meets the trend."></canvas></div>
-    <p class="rv-chart-caption"><strong>These paths stop at the trend.</strong> In every cycle so far price went on above the trend after reaching it, by less each time; none of that is counted here. Log scale: a steady yearly rate is a straight line, and a steeper line is a higher rate. Each faint line runs from today&rsquo;s price to the trend at the end of one year, two, and so on to six; the dashed one ends at your date. Real paths are never straight: these show where a return by each date would land, not the way there. Red dots: the lowest close of each stretch under 0.6&times; the trend since 2022; blue: the first close back at the trend after one.</p>
+    <p class="rv-chart-caption" id="rvPathsCaption"><strong>These paths stop at the trend.</strong> In every cycle so far price went on above the trend after reaching it, by less each time; none of that is counted here. Log scale: a steady yearly rate is a straight line, and a steeper line is a higher rate. Each faint line runs from today&rsquo;s price to the trend at the end of one year, two, and so on to six; the dashed one ends at your date. Real paths are never straight: these show where a return by each date would land, not the way there. Red dots: the lowest close of each stretch under 0.6&times; the trend since 2022; blue: the first close back at the trend after one.</p>
   </section>
 
   <!-- CHART 2: the trade-off, every date at once -->
@@ -135,30 +137,62 @@ eleventyComputed:
     <p>The row under the two cards at the top of the page multiplies the two parts out for the date you choose.</p>
   </section>
 
-  <!-- THE RECORD -->
+  <!-- THE RECORD: both directions. The script puts the block that matches today's position first. -->
   <section class="rv-section" id="the-record">
     <h2>Historical record: how long past reversions have taken</h2>
-    <p>Each row below is a stretch since 2011 in which bitcoin fell under 0.6&times; its trend, followed from its lowest close against the trend to the first close back at or above it. The last column places each climb on today&rsquo;s curve: the date, price and rate a wait of the same length would mean from today&rsquo;s price. The ticks under the slider above mark the same climbs.</p>
-    <p class="rv-read" id="rvRecordRead"></p>
+    <p>Reversion runs both ways: up to the trend from a deep low, and down to it from a spike. Each table follows one direction from its extreme close against the trend to the first close back at the trend, and its last column places each wait on today&rsquo;s curve: the date, price and rate a wait of the same length would mean from today&rsquo;s price. The ticks under the slider above mark the direction that matches where price is now.</p>
   </section>
-  <div class="rv-wide">
-    <div class="rv-table-wrap">
-      <table class="rv-table">
-        <thead>
-          <tr>
-            <th>Lowest close</th>
-            <th class="num">Back at the trend</th>
-            <th class="num">The climb<span class="help-tip" tabindex="0">?<span class="tip-content tip-end">From the lowest close to the first close back at or above the trend, with a yearly rate only where the climb took a year or more.</span></span></th>
-            <th class="num">The same wait from today</th>
-          </tr>
-        </thead>
-        <tbody id="rvRecordBody"></tbody>
-      </table>
+  <div id="rvRecordBlocks">
+    <div class="rv-record-block" id="rvBlockLows">
+      <section class="rv-section">
+        <h3>From below: climbs back from deep lows</h3>
+        <p>Each row is a stretch since 2011 in which bitcoin fell under 0.6&times; its trend, followed from its lowest close against the trend to the first close back at or above it.</p>
+        <p class="rv-read" id="rvRecordRead"></p>
+      </section>
+      <div class="rv-wide">
+        <div class="rv-table-wrap">
+          <table class="rv-table">
+            <thead>
+              <tr>
+                <th>Lowest close</th>
+                <th class="num">Back at the trend</th>
+                <th class="num">The climb<span class="help-tip" tabindex="0">?<span class="tip-content tip-end">From the lowest close to the first close back at or above the trend, with a yearly rate only where the climb took a year or more.</span></span></th>
+                <th class="num">The same wait from today</th>
+              </tr>
+            </thead>
+            <tbody id="rvRecordBody"></tbody>
+          </table>
+        </div>
+        <p class="rv-table-note" id="rvClosesSource"></p>
+      </div>
+      <section class="rv-section">
+        <p class="rv-read" id="rvRecordRead2"></p>
+      </section>
     </div>
-    <p class="rv-table-note" id="rvClosesSource"></p>
+    <div class="rv-record-block" id="rvBlockSpikes">
+      <section class="rv-section">
+        <h3>From above: falls back from spikes</h3>
+        <p>Each row is a stretch since 2011 in which bitcoin rose over 1.5&times; its trend, followed from its highest close against the trend to the first close back at or below it. <a href="/bitcoin-spikes">Bitcoin&rsquo;s Spikes</a> measures every spike: how far it ran, how long it lasted and how it ended.</p>
+        <p class="rv-read" id="rvSpikeRead"></p>
+      </section>
+      <div class="rv-wide">
+        <div class="rv-table-wrap">
+          <table class="rv-table">
+            <thead>
+              <tr>
+                <th>Highest close</th>
+                <th class="num">Back at the trend</th>
+                <th class="num">The fall<span class="help-tip" tabindex="0">?<span class="tip-content tip-end">From the highest close to the first close back at or below the trend, with a yearly rate only where the fall took a year or more.</span></span></th>
+                <th class="num">The same wait from today</th>
+              </tr>
+            </thead>
+            <tbody id="rvSpikeBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
   </div>
   <section class="rv-section">
-    <p class="rv-read" id="rvRecordRead2"></p>
     <h3>How often price has been at the trend</h3>
     <p id="rvShare"></p>
   </section>
