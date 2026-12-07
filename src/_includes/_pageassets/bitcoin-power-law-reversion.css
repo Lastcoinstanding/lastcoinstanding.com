@@ -289,3 +289,7 @@ body { background: var(--bg); color: var(--text); font-family: var(--font-b); fo
   .rv-explore .rv-chart-wrapper { height: 360px; }
   .rv-chart-tall { height: 480px; }
 }
+
+/* The record runs both ways: two blocks, ordered by the script to match today's position */
+.rv-record-block .rv-section h3 { margin-top: 1.2rem; }
+.rv-record-block + .rv-record-block { margin-top: 1.4rem; }
