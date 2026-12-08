@@ -1,0 +1,115 @@
+{
+  "note": "The December 2026 sell-off as recorded on /bitcoin-lenders (#december-2026) and the history marks on the fall chart's slider (#how-far). Counted 2026-12-08 from Morpho's public API (marketTransactions, type Liquidation) for the cbBTC/USDC market on Base that Coinbase's loans and the Morpho direct card use; every liquidation between 2026-11-24 and 2026-12-08 was fetched (14,484; all but four on 3-5 Dec) and summed by UTC day. btc is cbBTC seized (8 decimals), repaid is USDC repaid (6 decimals), penalty is repaid x (1/(1-0.3x(1-0.86)) - 1) = 4.384%, Morpho's liquidation incentive at an 86% line. Wallet medians and shares value each seizure at the Coinbase BTC-USD hourly close. Prices are Coinbase BTC-USD daily candles, UTC. The API is due to be retired on 2027-01-31; the same events are Morpho Blue's Liquidate logs on Base. Rendered through lenderSelloffView.js; DATA_AUDIT LEN-S1 ... LEN-S5. This is a dated record of one event: it is not refreshed monthly.",
+  "asOf": "2026-12-08",
+  "price": {
+    "source": "Coinbase BTC-USD, daily candles, UTC",
+    "from": {
+      "date": "2026-12-02",
+      "close": 58856.59
+    },
+    "low": {
+      "date": "2026-12-05",
+      "low": 40810.66
+    },
+    "monthFrom": {
+      "date": "2026-11-04",
+      "close": 80428.31
+    }
+  },
+  "market": {
+    "name": "Morpho cbBTC/USDC on Base",
+    "id": "0x9103c3b4e834476c9a62ea009ba2c884ee42e94e6e314a26f04d312434191836",
+    "url": "https://app.morpho.org/base/variable/0x9103c3b4e834476c9a62ea009ba2c884ee42e94e6e314a26f04d312434191836/usdc-cbbtc",
+    "line": 0.86,
+    "penalty": 0.0438
+  },
+  "days": [
+    {
+      "date": "2026-12-03",
+      "wallets": 3187,
+      "liquidations": 4147,
+      "btc": 1827.94,
+      "repaid": 92077891,
+      "penalty": 4036818,
+      "low": 50730.05,
+      "close": 52752.73
+    },
+    {
+      "date": "2026-12-04",
+      "wallets": 5750,
+      "liquidations": 7185,
+      "btc": 2471.35,
+      "repaid": 112988111,
+      "penalty": 4953550,
+      "low": 41679,
+      "close": 45442.63
+    },
+    {
+      "date": "2026-12-05",
+      "wallets": 2499,
+      "liquidations": 3148,
+      "btc": 2936.6,
+      "repaid": 120523590,
+      "penalty": 5283915,
+      "low": 40810.66,
+      "close": 43023.47
+    }
+  ],
+  "total": {
+    "wallets": 10962,
+    "liquidations": 14480,
+    "btc": 7235.89,
+    "repaid": 325589593,
+    "seizedUsd": 339793960,
+    "penalty": 14274283,
+    "repeatWallets": 462,
+    "medianWalletUsd": 239,
+    "under1000Share": 0.584,
+    "top1Share": 0.43,
+    "over1m": 54,
+    "badDebt": 0,
+    "first": "2026-12-03T06:00Z",
+    "last": "2026-12-05T16:55Z"
+  },
+  "ethereum": {
+    "wallets": 80,
+    "liquidations": 92,
+    "btc": 265.95,
+    "repaid": 11177716
+  },
+  "others": [
+    {
+      "text": "Bitcoin Well, a listed Canadian company, said Ledn sold about 164 of its bitcoin on 3, 4 and 5 December after its loans passed the sale line, cutting them from about $8.9 million to about $0.8 million.",
+      "source": {
+        "name": "Bitcoin Well, 7 Dec 2026",
+        "url": "https://thenewswire.com/press-releases/1AwGFQOdy-bitcoin-well-provides-cyber-incident-update-and-announces-reduction-of-bitcoin-backed-loans.html"
+      }
+    }
+  ],
+  "falls": [
+    {
+      "pct": 31,
+      "label": "2–5 Dec 2026",
+      "short": "Dec ’26",
+      "span": "three days",
+      "from": "the 2 December close of $58,857",
+      "to": "the 5 December low of $40,811"
+    },
+    {
+      "pct": 49,
+      "label": "4 Nov–5 Dec 2026",
+      "short": "Nov–Dec",
+      "span": "a month",
+      "from": "the 4 November close of $80,428",
+      "to": "the 5 December low of $40,811"
+    },
+    {
+      "pct": 78,
+      "label": "Nov 2021–Nov 2022",
+      "short": "2021–22",
+      "span": "a year",
+      "from": "the November 2021 high of $69,000",
+      "to": "the November 2022 low of $15,460"
+    }
+  ]
+}

@@ -47,6 +47,14 @@
     --border-lt: #2a2826;
     --font-d: 'Cormorant Garamond', Georgia, serif;
     --font-b: 'Inter', -apple-system, sans-serif;
+    /* the fall chart (§12): the stretch before any line is neutral, never green;
+       the sale cap is a redder fill than --red (which is tuned for text), so it
+       separates from the amber beside it: checked with the dataviz validator,
+       ΔE 19 normal vision, 16 deutan, against 14 and 12 for --red */
+    --fc-calm: #6f675b;
+    --fc-sale: #c8463a;
+    --fc-raise: #1b1a18;
+    --fc-hover: #181716;
 }
 body { background: var(--bg); color: var(--text); font-family: var(--font-b); -webkit-font-smoothing: antialiased; }
 
@@ -341,3 +349,156 @@ dd .ln-was { display: inline; margin: 0 0 0 0.4rem; }
 .ln-own-of { font-size: 0.78rem; color: var(--text-dim); margin-left: -0.15rem; }
 .ln-live-hint { margin: 0.5rem 0 0; font-size: 0.78rem; color: var(--text-muted); line-height: 1.55; max-width: 60rem; }
 .ln-live-hint strong { color: var(--text); }
+
+/* ─── 12. THE FALL CHART (#how-far, JM 2026-12-08) ───
+   One row per lender in card order. A row is a four-column grid: name, the
+   scenario's status, the track, the two figures. The track is 0–100% of a fall
+   in price; the bar's neutral stretch ends at the warning line, its amber
+   stretch at the sale line, and a red cap marks the sale. The chart root
+   carries --f, the fall the reader set; one overlay draws it as a line across
+   every row from 760px, and each track draws its own below that, where a row
+   is two lines. Colours are the card strip's: amber for the warning, red for
+   the sale; the stretch before either is neutral, never green. */
+.ln-fall { --fc-cols: 9.6rem 5.2rem minmax(0, 1fr) 10.4rem; margin: 0 0 1.6rem; padding: 1.2rem 1.4rem 1.1rem; border: 1px solid var(--border); border-radius: 10px; background: var(--bg-card); }
+.ln-fall-title { font-family: var(--font-d); font-size: 1.45rem; font-weight: 500; color: var(--text-bright); letter-spacing: -0.01em; margin: 0 0 0.4rem; }
+.ln-fall-lede { font-size: 0.92rem; line-height: 1.6; color: var(--text-dim); margin: 0 0 1rem; max-width: 86ch; }
+.ln-fall-ctl { display: grid; grid-template-columns: 1fr; gap: 0.9rem 1.8rem; margin: 0 0 0.9rem; padding: 0.9rem 0 0.2rem; border-top: 1px solid var(--border); }
+.ln-fall-ctl[hidden] { display: none; }
+@media (min-width: 900px) { .ln-fall-ctl { grid-template-columns: 1.15fr 1.15fr 0.9fr; } }
+.fc-ctl { min-width: 0; }
+.fc-ctl-head { display: flex; align-items: baseline; justify-content: space-between; gap: 0.6rem; margin-bottom: 0.3rem; }
+.fc-ctl-label { display: inline-flex; align-items: center; font-size: 0.66rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-dim); }
+.fc-ctl-val { font-size: 0.92rem; font-weight: 600; color: var(--text-bright); text-align: right; }
+.fc-ctl-row { position: relative; display: flex; align-items: center; gap: 0.7rem; min-height: 2rem; }
+.fc-ctl-row input[type="range"] { flex: 1 1 auto; min-width: 0; width: 100%; accent-color: var(--amber); margin: 0; height: 20px; }
+.fc-max { flex: 0 0 auto; white-space: nowrap; }
+.ln-fall[data-mode="max"] #lnFallLtv { opacity: 0.85; }
+.fc-ctl-hint { font-size: 0.76rem; line-height: 1.45; color: var(--text-dim); margin: 0.3rem 0 0; }
+.fc-ctl-hint a, .ln-fall-note a { color: var(--amber); text-decoration: none; border-bottom: 1px dotted var(--amber-dim); }
+/* The marked slider (§6.56): history marks sit on the range itself, at
+   calc(10px + (100% − 20px) × p) to line up with a 20px thumb. */
+.fc-marked { padding-bottom: 1.25rem; }
+.fc-mark { position: absolute; top: 1.45rem; left: calc(10px + (100% - 20px) * var(--p)); transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 0.1rem; padding: 0.1rem 0.2rem; background: none; border: 0; cursor: pointer; font-family: var(--font-b); font-size: 0.64rem; font-weight: 600; letter-spacing: 0.02em; color: var(--text-dim); white-space: nowrap; }
+.fc-mark i { display: block; width: 1px; height: 7px; background: var(--line-muted); }
+.fc-mark:hover, .fc-mark:focus-visible, .fc-mark.on { color: var(--amber); outline: none; }
+.fc-mark:hover i, .fc-mark:focus-visible i, .fc-mark.on i { background: var(--amber); }
+.fc-mark:last-of-type { transform: translateX(-78%); align-items: flex-end; }
+.fc-mark:last-of-type i { margin-right: 22%; }
+.fc-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.ln-fall-sum { font-size: 0.98rem; line-height: 1.6; color: var(--text); margin: 0 0 0.9rem; padding: 0.7rem 0.9rem; border-left: 2px solid var(--amber); background: var(--amber-soft); border-radius: 0 6px 6px 0; min-height: 3.2em; }
+.ln-fall-sum strong { color: var(--text-bright); font-weight: 600; }
+
+.fc-chart { position: relative; }
+.fc-axis, .fc-row, .fc-group, .fc-overlay { display: grid; grid-template-columns: var(--fc-cols); column-gap: 0.8rem; align-items: center; }
+.fc-axis { align-items: end; padding-bottom: 0.3rem; border-bottom: 1px solid var(--border-lt); }
+.fc-axis-title { grid-column: 1 / 3; font-size: 0.66rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); line-height: 1.35; padding-bottom: 0.1rem; }
+.fc-axis-track { grid-column: 3; position: relative; height: 2.5rem; }
+.fc-tick { position: absolute; bottom: 0; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; font-size: 0.7rem; line-height: 1.25; color: var(--text-dim); white-space: nowrap; }
+.fc-tick:first-child { transform: none; align-items: flex-start; }
+.fc-tick:nth-last-child(2) { transform: translateX(-100%); align-items: flex-end; }
+.fc-tick b { font-weight: 600; color: var(--text-dim); }
+.fc-tick em { font-style: normal; font-size: 0.64rem; color: var(--text-muted); min-height: 1.25em; }
+.fc-flag { position: absolute; top: 0; left: var(--f); transform: translateX(-50%); font-size: 0.68rem; font-weight: 700; letter-spacing: 0.02em; color: var(--bg); background: var(--text-bright); border-radius: 4px; padding: 0.05rem 0.35rem; white-space: nowrap; }
+.fc-flag[hidden] { display: none; }
+
+.fc-rows { position: relative; }
+.fc-overlay { position: absolute; inset: 0; z-index: 2; pointer-events: none; align-items: stretch; display: none; }
+.fc-overlay-track { position: relative; }
+.fc-marker { position: absolute; top: 0; bottom: 0; left: var(--f); width: 0; border-left: 1px dashed var(--text-bright); opacity: 0.75; }
+.fc-live.fc-has-fall .fc-overlay { display: grid; }
+.fc-group { padding: 0.7rem 0 0.2rem; }
+.fc-group[hidden], .fc-row[hidden] { display: none; }
+.fc-gname { grid-column: 1 / -1; font-size: 0.62rem; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: var(--amber); }
+.fc-row { min-height: 1.9rem; padding: 0.12rem 0; text-decoration: none; color: var(--text); border-radius: 4px; cursor: pointer; }
+.fc-row:hover, .fc-row:focus-visible { background: var(--fc-hover); outline: none; }
+.fc-row:focus-visible { box-shadow: 0 0 0 1px var(--amber-dim); }
+.fc-row.fc-off { opacity: 0.45; }
+.fc-row.fc-dim { opacity: 0.65; }
+.fc-name { display: flex; align-items: baseline; gap: 0.35rem; min-width: 0; font-size: 0.86rem; font-weight: 600; color: var(--text-bright); line-height: 1.25; padding-left: 0.15rem; }
+.fc-name-t { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fc-at { flex: 0 0 auto; font-size: 0.72rem; font-weight: 500; color: var(--text-dim); white-space: nowrap; }
+.fc-at:empty { display: none; }
+.fc-at.fc-clamp { color: var(--amber); }
+.fc-status { font-size: 0.62rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap; color: var(--text-muted); }
+.fc-status::before { content: ''; display: inline-block; width: 7px; height: 7px; margin-right: 0.35rem; border-radius: 1px; vertical-align: 0; }
+.fc-status:empty::before { display: none; }
+.fc-status[data-s="none"]::before { background: var(--fc-calm); }
+.fc-status[data-s="warn"] { color: var(--amber); }
+.fc-status[data-s="warn"]::before { background: var(--amber); }
+.fc-status[data-s="sold"] { color: var(--red); }
+.fc-status[data-s="sold"]::before { background: var(--fc-sale); }
+.fc-track { position: relative; align-self: stretch; display: flex; align-items: center; min-height: 1.5rem; background-image: linear-gradient(to right, var(--border-lt) 1px, transparent 1px); background-size: 20% 100%; border-right: 1px solid var(--border-lt); }
+.fc-bar { position: relative; display: block; width: 100%; height: 12px; }
+.fc-bar i { position: absolute; top: 0; height: 100%; display: block; }
+.fc-calm { left: 0; background: var(--fc-calm); border-radius: 0; }
+.fc-warn { background: var(--amber); box-shadow: -2px 0 0 var(--bg-card); }
+.fc-cap { width: 4px; top: -4px !important; height: calc(100% + 8px) !important; margin-left: 0; background: var(--fc-sale); border-radius: 0 3px 3px 0; box-shadow: -2px 0 0 var(--bg-card); }
+.fc-nums { font-size: 0.76rem; color: var(--text-dim); white-space: nowrap; text-align: left; }
+.fc-nums b { font-weight: 600; color: var(--text-bright); }
+.fc-nums b.w { color: var(--amber); }
+.fc-nums b.s { color: var(--red); }
+.fc-noterow .fc-note { grid-column: 2 / -1; position: relative; z-index: 3; align-self: stretch; display: flex; align-items: center; background: var(--bg-card); font-size: 0.78rem; line-height: 1.4; color: var(--text-dim); padding: 0.15rem 0; }
+.fc-noterow:hover .fc-note, .fc-noterow:focus-visible .fc-note { background: var(--fc-hover); }
+.fc-tip { position: absolute; z-index: 5; left: 0; right: 0; margin: 0 auto; max-width: 46rem; background: var(--fc-raise); border: 1px solid var(--border-lt); border-radius: 8px; padding: 0.65rem 0.85rem; font-size: 0.8rem; line-height: 1.55; color: var(--text); box-shadow: 0 12px 30px rgba(0,0,0,0.55); pointer-events: none; }
+.fc-tip[hidden] { display: none; }
+.fc-tip strong { color: var(--text-bright); font-weight: 600; }
+.fc-tip .w { color: var(--amber); font-weight: 600; }
+.fc-tip .s { color: var(--red); font-weight: 600; }
+.fc-tip .more { display: block; margin-top: 0.25rem; color: var(--text-dim); font-size: 0.74rem; }
+.fc-key { list-style: none; display: flex; flex-wrap: wrap; gap: 0.3rem 1.2rem; margin: 0.9rem 0 0; padding: 0.7rem 0 0; border-top: 1px solid var(--border); font-size: 0.76rem; color: var(--text-dim); }
+.fc-key li { display: inline-flex; align-items: center; gap: 0.4rem; }
+.fc-key i { display: inline-block; flex: 0 0 auto; }
+.k-calm { width: 18px; height: 8px; background: var(--fc-calm); }
+.k-warn { width: 18px; height: 8px; background: var(--amber); }
+.k-cap { width: 4px; height: 14px; background: var(--fc-sale); border-radius: 0 3px 3px 0; }
+.k-marker { width: 0; height: 14px; border-left: 1px dashed var(--text-bright); }
+.fc-key-marker { display: none !important; }
+.ln-fall.fc-on .fc-key-marker { display: inline-flex !important; }
+.fc-key-at { flex-basis: 100%; }
+.ln-fall-note { font-size: 0.78rem; line-height: 1.6; color: var(--text-dim); margin: 0.6rem 0 0; max-width: 100ch; }
+
+/* Two-line rows below 760px: name, status and figures on the first line, the
+   track full width on the second; each track draws the fall itself. */
+@media (max-width: 759px) {
+    .ln-fall { padding: 1rem 0.9rem 0.9rem; }
+    .fc-axis, .fc-row, .fc-group { grid-template-columns: minmax(0, 1fr) auto auto; column-gap: 0.6rem; }
+    .fc-axis-title { grid-column: 1 / -1; }
+    .fc-axis-track { grid-column: 1 / -1; height: 2.1rem; }
+    .fc-tick em { display: none; }
+    .fc-row { row-gap: 0.1rem; padding: 0.3rem 0; min-height: 0; }
+    .fc-row .fc-name { grid-column: 1; grid-row: 1; }
+    .fc-row .fc-status { grid-column: 2; grid-row: 1; justify-self: end; }
+    .fc-row .fc-nums { grid-column: 3; grid-row: 1; justify-self: end; font-size: 0.74rem; }
+    .fc-row .fc-wd { display: none; }
+    .fc-row .fc-track { grid-column: 1 / -1; grid-row: 2; min-height: 1.2rem; }
+    .fc-noterow .fc-note { grid-column: 1 / -1; grid-row: 2; font-size: 0.76rem; padding: 0; }
+    .ln-fall-lede { font-size: 0.88rem; }
+    .fc-live.fc-has-fall .fc-overlay { display: none; }
+    .fc-live.fc-has-fall .fc-track::after { content: ''; position: absolute; top: -2px; bottom: -2px; left: var(--f); border-left: 1px dashed var(--text-bright); opacity: 0.75; }
+    .fc-tip { display: none !important; }
+}
+
+/* ─── 13. DECEMBER 2026: THE RECORD OF ONE FALL (#december-2026) ─── */
+.ln-dec-wrap { overflow-x: auto; margin: 0 0 0.5rem; }
+.ln-dec-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+.ln-dec-table th, .ln-dec-table td { padding: 0.5rem 0.7rem; text-align: right; border-bottom: 1px solid var(--border); white-space: nowrap; }
+.ln-dec-table th:first-child { text-align: left; }
+.ln-dec-table thead th { font-size: 0.66rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-dim); border-bottom: 1px solid var(--border-lt); white-space: normal; vertical-align: bottom; }
+.ln-dec-table tbody th { font-weight: 500; color: var(--text); }
+.ln-dec-table td { color: var(--text); }
+.ln-dec-table tfoot th, .ln-dec-table tfoot td { font-weight: 600; color: var(--text-bright); border-bottom: 0; border-top: 1px solid var(--border-lt); }
+.ln-prose p.ln-dec-cap, .ln-prose p.ln-dec-src { font-size: 0.84rem; line-height: 1.6; color: var(--text-dim); }
+@media (max-width: 560px) {
+    .ln-dec-table { font-size: 0.82rem; }
+    .ln-dec-table th, .ln-dec-table td { padding: 0.45rem 0.25rem; }
+    .ln-dec-table thead th { font-size: 0.56rem; letter-spacing: 0.03em; }
+    .ln-dec-table { font-size: 0.8rem; }
+    .ln-dec-table th:last-child, .ln-dec-table td:last-child { display: none; } /* the low is in the paragraph above */
+}
+
+/* ─── 14. ON THIS PAGE (the jump line above the levers) ─── */
+.ln-jump { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.35rem 1.1rem; margin: 0 0 1.2rem; font-size: 0.84rem; }
+.ln-jump span { font-size: 0.66rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-muted); }
+.ln-jump a { color: var(--amber); text-decoration: none; border-bottom: 1px dotted var(--amber-dim); padding: 0.15rem 0; }
+.ln-jump a:hover { color: var(--text-bright); }
+.ln-fall, .ln-live, .ln-dec, #rate-isnt-cost { scroll-margin-top: 5rem; }

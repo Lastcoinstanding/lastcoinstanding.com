@@ -21,6 +21,8 @@ faq:
     a: "The bitcoin price at which a loan hits one of the lender’s loan-to-value lines. A loan is fixed in dollars, so as the price falls the loan-to-value rises; the margin-call price is today’s price times the opening LTV divided by the margin-call LTV, and the liquidation price is the same with the liquidation LTV. A loan opened at 50% LTV with an 85% liquidation line can absorb a 41% fall. The cards compute this from the live price and from each lender’s published lines, the same arithmetic as the loan-health calculator on Borrowing Against Your Stack."
   - q: "Is the interest rate the whole cost of a bitcoin-backed loan?"
     a: "No. Opening fees come round again with every renewal or new draw, so spread them over the term: 1% on a one-month loan renewed every month adds about 12% a year. Interest added to the loan raises the trigger price while the price stands still. Repaying early can cost three months’ interest (APX) or the whole term’s (Firefish, Coinbase’s fixed-rate loans), and a forced sale costs a fee or penalty of 2% to 7.5% at most lenders (none at Strike or APX). Protection from price-driven sales costs extra (about 4 points a year at Strike, 2% up front at Figure) and ends with the term, when the loan must be repaid or renewed, usually only if it is under a set share of the collateral’s value. Each card lists its fees and what happens at the end of the term."
+  - q: "Is a liquidation of a bitcoin-backed loan a taxable sale?"
+    a: "Generally yes, under US rules. Bitcoin is treated as property, so selling it is a taxable disposal, and a lender’s forced sale of your collateral is generally treated like a sale of your own: a capital gain or loss measured against what you paid for the coins, in the year of the sale, even though you didn’t choose it and no longer hold them. Borrowing itself is not a sale. The IRS has published no guidance specific to loan liquidations; this is how its general rule for sales is applied, other countries differ, and a tax adviser can say how it applies to you."
   - q: "Why does the page mark lenders as bitcoin only?"
     a: "A lender that accepts only bitcoin has a simpler risk engine and no other asset sharing it; a platform that takes 48 collateral assets is managing something else, and the card says so. The mark is a description, not a verdict: several of the lenders that take other collateral publish clearer terms than some that don’t, and every lender on the page is described the same way."
   - q: "Are these lenders available in my state?"
@@ -39,8 +41,9 @@ eleventyComputed:
   fields on every card, rendered from src/_data/lenders.json at build time.
   The page script (bitcoin-lenders.js) only adds what needs a live price or a
   reader's input: the trigger-price sentences, the filter chips, the state
-  filter and the reader's-own-LTV control. Without JS the cards still carry
-  every published figure and the price-free drawdown sentence.
+  filter, the reader's-own-LTV control and the fall chart's three controls.
+  Without JS the cards still carry every published figure and the price-free
+  drawdown sentence, and the fall chart is drawn at each lender's largest loan.
   Design brief: claude/LENDER_LANDSCAPE_DESIGN_2026-09-30 (project);
   SITE_GUIDE "Borrowing against bitcoin: the lenders".
 #}
@@ -64,6 +67,10 @@ eleventyComputed:
 <main class="content-area">
     {% include 'components/tool-framing.njk' %}
 
+    {#- On this page (2026-12-08): the cards sit below three sections now, so a
+        reader who came for one lender gets there in one step. -#}
+    <nav class="ln-jump" aria-label="On this page"><span>On this page</span><a href="#how-far">How far can bitcoin fall?</a><a href="#lnLive">The {{ lenders.lenders.length }} lenders</a><a href="#december-2026">December 2026</a><a href="#rate-isnt-cost">The rate isn&rsquo;t the cost</a></nav>
+
     {#- The levers: the seven things every card measures, for a reader who has
         not met the vocabulary. JM, 2026-09-30: the page is complex and the cards
         were too casual about it; orient the reader before the cards. Always
@@ -75,13 +82,95 @@ eleventyComputed:
             <div><dt>Loan-to-value (LTV)</dt><dd>How much you borrow compared with what your bitcoin is worth. Borrow $50,000 against $100,000 of bitcoin and you are at 50%. The loan is fixed in dollars, so when the price falls the percentage rises; every line on a card is one of these percentages.</dd></div>
             <div><dt>The margin call</dt><dd>The percentage at which the lender asks you to add bitcoin or repay part of the loan. The <em>cure window</em> is how long you get: 72 hours at Strike, 24 at Arch and Unchained, no fixed time at several others, and none at all where the lender simply sells.</dd></div>
             <div><dt>Liquidation</dt><dd>The percentage at which the lender sells. <em>Partial</em> means it sells only enough to bring the loan back to its opening level; <em>total</em> means the whole collateral goes. The multisig lenders hand the bitcoin itself to the lender; the DeFi markets let anyone sell it and keep a penalty.</dd></div>
-            <div><dt>The trigger price</dt><dd>Each line turned into a bitcoin price: today&rsquo;s price &times; the opening LTV &divide; the line. A loan at 50% with an 85% line is sold after a 41% fall, whatever the price is today. Interest added to the loan moves the real trigger a little higher. The control above switches every card to a loan-to-value of your own.</dd></div>
+            <div><dt>The trigger price</dt><dd>Each line turned into a bitcoin price: today&rsquo;s price &times; the opening LTV &divide; the line. A loan at 50% with an 85% line is sold after a 41% fall, whatever the price is today. Interest added to the loan moves the real trigger a little higher. <a href="#how-far">The chart below</a> draws every lender&rsquo;s lines as falls, for a loan you set.</dd></div>
             <div><dt>The rate</dt><dd><em>APR</em> is the yearly cost, including any opening fee where the lender quotes it that way. <em>Fixed</em> holds for the term; <em>variable</em> moves. Most lenders charge less for bigger loans; SALT charges by how much of the value you borrow; Cadena is paid in bitcoin at the end. The rate isn&rsquo;t the whole cost: <a href="#rate-isnt-cost">fees, added interest, exits and protection</a> move it.</dd></div>
             <div><dt>Your coins</dt><dd>Who holds the bitcoin while the loan runs, whether you can watch the address, and whether the lender may lend it on to anyone else. That last practice, <em>rehypothecation</em>, is what sank Celsius, BlockFi and Voyager in 2022: the collateral was lent to borrowers who failed. Each card says what the lender promises.</dd></div>
             <div><dt>Term and repayment</dt><dd>How long the loan runs and the shape of the payments: interest monthly or at the end, the principal at the end, or no end date at all. Some loans can&rsquo;t be repaid early: Firefish still charges the full term&rsquo;s interest, Cadena is locked. And what happens when the term ends: whether the loan renews, on what conditions, and what happens if you can&rsquo;t repay.</dd></div>
             <div><dt>&ldquo;Not published&rdquo;</dt><dd>A value, not a gap in our reading. Where a lender withholds a figure (Figure&rsquo;s liquidation line, Kraken Borrow&rsquo;s rate, Lava&rsquo;s liquidation price) the card says so rather than guessing, and that is itself something to know about the lender.</dd></div>
         </dl>
         <p class="ln-spike-note">Borrowing when price is far above trend sizes the loan on peak collateral; see <a href="/bitcoin-spikes">Bitcoin&rsquo;s Spikes</a>.</p>
+    </section>
+
+    {#- How far can bitcoin fall (JM, 2026-12-08; prompted by a reader's chart of
+        one lender's line during the December 2026 fall). One row per lender in
+        card order, drawn from the same `ltv` lines as the cards: the bar ends at
+        the fall that reaches the sale line, and its amber stretch starts at the
+        warning line. Rendered here at each lender's largest loan so the chart is
+        complete without JS; bitcoin-lenders.js then redraws it for the loan, the
+        fall and the interest the reader sets (section 5 of that file). The loan
+        is the cards' own state (mode / own), mirrored, never a second state
+        (STYLE_GUIDE §6.35). Lenders whose lines can't be drawn carry `fallNote`.
+        The slider's history marks come from lenderSelloff.json. -#}
+    <section class="ln-fall" id="how-far" aria-labelledby="lnFallTitle">
+        <h2 id="lnFallTitle" class="ln-fall-title">How far can bitcoin fall before a lender acts?</h2>
+        <p class="ln-fall-lede">One bar per lender, in the order of the cards below. A bar ends at the fall in bitcoin&rsquo;s price at which the lender sells; its amber stretch is the warning zone, where there is still time to add bitcoin or repay. A row opens its card.</p>
+
+        <div class="ln-fall-ctl" id="lnFallCtl" hidden>
+            <div class="fc-ctl">
+                <div class="fc-ctl-head"><span class="fc-ctl-label">Loan size<span class="help-tip" tabindex="0">?<span class="tip-content"><strong>Loan size.</strong> How much is borrowed, as a share of the bitcoin&rsquo;s value on the day the loan opens. <em>Each lender&rsquo;s most</em> draws every lender at the largest loan it allows; move the slider to put the same loan through all of them. It is the same control as the one with the cards&rsquo; filters, so the cards&rsquo; trigger prices move with it.</span></span></span><strong class="fc-ctl-val" id="lnFallLoanVal">each lender&rsquo;s most</strong></div>
+                <div class="fc-ctl-row">
+                    <button type="button" class="ln-chip fc-max on" id="lnFallMax" aria-pressed="true">Each lender&rsquo;s most</button>
+                    <input type="range" id="lnFallLtv" min="10" max="80" step="1" value="35" aria-label="The share of your bitcoin&rsquo;s value borrowed, percent">
+                </div>
+                <p class="fc-ctl-hint">A share of your bitcoin&rsquo;s value. Borrow less and every bar grows.</p>
+            </div>
+            <div class="fc-ctl">
+                <div class="fc-ctl-head"><span class="fc-ctl-label">Bitcoin falls</span><strong class="fc-ctl-val" id="lnFallDropVal">30%</strong></div>
+                <div class="fc-ctl-row fc-marked">
+                    <input type="range" id="lnFallDrop" min="0" max="90" step="1" value="30" aria-label="A fall in bitcoin&rsquo;s price since the loan opened, percent">
+                    {%- for f in lenderSelloffView.falls %}
+                    <button type="button" class="fc-mark" data-pct="{{ f.pct }}" style="--p: {{ f.pct / 90 }}" title="Bitcoin fell {{ f.pct }}% in {{ f.span }}, from {{ f.from }} to {{ f.to }}. Click to set it."><i aria-hidden="true"></i><span>{{ f.short }}</span><span class="fc-sr">: set a {{ f.pct }}% fall ({{ f.label }})</span></button>
+                    {%- endfor %}
+                </div>
+                <p class="fc-ctl-hint">The marks are falls bitcoin has had. <a href="#december-2026">December 2026</a> is set out below the cards.</p>
+            </div>
+            <div class="fc-ctl">
+                <div class="fc-ctl-head"><span class="fc-ctl-label">Interest added to the loan<span class="help-tip help-tip-right" tabindex="0">?<span class="tip-content"><strong>Interest added to the loan.</strong> Where interest is paid at the end or added to the debt rather than paid each month, the loan grows while the price stands still, and every line comes sooner. A year unpaid at 10% is +10%. This slider changes the chart only; the cards describe a loan on its first day.</span></span></span><strong class="fc-ctl-val" id="lnFallGrowVal">none</strong></div>
+                <div class="fc-ctl-row">
+                    <input type="range" id="lnFallGrow" min="0" max="30" step="1" value="0" aria-label="Unpaid interest added to the loan since it opened, percent of the loan">
+                </div>
+                <p class="fc-ctl-hint">A year unpaid at 10% is +10%.</p>
+            </div>
+        </div>
+
+        <p class="ln-fall-sum" id="lnFallSum" aria-live="polite">Drawn at the largest loan each lender allows. The smaller the loan, the longer the bar.</p>
+
+        <div class="fc-chart" id="lnFallChart" style="--f: 30%">
+            <div class="fc-axis" aria-hidden="true">
+                <span class="fc-axis-title">Fall in bitcoin&rsquo;s price since the loan opened</span>
+                <span class="fc-axis-track">
+                    {%- for t in [0, 20, 40, 60, 80, 100] %}<span class="fc-tick" style="left: {{ t }}%"><b>{% if t == 0 %}0{% else %}&minus;{{ t }}%{% endif %}</b><em data-px="{{ 1 - t / 100 }}"></em></span>{% endfor -%}
+                    <span class="fc-flag" id="lnFallFlag" hidden></span>
+                </span>
+            </div>
+            <div class="fc-rows" role="list">
+                <div class="fc-overlay" aria-hidden="true"><span></span><span></span><span class="fc-overlay-track"><i class="fc-marker"></i></span><span></span></div>
+                {%- for g in lenders.groups %}
+                <div class="fc-group" data-group="{{ g.id }}"><span class="fc-gname">{{ g.chartLabel }}</span></div>
+                {%- for l in lenders.lenders %}{% if l.group == g.id %}
+                {%- set ltv = l.ltv %}
+                {%- if l.fallNote %}
+                <a class="fc-row fc-noterow" role="listitem" href="#lender-{{ l.id }}" data-id="{{ l.id }}" data-group="{{ g.id }}"><span class="fc-name"><span class="fc-name-t">{{ l.name }}</span></span><span class="fc-note">{{ l.fallNote | safe }}</span></a>
+                {%- else %}
+                {%- set base = ltv.open if ltv.open else (ltv.reference or 0.5) %}
+                {%- set dl = 100 * (1 - base / ltv.liq) %}
+                {%- set dc = (100 * (1 - base / ltv.call)) if ltv.call else dl %}
+                <a class="fc-row" role="listitem" href="#lender-{{ l.id }}" data-id="{{ l.id }}" data-group="{{ g.id }}" data-bar><span class="fc-name"><span class="fc-name-t">{{ l.name }}</span><span class="fc-at" data-at>{{ (base * 100) | round }}%{% if not ltv.open %}*{% endif %}</span></span><span class="fc-status" data-status></span><span class="fc-track"><span class="fc-bar"><i class="fc-calm" style="width: {{ dc | round(2) }}%"></i>{% if ltv.call %}<i class="fc-warn" style="left: {{ dc | round(2) }}%; width: {{ (dl - dc) | round(2) }}%"></i>{% endif %}<i class="fc-cap" style="left: {{ dl | round(2) }}%"></i></span></span><span class="fc-nums" data-nums>{% if ltv.call %}<span class="fc-wd">warns </span><b class="w">&minus;{{ dc | round }}%</b>{% else %}no warning{% endif %} &middot; <span class="fc-wd">sells </span><b class="s">&minus;{{ dl | round }}%</b></span></a>
+                {%- endif %}
+                {%- endif %}{% endfor %}
+                {%- endfor %}
+            </div>
+            <div class="fc-tip" id="lnFallTip" role="status" hidden></div>
+        </div>
+
+        <ul class="fc-key" aria-label="Key">
+            <li><i class="k-calm" aria-hidden="true"></i>No action yet</li>
+            <li><i class="k-warn" aria-hidden="true"></i>Warned: time to add bitcoin or repay</li>
+            <li><i class="k-cap" aria-hidden="true"></i>The lender sells</li>
+            <li class="fc-key-marker"><i class="k-marker" aria-hidden="true"></i>The fall you set</li>
+            <li class="fc-key-at">A % beside a name is the loan drawn for that lender, where it isn&rsquo;t the share you set. * No stated maximum: drawn at 50%.</li>
+        </ul>
+        <p class="ln-fall-note">A fall is measured from the price on the day the loan opens, so a loan opened before a fall has already used part of its bar. The lines are the ones each lender publishes, read on the date its card carries; a lender&rsquo;s terms may let it act sooner. Where a lender has several warning levels the bar shows the first. The dollar figures on the axis are for a loan opened at the live price.</p>
     </section>
 
     {#- The dated change log (lenders v2 C, JM's rulings 2026-10-01). Rendered from
@@ -135,7 +224,7 @@ eleventyComputed:
             <span class="ln-count" id="lnCount"></span>
         </div>
         <div class="ln-live-ctl" role="group" aria-label="The loan the trigger prices describe">
-            <span class="ln-live-ctl-label">Trigger prices if you borrow<span class="help-tip" tabindex="0">?<span class="tip-content"><strong>Which loan the cards describe.</strong> Each card works out the bitcoin price at which a loan would reach the lender&rsquo;s warning line and its sale line. By default that is the largest loan each lender allows. Choose <em>a share I pick</em> to put the same loan through every lender: borrowing a smaller share of your bitcoin&rsquo;s value means the price can fall further before anything happens. You don&rsquo;t need a loan to use it; it is a what-if, and it changes only the trigger sentences.</span></span></span>
+            <span class="ln-live-ctl-label">Trigger prices if you borrow<span class="help-tip" tabindex="0">?<span class="tip-content"><strong>Which loan the cards describe.</strong> Each card works out the bitcoin price at which a loan would reach the lender&rsquo;s warning line and its sale line. By default that is the largest loan each lender allows. Choose <em>a share I pick</em> to put the same loan through every lender: borrowing a smaller share of your bitcoin&rsquo;s value means the price can fall further before anything happens. You don&rsquo;t need a loan to use it; it is a what-if, and it changes only the trigger sentences and the chart of falls above.</span></span></span>
             <label class="ln-radio"><input type="radio" name="lnMode" value="max" checked> the most each lender allows</label>
             <label class="ln-radio"><input type="radio" name="lnMode" value="own"> a share I pick</label>
             <span class="ln-own" id="lnOwnWrap">
@@ -249,6 +338,36 @@ eleventyComputed:
         <div class="ln-dialog-body" id="lnDialogBody"></div>
     </dialog>
 
+    {#- December 2026: the lines at work (JM, 2026-12-08). A dated record of one
+        fall, counted from the public record of the one lending market on this
+        page whose sales can be counted. Every figure comes from
+        src/_data/lenderSelloff.json through lenderSelloffView.js (method in that
+        file's note; DATA_AUDIT LEN-S1 … LEN-S5). Not refreshed monthly: it is
+        history. Liquidations at a published line stay out of the cards' own
+        record blocks (SITE_GUIDE §57); this section is where they are told. -#}
+    {%- set so = lenderSelloffView %}
+    <section class="ln-prose ln-dec" id="december-2026">
+        <h2>December 2026: the lines at work</h2>
+        <p>Between the close on 2 December and the low on 5 December 2026, bitcoin fell {{ so.fallPct }}, from {{ so.fromClose }} to {{ so.low }}. Measured from the 4 November close of {{ so.monthClose }}, the fall was {{ so.monthFallPct }}.</p>
+        <p>The sales in one lending market can be counted, because they happen on a public ledger. Coinbase&rsquo;s loans, and loans taken from Morpho directly, sit in one Morpho market on the Base network, where the sale line is {{ so.linePct }} and the penalty {{ so.penaltyPct }}. Over those three days it recorded {{ so.total.liquidations }} liquidations, {{ so.total.repaid }} of loans repaid by selling {{ so.total.btc }} bitcoin:</p>
+        <div class="ln-dec-wrap">
+        <table class="ln-dec-table">
+            <thead><tr><th scope="col">Day (UTC)</th><th scope="col">Wallets liquidated</th><th scope="col">Bitcoin sold</th><th scope="col">Loans repaid</th><th scope="col">Penalties</th><th scope="col">Bitcoin&rsquo;s low</th></tr></thead>
+            <tbody>
+                {%- for r in so.days %}
+                <tr><th scope="row">{{ r.label }}</th><td>{{ r.wallets }}</td><td>{{ r.btc }}</td><td>{{ r.repaid }}</td><td>{{ r.penalty }}</td><td>{{ r.low }}</td></tr>
+                {%- endfor %}
+            </tbody>
+            <tfoot><tr><th scope="row">Three days</th><td>{{ so.total.wallets }}</td><td>{{ so.total.btc }}</td><td>{{ so.total.repaidShort }}</td><td>{{ so.total.penaltyShort }}</td><td>{{ so.low }}</td></tr></tfoot>
+        </table>
+        </div>
+        <p class="ln-dec-cap">A wallet is counted once in the total; {{ so.total.repeatWallets }} were liquidated on more than one day. The bitcoin is cbBTC, Coinbase&rsquo;s token standing for bitcoin. The penalty goes to whoever carries out the sale, not to Coinbase or Morpho.</p>
+        <p><strong>Most were small.</strong> The median wallet lost {{ so.total.median }} of bitcoin, and {{ so.total.under1000 }} lost under $1,000. The largest 1% of wallets accounted for {{ so.total.top1 }} of the bitcoin, and {{ so.total.over1m }} wallets lost $1 million or more. No loan was left with bad debt: every sale covered what was owed.</p>
+        <p><strong>Which loans were sold.</strong> At an {{ so.linePct }} line, a {{ so.fallPct }} fall reaches any loan that stood at {{ so.soldFrom }} or more of the bitcoin&rsquo;s value when the fall began. But a loan is measured from the day it opened, not from the week before: one opened at {{ so.soldFromMonth }} or more at the 4 November close crossed the same line a month later. A loan opened at 30% that day stood at {{ so.thirtyAtLow }} at the low, short of every warning and sale line drawn on <a href="#how-far">the chart above the cards</a>, where the same arithmetic is set out for each lender.</p>
+        <p><strong>What can&rsquo;t be counted.</strong> The ledger shows wallets, not customers, so it can&rsquo;t say how many of these borrowed through Coinbase. The count leaves out Aave and Morpho&rsquo;s other markets (the same pair on Ethereum liquidated {{ so.ethereum.wallets }} wallets and {{ so.ethereum.btc }} bitcoin over the same days). The custodial, exchange and multisig lenders publish no liquidation figures, and none was found for this fall (searched 8 December 2026); what is public comes from borrowers. {% for o in so.others %}{{ o.text }} <a href="{{ o.source.url }}" rel="nofollow noopener" target="_blank">{{ o.source.name }}&nbsp;<span aria-hidden="true">&nearr;</span></a>{% endfor %}</p>
+        <p class="ln-dec-src">Counted on 8 Dec 2026 from the public record of <a href="{{ so.market.url }}" rel="nofollow noopener" target="_blank">the market&rsquo;s liquidations&nbsp;<span aria-hidden="true">&nearr;</span></a>, by UTC day; prices from Coinbase. For a US borrower each of these sales is also a sale for tax: see <a href="#rate-isnt-cost">Costs at the exits</a>.</p>
+    </section>
+
     {#- The rate isn't the cost (JM, 2026-12-04; prompted by a reader's comparison
         of lenders during the late-2026 price fall): the four things beyond the headline
         rate that decide what a loan costs. Every figure here is on a card;
@@ -258,7 +377,7 @@ eleventyComputed:
         <p>The headline rate is what the money costs while nothing goes wrong and nothing changes. Four other things decide what a loan costs in the end, and each card carries them where the lender publishes them.</p>
         <p><strong>Fees that come round again.</strong> An opening fee is charged on every new loan, and a renewal, a rollover or a further draw is often a new loan: Arch adds its opening fee to the loan at each rollover, Kraken Flexline charges its opening fee at each auto-renewal, and Coinbase charges 1&ndash;2% every time you borrow more. Spread a fee over the term before comparing: 1% on a 12-month loan adds about 1% a year, but 1% on a one-month loan renewed every month adds about 12%.</p>
         <p><strong>Interest added to the loan.</strong> Where interest is paid at the end or added to the debt (Strike&rsquo;s pay-at-the-end loans, Lava, Nexo, Coinbase and the DeFi markets), the loan grows while the price stands still, and the trigger price rises with it. A loan opened at 50% against an 85% sale line can take a 41% fall on its first day; after a year at 10% with nothing paid, about a 35% fall.</p>
-        <p><strong>Costs at the exits.</strong> Repaying early costs three months&rsquo; interest at APX and the whole term&rsquo;s interest at Firefish and on Coinbase&rsquo;s fixed-rate loans; Cadena has no early exit at all. A forced sale costs 2&ndash;5% at most custodial lenders, 4.38&ndash;7.5% on the DeFi markets and at Coinbase, nothing at Strike or APX, and at Lava whatever is left over.</p>
+        <p><strong>Costs at the exits.</strong> Repaying early costs three months&rsquo; interest at APX and the whole term&rsquo;s interest at Firefish and on Coinbase&rsquo;s fixed-rate loans; Cadena has no early exit at all. A forced sale costs 2&ndash;5% at most custodial lenders (5% at Lava, which sells everything), 4.38&ndash;7.5% on the DeFi markets and at Coinbase, nothing at Strike or APX. A forced sale is also a sale for tax. Under US rules bitcoin is property, and a lender&rsquo;s sale of your collateral is generally treated like a sale of your own: a gain or a loss against what you paid for the coins, in the year of the sale, even though you didn&rsquo;t choose it. The <a href="https://www.irs.gov/individuals/international-taxpayers/frequently-asked-questions-on-digital-asset-transactions" rel="nofollow noopener" target="_blank">IRS&rsquo;s guidance on digital assets</a> covers sales in general and says nothing specific about loan liquidations, so a tax adviser is the person to ask.</p>
         <p><strong>Paying for protection.</strong> A loan a falling price can&rsquo;t liquidate costs more: about 4 points a year at Strike, 2% up front at Figure, and a one-time fee SALT prices on the day for SALT Shield. None of it reaches past the end of the term. The loan still has to be repaid or renewed then, and renewals usually need the loan under a set share of the collateral&rsquo;s value, which a fall in the price can take away. Each card&rsquo;s <em>At the end of the term</em> line says what happens to that lender&rsquo;s loan.</p>
     </section>
 
