@@ -24,6 +24,12 @@
       type, and pushes #lender-<id> so the detail is linkable and Back closes
       it. A page load with that hash opens the dialog after first render.
 
+   5. The fall chart (#how-far). One row per lender, pre-rendered at each
+      lender's largest loan and redrawn in place for the loan (the same state
+      as 2, mirrored), a fall in price the reader sets and interest added to
+      the loan. A row opens its card's dialog. `fall=<n>` and `grow=<n>` are
+      written to the URL only when moved off their defaults (30, 0).
+
    Price: TODAY_PRICE (the latest PL_DATA sample) seeds the page, then
    fetchTodayPrice() (shared/power-law-data.js) replaces it with the live
    spot and the label says which it is. URL: `ltv=<n>` is written only when
@@ -120,8 +126,177 @@
     }
     live.setAttribute('data-mode', state.mode);
     ownOut.textContent = pctNum(state.own);
+    // one state, two representations (the cards' control and the chart's): STYLE_GUIDE §6.35
+    ownRange.value = Math.round(state.own * 100);
+    radios.forEach(function (r) { r.checked = (r.value === state.mode); });
     renderHint();
     cards.forEach(renderTrigger);
+    renderFall();
+  }
+
+
+  // ─── the fall chart (#how-far) ───
+  // One row per lender, built at build time for each lender's largest loan
+  // (bitcoin-lenders.njk) and redrawn here in place for three inputs: the loan
+  // (state.mode / state.own: the cards' own state, mirrored, never a second
+  // copy), a fall in price the reader sets, and interest added to the loan.
+  // The arithmetic is the cards': drawdown = 1 − L ÷ threshold, with L grown
+  // by the interest. A row's status compares the reader's fall with the
+  // ROUNDED drawdowns the row prints, so a row never reads "sells −41%" beside
+  // a 41% fall it calls safe. The fall and the interest are chart-only: the
+  // cards describe a loan on its first day.
+  var fallEl = document.getElementById('how-far');
+  var F = { fall: 30, grow: 0 };
+  var FALL_DEFAULT = 30;
+  var fc = null;
+  if (fallEl) {
+    fc = { chart: document.getElementById('lnFallChart') };
+    fc.rows   = Array.prototype.slice.call(fc.chart.querySelectorAll('.fc-row'));
+    fc.groups = Array.prototype.slice.call(fc.chart.querySelectorAll('.fc-group'));
+    fc.px     = Array.prototype.slice.call(fc.chart.querySelectorAll('.fc-tick em'));
+    fc.marks  = Array.prototype.slice.call(fallEl.querySelectorAll('.fc-mark'));
+    ['Ctl', 'Ltv', 'Max', 'LoanVal', 'Drop', 'DropVal', 'Grow', 'GrowVal', 'Sum', 'Flag', 'Tip'].forEach(function (k) {
+      fc[k.charAt(0).toLowerCase() + k.slice(1)] = document.getElementById('lnFall' + k);
+    });
+  }
+
+  function fallModel(l) {
+    // The loan this row draws: the reader's share, held at the lender's most;
+    // or the lender's most; or 50% where it states none (starred).
+    var ltv = l.ltv, max = ltv.open || null, s, clamp = false, star = false;
+    if (state.mode === 'own') { if (max && state.own > max + 1e-9) { s = max; clamp = true; } else s = state.own; }
+    else if (max) s = max;
+    else { s = ltv.reference || 0.5; star = true; }
+    var e = s * (1 + F.grow / 100);
+    var dl = 1 - e / ltv.liq, dc = ltv.call ? 1 - e / ltv.call : null;
+    return { s: s, clamp: clamp, star: star, dl: dl, dc: dc, dlR: Math.round(dl * 100), dcR: dc === null ? null : Math.round(dc * 100) };
+  }
+  function fallStatus(m) {
+    if (!F.fall) return '';
+    if (F.fall >= m.dlR) return 'sold';
+    if (m.dcR !== null && F.fall >= m.dcR) return 'warn';
+    return 'none';
+  }
+  function clampPct(x) { return Math.max(0, Math.min(100, x * 100)); }
+  function cap1(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+  function aFall(n, strong) { // "a 31% fall", "an 18% fall", "an 80% fall"
+    return (/^(8\d?|11|18)$/.test(String(n)) ? 'an ' : 'a ') + (strong ? '<strong>' + n + '% fall</strong>' : n + '% fall');
+  }
+  function nameList(a) { return a.length > 1 ? a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1] : a.join(''); }
+
+  function drawFallRow(row) {
+    var l = byId[row.dataset.id], card = document.getElementById('lender-' + row.dataset.id);
+    row.hidden = !!(card && card.hidden);
+    row.classList.toggle('fc-off', !!card && card.classList.contains('ln-off'));
+    row.classList.toggle('fc-dim', !!card && card.classList.contains('ln-dim'));
+    if (!l || !row.hasAttribute('data-bar')) return null;
+    var m = fallModel(l);
+    var endCalm = clampPct(m.dc === null ? m.dl : m.dc), end = clampPct(m.dl);
+    var warn = row.querySelector('.fc-warn');
+    row.querySelector('.fc-calm').style.width = endCalm + '%';
+    if (warn) { warn.style.left = endCalm + '%'; warn.style.width = Math.max(0, end - endCalm) + '%'; }
+    row.querySelector('.fc-cap').style.left = end + '%';
+    var at = row.querySelector('[data-at]');
+    // the loan drawn is named beside the lender wherever it isn't simply the share the reader set
+    at.textContent = (state.mode === 'own' && !m.clamp) ? '' : (m.clamp ? 'most ' : '') + pctNum(m.s) + (m.star ? '*' : '');
+    at.classList.toggle('fc-clamp', m.clamp);
+    at.title = m.clamp ? pctNum(state.own) + ' is above ' + l.name + '’s largest loan, so its row is drawn at ' + pctNum(m.s)
+             : m.star ? l.name + ' states no maximum loan; drawn at ' + pctNum(m.s) : 'The loan drawn, as a share of the bitcoin’s value';
+    row.querySelector('[data-nums]').innerHTML = m.dlR <= 0 ? 'past the sale line from the start'
+      : (m.dcR === null ? 'no warning' : m.dcR <= 0 ? 'warned from the start' : '<span class="fc-wd">warns </span><b class="w">−' + m.dcR + '%</b>') + ' · <span class="fc-wd">sells </span><b class="s">−' + m.dlR + '%</b>';
+    var st = fallStatus(m), sEl = row.querySelector('[data-status]');
+    sEl.setAttribute('data-s', st);
+    sEl.textContent = st === 'sold' ? (/partly/.test(l.ltv.liqVerb || '') ? 'Part sold' : 'Sold') : st === 'warn' ? 'Warned' : st === 'none' ? 'No action' : '';
+    row.setAttribute('aria-label', l.name + ', a loan at ' + pctNum(m.s) + ': ' + (m.dcR === null ? 'no warning' : 'warned after ' + aFall(m.dcR)) + ', sold after ' + aFall(m.dlR) + (st ? '. At ' + aFall(F.fall) + ': ' + sEl.textContent.toLowerCase() : '') + '. Opens the card.');
+    return { l: l, m: m, st: st };
+  }
+
+  function fallSummary(ms) {
+    if (!ms.length) return 'No lender with published lines matches the filters above the cards.';
+    var own = state.mode === 'own', n = ms.length;
+    var lead = own ? 'Borrow <strong>' + pctNum(state.own) + '</strong> of your bitcoin’s value' : 'At the <strong>largest loan</strong> each lender allows';
+    if (F.grow) lead += own ? ', let unpaid interest add <strong>' + F.grow + '%</strong> to it' : ', with <strong>' + F.grow + '%</strong> added by unpaid interest';
+    var lo = Math.min.apply(null, ms.map(function (x) { return x.m.dlR; })), hi = Math.max.apply(null, ms.map(function (x) { return x.m.dlR; }));
+    function at(v) { return nameList(ms.filter(function (x) { return x.m.dlR === v; }).map(function (x) { return x.l.name; })); }
+    var range = lo === hi ? 'Every sale line is ' + aFall(lo) + ' away.'
+      : 'The sale lines run from ' + aFall(Math.max(lo, 0), true) + ' (' + at(lo) + ') to ' + aFall(hi, true) + ' (' + at(hi) + ').';
+    var clamped = ms.filter(function (x) { return x.m.clamp; }).length;
+    var tail = clamped ? ' <span class="ln-above">' + clamped + (clamped === 1 ? ' lender lends less than that and is' : ' lenders lend less than that and are') + ' drawn at the most they allow.</span>' : '';
+    if (!F.fall) return lead + (own || F.grow ? ', and no fall set. ' : ', with no fall set. ') + range + tail;
+    var sold = ms.filter(function (x) { return x.st === 'sold'; }), warned = ms.filter(function (x) { return x.st === 'warn'; });
+    function who(a) { return a.length <= 6 ? ' (' + nameList(a.map(function (x) { return x.l.name; })) + ')' : ''; }
+    var s = lead + (own ? ', and ' : ', ') + aFall(F.fall, true) + ' ';
+    if (sold.length) s += 'reaches the sale line at <strong>' + sold.length + ' of ' + n + '</strong> lenders' + who(sold) + (warned.length ? ' and the warning line at <strong>' + warned.length + '</strong> more' : '') + '.';
+    else if (warned.length) s += 'brings a warning at <strong>' + warned.length + ' of ' + n + '</strong> lenders' + who(warned) + ' and a sale at none.';
+    else s += 'reaches no warning or sale line at the ' + n + ' lenders drawn.';
+    return s + (sold.length === n ? '' : ' ' + range) + tail;
+  }
+
+  function renderFall() {
+    if (!fc) return;
+    fallEl.setAttribute('data-mode', state.mode);
+    fc.chart.classList.add('fc-live');
+    fc.chart.classList.toggle('fc-has-fall', F.fall > 0);
+    fallEl.classList.toggle('fc-on', F.fall > 0);
+    fc.chart.style.setProperty('--f', F.fall + '%');
+    fc.ctl.hidden = false;
+    // the three controls: values, readouts, the pressed chip, the lit mark
+    fc.ltv.value = Math.round(state.own * 100);
+    fc.drop.value = F.fall; fc.grow.value = F.grow;
+    fc.max.classList.toggle('on', state.mode === 'max');
+    fc.max.setAttribute('aria-pressed', state.mode === 'max' ? 'true' : 'false');
+    fc.loanVal.textContent = state.mode === 'own' ? pctNum(state.own) : 'each lender’s most';
+    fc.dropVal.textContent = F.fall ? F.fall + '%' : 'none';
+    fc.growVal.textContent = F.grow ? '+' + F.grow + '%' : 'none';
+    fc.drop.setAttribute('aria-valuetext', F.fall ? 'a ' + F.fall + ' percent fall' : 'no fall');
+    fc.grow.setAttribute('aria-valuetext', F.grow ? F.grow + ' percent added' : 'none');
+    fc.marks.forEach(function (b) { b.classList.toggle('on', parseInt(b.dataset.pct, 10) === F.fall); });
+    fc.flag.hidden = !F.fall; fc.flag.textContent = '−' + F.fall + '%';
+    fc.px.forEach(function (em) { em.textContent = state.price ? money(state.price * parseFloat(em.getAttribute('data-px'))) : ''; });
+    var ms = [];
+    fc.rows.forEach(function (row) { var r = drawFallRow(row); if (r && !row.hidden) ms.push(r); });
+    fc.groups.forEach(function (g) {
+      g.hidden = !fc.rows.some(function (r) { return r.dataset.group === g.dataset.group && !r.hidden; });
+    });
+    fc.sum.innerHTML = fallSummary(ms);
+  }
+
+  // The row's lines in words, with prices, on hover or focus (wide screens;
+  // a tap goes straight to the card, which says the same and more).
+  function fallTip(row) {
+    var l = byId[row.dataset.id]; if (!l || !row.hasAttribute('data-bar')) { fc.tip.hidden = true; return; }
+    var m = fallModel(l), ltv = l.ltv, e = m.s * (1 + F.grow / 100);
+    function px(thr) { return state.price ? ' (<strong>' + money(state.price * e / thr) + '</strong> on a loan opened at ' + money(state.price) + ')' : ''; }
+    var h = '<strong>' + l.name + '</strong>, a loan at ' + pctNum(m.s) + ' of the bitcoin’s value' + (F.grow ? ', grown ' + F.grow + '% by unpaid interest' : '') + '. ';
+    if (ltv.call) h += '<span class="w">' + cap1(ltv.callVerb) + '</span> ' + (m.dcR <= 0 ? 'from the start' : 'after ' + aFall(m.dcR) + px(ltv.call)) + ': ' + ltv.callNote + '. ';
+    else h += 'No warning: ' + ltv.callNote + '. ';
+    h += '<span class="s">' + cap1(ltv.liqVerb) + '</span> ' + (m.dlR <= 0 ? 'from the start' : 'after ' + aFall(m.dlR) + px(ltv.liq)) + ': ' + ltv.liqNote + '.';
+    h += '<span class="more">Click for ' + l.name + '’s card.</span>';
+    fc.tip.innerHTML = h; fc.tip.hidden = false;
+    var cr = fc.chart.getBoundingClientRect(), rr = row.getBoundingClientRect(), th = fc.tip.offsetHeight;
+    var below = rr.bottom - cr.top + 6, above = rr.top - cr.top - th - 6;
+    fc.tip.style.top = (rr.bottom + th + 12 > window.innerHeight && above > 0 ? above : below) + 'px';
+  }
+
+  if (fc) {
+    var setMode = function (m) { state.mode = m; renderAll(); writeUrl(); };
+    fc.ltv.addEventListener('input', function () { state.own = parseInt(fc.ltv.value, 10) / 100; setMode('own'); });
+    fc.max.addEventListener('click', function () { setMode(state.mode === 'max' ? 'own' : 'max'); });
+    fc.drop.addEventListener('input', function () { F.fall = parseInt(fc.drop.value, 10) || 0; renderFall(); writeUrl(); });
+    fc.grow.addEventListener('input', function () { F.grow = parseInt(fc.grow.value, 10) || 0; renderFall(); writeUrl(); });
+    fc.marks.forEach(function (b) {
+      b.addEventListener('click', function () { F.fall = parseInt(b.dataset.pct, 10); renderFall(); writeUrl(); });
+    });
+    fc.rows.forEach(function (row) {
+      row.addEventListener('mouseenter', function () { fallTip(row); });
+      row.addEventListener('focus', function () { fallTip(row); });
+      row.addEventListener('mouseleave', function () { fc.tip.hidden = true; });
+      row.addEventListener('blur', function () { fc.tip.hidden = true; });
+      row.addEventListener('click', function (e) {
+        fc.tip.hidden = true;
+        if (canDialog) { e.preventDefault(); openDetail(row.dataset.id, true); } // without <dialog> the link scrolls to the card
+      });
+    });
   }
 
   // ─── price ───
@@ -144,9 +319,14 @@
     ownRange.value = urlLtv;
     radios.forEach(function (r) { r.checked = (r.value === 'own'); });
   }
+  var urlFall = parseInt(params.get('fall'), 10), urlGrow = parseInt(params.get('grow'), 10);
+  if (urlFall >= 0 && urlFall <= 90) F.fall = urlFall;
+  if (urlGrow >= 0 && urlGrow <= 30) F.grow = urlGrow;
   function writeUrl() {
     var p = new URLSearchParams(window.location.search);
     if (state.mode === 'own') p.set('ltv', Math.round(state.own * 100)); else p.delete('ltv');
+    if (F.fall !== FALL_DEFAULT) p.set('fall', F.fall); else p.delete('fall');
+    if (F.grow) p.set('grow', F.grow); else p.delete('grow');
     var qs = p.toString();
     history.replaceState(null, '', window.location.pathname + (qs ? '?' + qs : '') + window.location.hash);
   }
@@ -215,6 +395,7 @@
       : shown + ' of ' + cards.length + ' lenders';
     if (emptyEl) emptyEl.hidden = shown > 0;
     if (stateLab) stateLab.classList.toggle('on', !!st);
+    renderFall(); // the chart's rows follow the cards: hidden with them, dimmed with them
   }
 
   chips.forEach(function (chip) {
@@ -245,6 +426,15 @@
       state: state,
       trigger: function (price, open, thr) { return price * open / thr; },
       drawdown: function (open, thr) { return 1 - open / thr; },
+      fall: function () {
+        return { F: F, mode: state.mode, own: state.own, summary: fc ? fc.sum.textContent : null,
+          rows: fc ? fc.rows.map(function (r) {
+            var l = byId[r.dataset.id], bar = r.hasAttribute('data-bar'), m = bar ? fallModel(l) : null;
+            return { id: r.dataset.id, bar: bar, hidden: !!r.hidden, s: m && m.s, clamp: m && m.clamp, dc: m && m.dcR, dl: m && m.dlR,
+              status: bar ? r.querySelector('[data-status]').getAttribute('data-s') : null, nums: bar ? r.querySelector('[data-nums]').textContent : null,
+              calm: bar ? r.querySelector('.fc-calm').style.width : null, cap: bar ? r.querySelector('.fc-cap').style.left : null };
+          }) : [] };
+      },
       cards: function () {
         return cards.map(function (c) { return { id: c.dataset.id, hidden: !!c.hidden, dim: c.classList.contains('ln-dim'), off: c.classList.contains('ln-off'), flag: (document.getElementById('flag-' + c.dataset.id) || {}).textContent, trig: (document.getElementById('trig-' + c.dataset.id) || {}).textContent }; });
       }

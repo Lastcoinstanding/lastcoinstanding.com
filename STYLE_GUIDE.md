@@ -2429,6 +2429,20 @@ Canonical source: Bitcoin Inheritance Planning (SITE_GUIDE §67), prefix `bi-`. 
 - **A wide reference table becomes blocks on a phone.** At 700px and under, each row of the spine table is a bordered block and each cell is preceded by its column's name from `data-label` (`td::before { content: attr(data-label) }`), so nothing scrolls sideways or gets cut.
 - **A guide to reading the cards sits above them, closed.** *How to read a card* is a `<details>` row between the check and the first group, its `h2` inside the `summary` (allowed, and the outline keeps it) beside a one-line hint, with the card details row's arrow. Closed by default, so it never stands between the reader and the cards; a link to its id opens it (`hashchange`).
 
+### 6.59 Threshold bars with a scenario line (`fc-`, `/bitcoin-lenders` fall chart, 2026-12-08)
+
+For a set of comparable things that each have one or two published thresholds on a shared scale (here: the fall in price at which a lender warns, and at which it sells). One row per thing, a horizontal bar on a common axis, and one line the reader moves across all of them.
+
+- **The bar is the distance to the last threshold.** Its first stretch is neutral (nothing has happened), the stretch between the thresholds takes the warning colour, and a thin taller cap marks the last one. Two fills and a cap, a 2px surface gap between them; never a third fill. The stretch before any threshold is neutral, not green: it isn't a verdict.
+- **The figures sit beside the bar in words** ("warns −29% · sells −41%"), in the same colours the source card uses for those lines, so the chart is also its own table.
+- **Rows keep the source's order.** Where the page doesn't rank (lenders, custodians), the chart doesn't sort either, and group labels repeat the page's groups.
+- **A thing that can't be drawn still gets its row**, with one line saying why, from the data (`fallNote`), so the chart lists everything the page does.
+- **One scenario line.** The reader's value is a CSS variable on the chart root (`--f`): one overlay draws it across every row from 760px, and each track draws its own below that, where a row is two lines. Each row then says in a word what the line means for it (*No action*, *Warned*, *Sold*); compare against the **rounded** figures the row prints, so a row never contradicts its own label.
+- **Controls sit in the chart's card**, one row of at most three, each a caps label, a live value and a range. A control that exists elsewhere on the page is mirrored (§6.35), not duplicated. History goes on the slider as clickable marks (§6.56), with the dates in the mark's title and the page's record.
+- **A sentence above the rows says what the picture shows** for the current settings, with counts and names; it is the chart's `aria-live` summary.
+- **Rows are links** to the thing's own card; hover and focus show the thresholds in words on wide screens, a tap goes straight to the card.
+- **Pre-render the default state at build** and let the script update it in place, so the chart is complete without JS and doesn't jump on load.
+
 ## 7. Mobile considerations
 
 - All `clamp()` sizes have been chosen so the floor (mobile) is readable on a 375px viewport.

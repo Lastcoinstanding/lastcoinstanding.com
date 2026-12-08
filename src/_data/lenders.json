@@ -1,33 +1,38 @@
 {
   "asOf": "2026-12-04",
   "asOfLabel": "4 Dec 2026",
-  "note": "One object per lender card on /bitcoin-lenders. Every figure is what the lender published on each card's asOf, read from its sources. 'not published' is a value, never an estimate. The page computes trigger prices from ltv.open/call/liq and the live bitcoin price (trigger = price × open ÷ threshold; drawdown = 1 − open ÷ threshold), the same arithmetic as Borrowing Against Your Stack's loan-health calculator. ltv.reference marks a lender with no published maximum opening LTV, quoted at a 50% loan. trig.mode 'auto' builds the trigger sentence from the numbers; 'text' uses trig.static at build and trig.live (with {price} {call} {callPct} {liq} {liqPct} placeholders) once the live price is known. filters.* are booleans the filter chips read; states.type is all | include | exclude | unknown | none with states.list where published; states.rest 'unknown' on an exclude list means the lender names exclusions but publishes no list for the rest. `site` is the lender's own product page, linked from the card and the detail; `how` is the plain-language 'How this loan works' paragraph shown in the detail (JM, 2026-09-30: write for a reader who doesn't know the vocabulary). `end` is the 'At the end of the term' line in the detail (JM, 2026-12-04): what happens when the loan falls due, whether and on what conditions it renews, and what happens if it isn't repaid; 'not published' where the lender doesn't say. Refresh: MONTHLY_REFRESH_CHECKLIST (rates monthly, full card quarterly); DATA_AUDIT LEN-1 to LEN-19.",
+  "note": "One object per lender card on /bitcoin-lenders. Every figure is what the lender published on each card's asOf, read from its sources. 'not published' is a value, never an estimate. The page computes trigger prices from ltv.open/call/liq and the live bitcoin price (trigger = price × open ÷ threshold; drawdown = 1 − open ÷ threshold), the same arithmetic as Borrowing Against Your Stack's loan-health calculator. ltv.reference marks a lender with no published maximum opening LTV, quoted at a 50% loan. trig.mode 'auto' builds the trigger sentence from the numbers; 'text' uses trig.static at build and trig.live (with {price} {call} {callPct} {liq} {liqPct} placeholders) once the live price is known. filters.* are booleans the filter chips read; states.type is all | include | exclude | unknown | none with states.list where published; states.rest 'unknown' on an exclude list means the lender names exclusions but publishes no list for the rest. `site` is the lender's own product page, linked from the card and the detail; `how` is the plain-language 'How this loan works' paragraph shown in the detail (JM, 2026-09-30: write for a reader who doesn't know the vocabulary). `fallNote` is the line the fall chart (#how-far) shows for a lender whose published lines can't be drawn as a bar (every `trig.mode: text` card has one; JM, 2026-12-08). `end` is the 'At the end of the term' line in the detail (JM, 2026-12-04): what happens when the loan falls due, whether and on what conditions it renews, and what happens if it isn't repaid; 'not published' where the lender doesn't say. Refresh: MONTHLY_REFRESH_CHECKLIST (rates monthly, full card quarterly); DATA_AUDIT LEN-1 to LEN-19.",
   "groups": [
     {
       "id": "custodial",
       "title": "Custodial lenders",
-      "sub": "You hand the lender your bitcoin for the life of the loan and get dollars back. The questions that separate these cards: who holds the bitcoin, whether it may be lent on to anyone else<span class=\"help-tip\" tabindex=\"0\">?<span class=\"tip-content\"><strong>Rehypothecation.</strong> A lender using your collateral for its own purposes, lending it on or pledging it, while still owing it back to you. It lets a lender charge less, and it was the mechanism behind the 2022 failures: when the lender’s own borrowers failed, the bitcoin was gone. Every custodial card says what the lender promises about this.</span></span>, and what happens when the price falls. Coinbase is under DeFi, because its loan is a position on a public lending protocol behind a Coinbase screen."
+      "sub": "You hand the lender your bitcoin for the life of the loan and get dollars back. The questions that separate these cards: who holds the bitcoin, whether it may be lent on to anyone else<span class=\"help-tip\" tabindex=\"0\">?<span class=\"tip-content\"><strong>Rehypothecation.</strong> A lender using your collateral for its own purposes, lending it on or pledging it, while still owing it back to you. It lets a lender charge less, and it was the mechanism behind the 2022 failures: when the lender’s own borrowers failed, the bitcoin was gone. Every custodial card says what the lender promises about this.</span></span>, and what happens when the price falls. Coinbase is under DeFi, because its loan is a position on a public lending protocol behind a Coinbase screen.",
+      "chartLabel": "Custodial lenders"
     },
     {
       "id": "exchange",
       "title": "Exchange credit lines and margin",
-      "sub": "Borrowing inside an exchange account, against everything you hold there. The exchange decides how much each asset counts (a “haircut”<span class=\"help-tip\" tabindex=\"0\">?<span class=\"tip-content\"><strong>Haircut.</strong> The discount an exchange applies to each asset before counting it as collateral. Bitcoin might count at 90% of its value, a smaller coin at 50%. The result is a “margin level” for the whole account rather than a loan-to-value for one loan.</span></span>) and watches the whole balance rather than one loan. Kraken has two products: a loan you can withdraw (Flexline) and buying power you can’t (Borrow US)."
+      "sub": "Borrowing inside an exchange account, against everything you hold there. The exchange decides how much each asset counts (a “haircut”<span class=\"help-tip\" tabindex=\"0\">?<span class=\"tip-content\"><strong>Haircut.</strong> The discount an exchange applies to each asset before counting it as collateral. Bitcoin might count at 90% of its value, a smaller coin at 50%. The result is a “margin level” for the whole account rather than a loan-to-value for one loan.</span></span>) and watches the whole balance rather than one loan. Kraken has two products: a loan you can withdraw (Flexline) and buying power you can’t (Borrow US).",
+      "chartLabel": "Exchange credit and margin"
     },
     {
       "id": "multisig",
       "title": "Multisig and DLC: you hold a key",
-      "sub": "The bitcoin sits in an address on the blockchain that you can watch, and the lender cannot move it alone: a multisig<span class=\"help-tip\" tabindex=\"0\">?<span class=\"tip-content\"><strong>Multisig.</strong> An address that needs more than one key to spend from, say two of three. You hold one key, the lender another, an independent party the third, so no single party can take the bitcoin. You can check the address on the blockchain at any time.</span></span> or a Discreet Log Contract<span class=\"help-tip\" tabindex=\"0\">?<span class=\"tip-content\"><strong>Discreet Log Contract (DLC).</strong> A bitcoin contract in which every possible outcome is signed by both parties before any bitcoin moves. At the end, an independent price reporter (an “oracle”) only picks which of the pre-signed outcomes is broadcast; it cannot invent a new one or move the bitcoin.</span></span>. The price of that protection is a different kind of liquidation: the bitcoin itself is handed to the lender, often all of it, rather than part of it being sold; in a DLC nothing moves until the end of the term at all."
+      "sub": "The bitcoin sits in an address on the blockchain that you can watch, and the lender cannot move it alone: a multisig<span class=\"help-tip\" tabindex=\"0\">?<span class=\"tip-content\"><strong>Multisig.</strong> An address that needs more than one key to spend from, say two of three. You hold one key, the lender another, an independent party the third, so no single party can take the bitcoin. You can check the address on the blockchain at any time.</span></span> or a Discreet Log Contract<span class=\"help-tip\" tabindex=\"0\">?<span class=\"tip-content\"><strong>Discreet Log Contract (DLC).</strong> A bitcoin contract in which every possible outcome is signed by both parties before any bitcoin moves. At the end, an independent price reporter (an “oracle”) only picks which of the pre-signed outcomes is broadcast; it cannot invent a new one or move the bitcoin.</span></span>. The price of that protection is a different kind of liquidation: the bitcoin itself is handed to the lender, often all of it, rather than part of it being sold; in a DLC nothing moves until the end of the term at all.",
+      "chartLabel": "Multisig and DLC"
     },
     {
       "id": "defi",
       "title": "DeFi: wrapped bitcoin, not bitcoin",
-      "sub": "The collateral is not bitcoin but a token standing for it (“wrapped” bitcoin<span class=\"help-tip\" tabindex=\"0\">?<span class=\"tip-content\"><strong>Wrapped bitcoin.</strong> A token on another network, such as cbBTC or WBTC, that its issuer promises is backed one-for-one by real bitcoin it holds. Lending protocols on those networks accept the token, not bitcoin. So the issuer (Coinbase, or the BitGo / BiT Global venture) is a counterparty in the loan whether or not you chose it.</span></span>), whose issuer holds the real coins, locked in a lending program anyone can use. There is no lender to call, no identity check, and no warning before a sale. Coinbase’s loan product is the first card here: it is a position on Morpho behind a Coinbase screen."
+      "sub": "The collateral is not bitcoin but a token standing for it (“wrapped” bitcoin<span class=\"help-tip\" tabindex=\"0\">?<span class=\"tip-content\"><strong>Wrapped bitcoin.</strong> A token on another network, such as cbBTC or WBTC, that its issuer promises is backed one-for-one by real bitcoin it holds. Lending protocols on those networks accept the token, not bitcoin. So the issuer (Coinbase, or the BitGo / BiT Global venture) is a counterparty in the loan whether or not you chose it.</span></span>), whose issuer holds the real coins, locked in a lending program anyone can use. There is no lender to call, no identity check, and no warning before a sale. Coinbase’s loan product is the first card here: it is a position on Morpho behind a Coinbase screen.",
+      "chartLabel": "DeFi: wrapped bitcoin"
     },
     {
       "id": "mortgage",
       "title": "Bitcoin-backed mortgages",
       "qualifier": "A different animal",
-      "sub": "The loan buys a house, and the house is collateral alongside the bitcoin; the money can’t be used for anything else, the term is 30 years, and the lender is a mortgage company. They are here for completeness; the mechanics and the tax angle are on Borrowing Against Your Stack → mortgages."
+      "sub": "The loan buys a house, and the house is collateral alongside the bitcoin; the money can’t be used for anything else, the term is 30 years, and the lender is a mortgage company. They are here for completeness; the mechanics and the tax angle are on Borrowing Against Your Stack → mortgages.",
+      "chartLabel": "Mortgages"
     }
   ],
   "lenders": [
@@ -204,6 +209,7 @@
         "live": "At {price}, a loan opened at 50% gets its margin-call warning at <strong>{call}</strong> ({callPct}); one opened at 75% is warned after a 6% fall (its 80% line). For an extra 2% up front, <strong>Liquidation Protection</strong> stops price-triggered sales on 50% bitcoin loans in 10 states.",
         "static": "A loan opened at 50% gets its margin-call warning after a 33% fall; one opened at 75%, after a 6% fall (its 80% line). For an extra 2% up front, <strong>Liquidation Protection</strong> stops price-triggered sales on 50% bitcoin loans in 10 states."
       },
+      "fallNote": "Margin call at 75% for a loan opened at 50%, a 33% fall; the sale line isn’t published",
       "coins": "Held in a wallet set aside for you (a multi-party computation wallet) whose address you can check on the blockchain; Figure says the bitcoin is never lent on",
       "terms": "12 months, interest only, with the option to defer all the interest to the end at no extra cost; a fee to open that varies by state (1% in Figure’s examples), 2% if Figure has to sell; a soft credit check; Figure says rates “change frequently”. Figure Markets also offers a Flex Rate loan with no term, borrowed against your whole Figure Markets balance at a rate that moves every hour",
       "end": "Due in full at 12 months, the principal and any deferred interest, unless you choose to renew, which may carry a fee. A missed payment can lead Figure to sell collateral, with a 2% fee.",
@@ -557,21 +563,22 @@
         "callLabel": "Margin call",
         "openNote": "each time you draw",
         "callDisplay": "none",
-        "callNote": "“notifications and warnings” as the loan grows against the collateral",
+        "callNote": "“multiple alerts” as the loan grows against the collateral",
         "liqDisplay": "not published",
-        "liqNote": "a price shown in the app when you draw; if it is hit, Lava sells everything and returns nothing"
+        "liqNote": "a price shown in the app when you draw; if it is hit, Lava sells everything, keeps a 5% fee and pays you what is left in dollars"
       },
       "trig": {
         "mode": "text",
-        "static": "Lava shows the liquidation price inside the app at each draw, not on its site. If that price is hit, “your line of credit will be liquidated in full” and “Lava does not return any collateral”: whatever is left over is kept as the liquidation fee. Lava’s optional Liquidation Protection tops up the collateral from your Lava bitcoin balance once the loan passes a threshold you set."
+        "static": "Lava shows the liquidation price inside the app at each draw, not on its site. If that price is hit, “your line of credit will be liquidated in full”: Lava takes what you owe and a 5% liquidation fee, and whatever is left is paid into your Lava dollar account, not returned as bitcoin. Lava’s optional Liquidation Protection tops up the collateral from your Lava bitcoin balance once the loan passes a threshold you set."
       },
+      "fallNote": "No published lines: the sale price is shown in the app when you draw",
       "coins": "Lava says your bitcoin is “never lent out, traded, or otherwise rehypothecated”. How it is held is described two ways: the FAQ says keys are split across “institutional-grade custodians”, the terms call the wallet “purely self-custodial”; no address for you to check is published",
       "terms": "No end date and no monthly payments; repay when you like and draw again up to your limit; no fee to open or to repay early",
       "end": "No end date: the line runs until you repay, with interest added daily. The rate is fixed for a year from opening, and the 2% capital charge comes round every year, on that year’s highest balance.",
       "minimum": "$100; bespoke terms above $25 million",
       "where": "“Available globally”; no US state list or licence published",
       "distinguishing": "The lowest minimum among the custodial lenders ($100), and a credit line with no payments and no end date",
-      "catch": "A liquidation takes everything and returns nothing, at a trigger the site doesn’t publish; the 2% capital charge is a second interest rate",
+      "catch": "A liquidation sells all the bitcoin, at a trigger the site doesn’t publish, with a 5% fee; what is left comes back in dollars, not bitcoin; the 2% capital charge is a second interest rate",
       "track": "The credit line since November 2025; raised $200 million in November 2025; did not exist in 2022",
       "recordSearched": "2026-12-03",
       "record": [
@@ -609,9 +616,9 @@
         "https://www.lava.xyz/faq/what-are-the-interest-rates-on-lava",
         "https://www.lava.xyz/termsofservice"
       ],
-      "asOf": "2026-12-04",
+      "asOf": "2026-12-08",
       "site": "https://www.lava.xyz/bloc",
-      "how": "You deposit bitcoin with Lava and open a credit line you can draw on at up to 60% of its value, repay when you like, and draw again; there are no monthly payments and no end date. The rate is fixed for a year and depends on your balance, and Lava adds a 2% “capital charge” on the year’s highest balance. Lava makes no margin calls: it warns you as the loan grows against the collateral and shows a liquidation price in the app when you draw. If that price is hit, Lava sells everything and returns nothing; the excess is kept as the fee. Lava says the bitcoin is never lent on, and describes how it is held in two different ways."
+      "how": "You deposit bitcoin with Lava and open a credit line you can draw on at up to 60% of its value, repay when you like, and draw again; there are no monthly payments and no end date. The rate is fixed for a year and depends on your balance, and Lava adds a 2% “capital charge” on the year’s highest balance. Lava makes no margin calls: it warns you as the loan grows against the collateral and shows a liquidation price in the app when you draw. If that price is hit, Lava sells all the bitcoin, takes what you owe and a 5% fee, and pays what is left into your Lava dollar account. Lava says the bitcoin is never lent on, and describes how it is held in two different ways."
     },
     {
       "id": "kraken-flexline",
@@ -641,6 +648,7 @@
         "mode": "text",
         "static": "There is no loan-to-value line to turn into a price: Kraken measures the health of your whole Kraken Pro account, after discounting each asset, and shows the liquidation threshold in the app before you confirm. Kraken’s own illustration starts at 40% of the collateral’s value."
       },
+      "fallNote": "Its lines measure the whole Kraken Pro account, not this loan",
       "coins": "They stay in your Kraken Pro main wallet, covered by Kraken’s proof of reserves; this is exchange custody, not a wallet set aside for you",
       "terms": "2 days to 2 years; 0.5% to open; interest charged every 4 hours; a fee for ending early; the loan is paid out in USDC, USDG, bitcoin or other assets",
       "end": "At maturity the loan is repaid automatically from your main Kraken wallet, converting other assets (for a fee) if the borrowed asset runs short. Optional auto-renewal rolls it into a new loan of the same term if the new rate is at or below a ceiling you set and the collateral suffices, with a new opening fee each time.",
@@ -768,6 +776,7 @@
         "mode": "text",
         "static": "There is no price to quote: Kraken publishes a health status, not a loan-to-value line. Its own example: $100 of cash buys $400 of crypto, so the $300 borrowed is 75% of what you then hold, closer to a forced sale than any loan on this page. A sale can leave you still owing money."
       },
+      "fallNote": "Health statuses, with no published thresholds",
       "coins": "The crypto bought with borrowed dollars is held at Kraken Derivatives US and can’t be withdrawn or sent until you repay; you can sell it",
       "terms": "No repayment deadline and no minimum payment; repay in dollars (free) or by selling any asset (conversion fee); the normal trading fee applies to the cash part of a purchase",
       "end": "No end date and no minimum payment: the borrowing runs until you repay it, in dollars or by selling crypto, or until Kraken sells at “At risk”.",
@@ -976,6 +985,7 @@
         "static": "No trigger during the term: the contract settles once, at maturity, when the lender’s dollar target is paid in bitcoin at that day’s price and you receive the residual. At a 50% fall the residual is zero, with no top-up offered on the way down.",
         "live": "No trigger during the term: the contract settles once, at maturity, when the lender’s dollar target is paid in bitcoin at that day’s price and you receive the residual. At {price} today, a 50% fall to <strong>{px0.5}</strong> leaves a residual of zero, with no top-up offered on the way down."
       },
+      "fallNote": "No trigger during the term; at maturity, a fall of 50% or more leaves you nothing",
       "coins": "Locked in a Discreet Log Contract together with the lender’s bitcoin; every outcome is signed before funding; an independent price reporter (the DLCP oracle) picks which pre-signed transaction is broadcast at the end; “Cadena holds no key”; the Signer App is open-source; the contract is a mainnet transaction you can watch",
       "terms": "1 year as standard, 90 days if a lender agrees; one settlement at the end; no monthly payments and no repaying during the term; the 1% fee is taken in bitcoin",
       "end": "Nothing to repay or renew: at maturity the pre-signed settlement pays the lender’s dollar target in bitcoin at that day’s price and returns the rest to you. Another term means a new contract.",
@@ -1386,7 +1396,7 @@
       "qualifier": "Wrapped bitcoin, not bitcoin",
       "rate": {
         "headline": "4.9%",
-        "note": "variable (Base market, 6-hour average, 4 Dec 2026; Ethereum 3.5%); nothing to open, network fees only; the same pool Coinbase’s loans use, without Coinbase’s fee"
+        "note": "variable (Base market, 8 Dec 2026; Ethereum 3.5%); nothing to open, network fees only; the same pool Coinbase’s loans use, without Coinbase’s fee"
       },
       "ltv": {
         "open": null,
@@ -1410,7 +1420,7 @@
       "coins": "cbBTC (Coinbase’s token standing for bitcoin it holds) locked in the Morpho contract; the position is visible on the blockchain; Coinbase’s own account of the integration says the collateral is not lent on",
       "terms": "No end date; interest is added to the loan; no fees beyond network fees (the protocol could switch on a fee of up to 25% of interest)",
       "end": "No end date: the loan runs until you repay it or it is liquidated, and interest is added to it all the while.",
-      "minimum": "None; limited by how much the pool has to lend ($246 million on 4 Dec 2026)",
+      "minimum": "None; limited by how much the pool has to lend ($135 million on 8 Dec 2026)",
       "where": "No identity check; only sanctioned territories are excluded; the terms leave it to you to know whether you may use it",
       "distinguishing": "Among the lowest rates and penalties on the page (4.38%), and the same pool as Coinbase’s loans without Coinbase’s fee",
       "catch": "No warning, a thin margin, a token that depends on Coinbase, and a protocol with no one to call",
@@ -1450,7 +1460,7 @@
         "https://docs.morpho.org/learn/concepts/blue/liquidation/",
         "https://morpho.org/stories/coinbase"
       ],
-      "asOf": "2026-12-04",
+      "asOf": "2026-12-08",
       "site": "https://app.morpho.org/base/borrow",
       "how": "You connect your own wallet to the Morpho app and deposit cbBTC, Coinbase’s token standing for bitcoin it holds, into a market that lends USDC against it, up to 86% of its value. There is no identity check, no term and no fees beyond the network’s; interest at a variable rate is added to the loan. There is no warning of any kind: the moment the loan passes 86% of the collateral’s value at the protocol’s price feed, anyone may sell any amount of it and keep a 4.38% penalty. Coinbase’s own loan product uses this same market, with its fee on top."
     },
@@ -1463,8 +1473,8 @@
       "otherCollateral": "any listed asset",
       "qualifier": "Wrapped bitcoin, not bitcoin",
       "rate": {
-        "headline": "4.2–4.6%",
-        "note": "variable, set by how much of the pool is lent: USDT 4.22%, USDC 4.56% on 4 Dec 2026 with 84% of the USDC pool lent out (it touched 15% in late September); nothing to open, network fees only"
+        "headline": "4.2–4.5%",
+        "note": "variable, set by how much of the pool is lent: USDT 4.17%, USDC 4.45% on 8 Dec 2026 with 82% of the USDC pool lent out (it touched 15% in late September); nothing to open, network fees only"
       },
       "ltv": {
         "open": 0.81,
@@ -1536,7 +1546,7 @@
         "https://aave.com/faq",
         "https://governance.aave.com/t/rseth-incident-report-april-20-2026/24580"
       ],
-      "asOf": "2026-12-04",
+      "asOf": "2026-12-08",
       "site": "https://app.aave.com/",
       "how": "You connect your own wallet to the Aave app and deposit WBTC or cbBTC, tokens issued by firms that hold the real bitcoin, into a pool that lends them out and lets you borrow dollars (USDC or USDT) against them, up to 81% of their value. Interest at a variable rate, set by how much of the pool is lent, is added to the loan; there is no term and no identity check. The pool watches a “health factor” rather than sending margin calls: once the loan passes 85% of the collateral’s value, anyone may sell up to half of it, or all of it below a lower threshold, keeping a 5% to 7.5% penalty. The dollar side can run short: in late September 2026 almost all of the USDC pool was lent out and borrowing it cost 15%."
     },
@@ -1569,6 +1579,7 @@
         "live": "At {price}, the margin call Milo describes comes at roughly <strong>{px0.31}</strong>, a 69% fall, because the house is collateral too. The point at which Milo would sell is in the loan documents, not on its site. Bitcoin above about 125% of the loan can be withdrawn.",
         "static": "The margin call Milo describes comes only after a 69% fall in bitcoin, because the house is collateral too. The point at which Milo would sell is in the loan documents, not on its site. Bitcoin above about 125% of the loan can be withdrawn."
       },
+      "fallNote": "Margin call after a fall of about 69%; the sale line isn’t published",
       "coins": "Held by BitGo or Coinbase Custody in a sub-account in your name; not lent on, staked or converted; locked “for the entire duration of the loan”",
       "terms": "30-year fixed, interest only; the principal is repaid when you sell, refinance or choose to; some loans carry a prepayment penalty for up to three years; a credit score of 660 or more; payments in dollars only",
       "end": "Nothing renews: the payments cover only interest, so the principal is repaid when you sell or refinance the house, or at the end of the 30 years; the bitcoin stays pledged until then, apart from any above about 125% of the loan.",
@@ -1674,6 +1685,7 @@
         "mode": "text",
         "static": "No price trigger at all: the pledged bitcoin is sold only if you fall 60 days behind on payments, and foreclosure on the house begins at 180 days. The price can fall to zero without a call."
       },
+      "fallNote": "No price trigger: the bitcoin is sold only after 60 days of missed payments",
       "coins": "Held by Better in its own account at Coinbase Prime until the <em>whole</em> mortgage is repaid or refinanced, not just the down-payment loan; whether Better may reuse the bitcoin isn’t on its pages, though press reports it may while keeping an equal amount on hand",
       "terms": "Two loans signed together: an ordinary Fannie Mae-conforming mortgage plus a down-payment loan secured by the bitcoin and a second claim on the home, at the same rate and term, with one monthly payment; a credit score of 680 or more and full income underwriting",
       "end": "Nothing to renew: an ordinary 15- or 30-year mortgage that the payments pay off; the bitcoin comes back only when the whole mortgage is repaid or refinanced, or when the house is sold and the down-payment loan paid off.",
