@@ -1,0 +1,204 @@
+---
+layout: base.njk
+permalink: /switch-from-cloudflare.html
+slug: switch-from-cloudflare
+# TEMPORARY PAGE (2026-12-09, JM). Off the site's usual subject: a sourced list
+# of reasons to think twice about Cloudflare, and the alternatives, posted in the
+# week Cloudflare's chief executive posted unsupported warnings about Bitcoin's
+# cryptography and Bitcoiners answered with made-up breach rumors.
+# Utility-page treatment: no explorations.json entry, no nav slot, no homepage
+# card, no updates strip, no sitemap or llms.txt entry. To remove it: delete this
+# file, its three _pageassets files and og-switch-from-cloudflare.jpg (and its
+# staticAssets line), and add a 302 from /switch-from-cloudflare to
+# /risks-to-bitcoin in _redirects. SITE_GUIDE section 70 has the record.
+# One-sided on purpose (JM, 2026-12-09): negatives for Cloudflare, positives for
+# the rivals, every statement factual. No disclosure box, no set-aside cards.
+# Every figure is dated and sourced in the Sources block; none is live.
+related:
+  - slug: risks-to-bitcoin
+    desc: "The same treatment, applied to Bitcoin: ten risks, each stated at full strength and answered, with the quantum question in section 8."
+  - slug: paper-bitcoin
+    desc: "Trusted third parties in custody rather than hosting: every way of holding bitcoin, set against who else can reach it."
+  - slug: bitcoin-defined
+    desc: "What the network is, one idea at a time: open, permissionless, decentralized, secure."
+  - slug: start-here
+    desc: "New to the site? Seven explorations in order, from what money has to be to what bitcoin is."
+eleventyComputed:
+  head_extras: "{% include '_pageassets/switch-from-cloudflare-head.html' %}"
+  page_styles: "{% include '_pageassets/switch-from-cloudflare.css' %}"
+  page_scripts: "{% include '_pageassets/switch-from-cloudflare.js' %}"
+---
+<div class="cf-page">
+
+  <header class="hero">
+    <h1>Reasons to Switch from <em>Cloudflare</em></h1>
+    <p class="subtitle">What it costs to put a site behind Cloudflare, taken from the company&rsquo;s own incident reports, documentation and filings, and what else is on offer.</p>
+    <p class="cf-dateline">Posted 9 December 2026 &middot; a temporary page</p>
+  </header>
+
+  <section class="cf-prose">
+    <h2>Why this page exists</h2>
+    <p>On 8 December 2026 Matthew Prince, Cloudflare&rsquo;s chief executive, quote-posted a thread about the quantum risk to Bitcoin and added that breaking its cryptography &ldquo;won&rsquo;t even require a quantum computer&rdquo;. He gave no detail and no evidence. Asked whether he was betting against bitcoin, he said he was not.</p>
+    <p>There is a real development underneath. On 2 December the NSA told operators of national security systems to speed up their move to post-quantum cryptography. On 5 December OpenAI and Anthropic said their researchers had found weaknesses in some of the cryptography that protects the internet. They did not say which algorithms, and said the findings are not an immediate threat to the public. Nothing published so far says Bitcoin&rsquo;s signature scheme is among them. What is known about the quantum risk to Bitcoin is set out in <a href="/risks-to-bitcoin">Risks to Bitcoin</a>.</p>
+    <p>Bitcoiners answered Prince on X with posts about &ldquo;credible rumors&rdquo; of breaches and outages at Cloudflare. Those were jokes and inventions. Cloudflare said it was operating normally, and nothing has surfaced to support them. Some readers took them at face value, and Cloudflare&rsquo;s shares fell as much as 5.7% before the market opened on 9 December.</p>
+    <p>A company this large has a public record, and the record is more useful than the rumors. What follows comes from Cloudflare&rsquo;s own posts and filings wherever possible, with every source linked at the foot of the page. Each item is marked by how well the record supports it. This is the case against, on purpose. It is not a buyer&rsquo;s guide.</p>
+
+  </section>
+
+  <section class="cf-record" id="record">
+    <div class="cf-prose">
+      <h2>The record</h2>
+      <p>Seven items: five that Cloudflare&rsquo;s own posts and documents record, and two that are argued over.</p>
+    </div>
+
+    <div class="cf-filters" role="group" aria-label="Show items by how well they are supported">
+      <button type="button" class="cf-chip" data-tier="all" aria-pressed="true">All seven</button>
+      <button type="button" class="cf-chip" data-tier="doc" aria-pressed="false">Well documented</button>
+      <button type="button" class="cf-chip" data-tier="con" aria-pressed="false">Contested</button>
+    </div>
+
+    <div class="cf-grid" id="cfGrid">
+
+      <article class="cf-card cf-wide" data-tier="doc">
+        <span class="cf-badge doc">Well documented</span>
+        <h3>When Cloudflare stops, a large share of the web stops with it</h3>
+        <p>About a quarter of all websites sit behind Cloudflare, and more than four in five of the sites that use any reverse proxy (W3Techs, 2026). Its own post-mortems record four failures in nine months:</p>
+        <div class="cf-table-wrap">
+          <table class="cf-table">
+            <thead><tr><th scope="col">Date</th><th scope="col">What failed</th><th scope="col">How long</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">12 Jun 2025</th><td>Workers KV, Access, WARP and the dashboard</td><td>Up to 2 hours 28 minutes</td></tr>
+              <tr><th scope="row">18 Nov 2025</th><td>Core traffic across the network, after a database change doubled the size of a bot-detection file</td><td>About 2 hours 10 minutes of failure; fully normal after about 5 hours 45 minutes</td></tr>
+              <tr><th scope="row">5 Dec 2025</th><td>About 28% of the HTTP traffic Cloudflare serves</td><td>About 25 minutes</td></tr>
+              <tr><th scope="row">20 Feb 2026</th><td>Routes for about a quarter of customer-owned address ranges (roughly 1,100 of 4,306), withdrawn by a cleanup job</td><td>About 5 hours until all were restored</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>None was an attack. Three followed changes Cloudflare made to its own systems; the June 2025 one began with a failure at a storage supplier. The company then ran a resilience program it called Code Orange and declared it complete on 1 May 2026; its blog lists no network-wide outage since February.</p>
+        <p class="cf-means"><span>What it means for you.</span> If your site, your DNS and your status page all sit behind one provider, they fail together.</p>
+      </article>
+
+      <article class="cf-card" data-tier="doc">
+        <span class="cf-badge doc">Well documented</span>
+        <h3>Cloudflare reads your traffic</h3>
+        <p>A reverse proxy decrypts visitors&rsquo; traffic at its own machines before passing it to your server. That is how the product works, and it means the plaintext exists on someone else&rsquo;s hardware.</p>
+        <p>From 22 September 2016 to 18 February 2017 a bug in Cloudflare&rsquo;s HTML parser leaked that memory into other sites&rsquo; responses: cookies, authentication tokens and the contents of form posts. Cloudflare put the rate at about one request in 3.3 million, and found leaked data cached by search engines at 770 addresses across 161 domains. A Google researcher reported it. Customers&rsquo; private TLS keys did not leak.</p>
+        <p class="cf-means"><span>What it means for you.</span> For a bitcoin service, this is a trusted third party between you and your users, holding what they send you.</p>
+      </article>
+
+      <article class="cf-card" data-tier="doc">
+        <span class="cf-badge doc">Well documented</span>
+        <h3>Its own systems have been breached</h3>
+        <p><strong>November 2023.</strong> An attacker Cloudflare believes was a nation state spent ten days in its internal wiki, bug tracker and source code, viewing 120 code repositories; Cloudflare treats 76 as taken. The way in was a set of credentials stolen in Okta&rsquo;s breach a month earlier, which Cloudflare had not rotated. Cloudflare says no customer data or systems were affected.</p>
+        <p><strong>August 2025.</strong> Through a compromised sales chatbot vendor, an attacker copied the text of customer support cases from Cloudflare&rsquo;s Salesforce system, including contact details and anything customers had pasted in. Cloudflare found 104 of its own API tokens in that text and rotated them. Its network was not compromised.</p>
+        <p class="cf-means"><span>What it means for you.</span> Assume a support ticket can be read by a stranger. Never paste a key or a token into one, at any vendor.</p>
+      </article>
+
+      <article class="cf-card" data-tier="doc">
+        <span class="cf-badge doc">Well documented</span>
+        <h3>It can cut a site off, and has</h3>
+        <p>Cloudflare&rsquo;s terms let it end service to any customer at its sole discretion. It did so to the Daily Stormer in August 2017 and to 8chan in August 2019, and it blocked Kiwi Farms in September 2022. Most people were glad to see all three go.</p>
+        <p>Prince himself has argued that a company should not be making these calls, and that courts and due process should. His post on Kiwi Farms called the decision &ldquo;dangerous&rdquo; and said Cloudflare was not comfortable with it.</p>
+        <p class="cf-means"><span>What it means for you.</span> The point is the mechanism, not the three sites. One company decided, outside any court, and each site was gone for most visitors the same day.</p>
+      </article>
+
+      <article class="cf-card" data-tier="doc">
+        <span class="cf-badge doc">Well documented</span>
+        <h3>It relies on the cryptography its chief executive is warning about</h3>
+        <p>In a reply on 3 December that he later deleted, Prince said to assume anything using RSA or elliptic-curve cryptography was affected. Bitcoin signs transactions with elliptic curves. So does the web: the certificates that prove a site is the real one are signed with RSA or elliptic-curve keys.</p>
+        <p>Cloudflare&rsquo;s documentation shows where it stands. The key exchange on visitor connections is already post-quantum. The signatures are not: they are listed as planned, through a new certificate format the company expects to issue in production in the first quarter of 2027. Cloudflare is ahead of most of the industry here, and the gap is still open.</p>
+        <p class="cf-means"><span>What it means for you.</span> If elliptic-curve signatures fall, Bitcoin has work to do. So does every certificate Cloudflare serves, this site&rsquo;s included.</p>
+      </article>
+
+      <article class="cf-card" data-tier="con">
+        <span class="cf-badge con">Contested</span>
+        <h3>Tor and VPN visitors get challenged</h3>
+        <p>In 2016 Cloudflare said Tor users were more likely than others to be stopped by a CAPTCHA on sites it protects, and that most Tor traffic it saw was malicious. The Tor Project disputed the figure and said the checks amounted to censorship for its users.</p>
+        <p>Cloudflare has changed its challenge system more than once since then, and each site owner sets how strict it is. There is no current public measurement of how often Tor users are stopped.</p>
+        <p class="cf-means"><span>What it means for you.</span> The visitors most careful about privacy are the ones most likely to be turned away at your door. Test your own site over Tor.</p>
+      </article>
+
+      <article class="cf-card" data-tier="con">
+        <span class="cf-badge con">Contested</span>
+        <h3>The step up to an Enterprise contract can be abrupt</h3>
+        <p>In May 2024 an engineer at an online casino wrote that after years on the $250-a-month Business plan, Cloudflare told the company to sign a $120,000 Enterprise contract, paid a year up front, within a day, and removed its domains when the talks failed. The company moved to Fastly.</p>
+        <p>That is one customer&rsquo;s account of a sales dispute. Cloudflare staff replied in the comments, and some readers doubted the account was complete. Nobody has measured how often this happens. What can be checked: Enterprise prices are not published.</p>
+        <p class="cf-means"><span>What it means for you.</span> Know what would move you off a self-serve plan, and how fast you could leave if the price changed.</p>
+      </article>
+
+    </div>
+  </section>
+
+  <section class="cf-prose" id="company">
+    <h2>The company behind the service</h2>
+    <p>A vendor&rsquo;s finances are part of a buyer&rsquo;s homework. These figures are from Cloudflare&rsquo;s third-quarter 2026 results, published 5 November 2026.</p>
+    <div class="cf-table-wrap">
+      <table class="cf-table cf-fin">
+        <tbody>
+          <tr><th scope="row">Revenue, third quarter 2026</th><td>$782.5 million, up 39% on a year earlier</td></tr>
+          <tr><th scope="row">Revenue, first nine months of 2026</th><td>$2.12 billion, up from $1.55 billion</td></tr>
+          <tr><th scope="row">Net loss, first nine months of 2026</th><td>$227.0 million, up from $90.2 million</td></tr>
+          <tr><th scope="row">Stock-based pay, first nine months</th><td>$442.2 million, including payroll taxes on it</td></tr>
+          <tr><th scope="row">Free cash flow, first nine months</th><td>$222.5 million</td></tr>
+          <tr><th scope="row">Cash and securities, 30 September</th><td>$5.13 billion</td></tr>
+          <tr><th scope="row">Convertible notes owed, 30 September</th><td>$4.44 billion</td></tr>
+          <tr><th scope="row">Revenue the company expects for 2026</th><td>About $2.96 billion</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Revenue is growing fast, and faster than a year ago. Under standard accounting the company still loses money: what it pays staff in shares is about twice the size of the loss. It takes in more cash than it spends.</p>
+    <p>At about $376 a share on 8 December 2026, the stock market valued Cloudflare at roughly $134 billion: about 45 times the revenue it expects this year, and about 92 times its book equity of $1.46 billion. A price like that assumes many more years of fast growth, and that growth has to come from customers, by adding more of them and by earning more from each.</p>
+    <p class="cf-note">This describes the accounts. It is not a view on the shares, and nothing here is investment advice.</p>
+  </section>
+
+  <section class="cf-alts" id="alternatives">
+    <div class="cf-prose">
+      <h2>Where to go instead</h2>
+      <p>Cloudflare is several products under one login, and each has rivals. Names only: no links and no referral codes. Two companies said this week that they had moved. Helius took its API traffic to its own edge network, and Winklevoss Capital moved its website to Amazon Web Services.</p>
+    </div>
+    <div class="cf-grid cf-alt-grid">
+      <article class="cf-card"><span class="cf-badge doc">Content delivery</span><h3>Akamai</h3><p>Has been delivering web traffic since 1998, longer than anyone. By its own count it runs servers in more than 130 countries, many of them inside internet providers&rsquo; own networks.</p><p class="cf-means"><span>Drawbacks.</span> Not covered here. Please do your own research.</p></article>
+      <article class="cf-card"><span class="cf-badge doc">Content delivery</span><h3>Amazon CloudFront</h3><p>Sits beside the rest of Amazon Web Services. If your files or servers are already there, Amazon does not charge for moving data from them to CloudFront.</p><p class="cf-means"><span>Drawbacks.</span> Not covered here. Please do your own research.</p></article>
+      <article class="cf-card"><span class="cf-badge doc">Content delivery</span><h3>Bunny.net</h3><p>A European company, based in Slovenia. It publishes its prices per gigabyte, bills for what you use and asks for no contract.</p><p class="cf-means"><span>Drawbacks.</span> Not covered here. Please do your own research.</p></article>
+      <article class="cf-card"><span class="cf-badge doc">Content delivery and edge code</span><h3>Fastly</h3><p>Clears cached content worldwide in about 150 milliseconds, by its own figures. Code at its edge is compiled to WebAssembly, an open standard.</p><p class="cf-means"><span>Drawbacks.</span> Not covered here. Please do your own research.</p></article>
+      <article class="cf-card"><span class="cf-badge doc">DNS for your domain</span><h3>deSEC</h3><p>A non-profit in Berlin that hosts DNS at no charge. Its software is open source, and DNSSEC signing is on for every domain from the start.</p><p class="cf-means"><span>Drawbacks.</span> Not covered here. Please do your own research.</p></article>
+      <article class="cf-card"><span class="cf-badge doc">Looking up names</span><h3>Quad9</h3><p>A resolver run by a Swiss non-profit foundation, in place of 1.1.1.1. It blocks known malicious domains and says it does not log the addresses of the people who use it.</p><p class="cf-means"><span>Drawbacks.</span> Not covered here. Please do your own research.</p></article>
+      <article class="cf-card"><span class="cf-badge doc">Tunnels and private access</span><h3>Tailscale</h3><p>Built on WireGuard, with open-source clients. Your devices connect to each other directly and the traffic is encrypted end to end, so Tailscale cannot read it.</p><p class="cf-means"><span>Drawbacks.</span> Not covered here. Please do your own research.</p></article>
+      <article class="cf-card"><span class="cf-badge doc">File storage</span><h3>Backblaze B2</h3><p>Speaks the same interface as Amazon S3, so existing tools work with it, and it publishes one flat price per gigabyte stored.</p><p class="cf-means"><span>Drawbacks.</span> Not covered here. Please do your own research.</p></article>
+      <article class="cf-card cf-wide"><span class="cf-badge doc">All of it, yourself</span><h3>Your own server</h3><p>A web server such as nginx or Caddy on a machine you control; Caddy fetches and renews its own HTTPS certificates. Put a Tor onion address beside it and that address needs no domain registrar, no DNS and no certificate authority. It is the only option here with no third party in it, which a Bitcoiner may recognise.</p><p class="cf-means"><span>Drawbacks.</span> Not covered here. Please do your own research.</p></article>
+    </div>
+    <div class="cf-prose">
+      <p class="cf-note">Others by job. Content delivery: Azure Front Door, Gcore, Google Cloud CDN. DNS: Amazon Route 53, NS1. Static sites: GitHub Pages, Netlify, Vercel. Edge code: AWS Lambda@Edge, Deno Deploy, Fly.io. Tunnels: ngrok, plain WireGuard. Storage: Amazon S3, Wasabi.</p>
+    </div>
+  </section>
+
+  <section class="cf-prose" id="less">
+    <h2>Depending on it less, without leaving</h2>
+    <ul class="cf-list">
+      <li><strong>Split the pieces.</strong> Keep your domain registration and your DNS with companies other than the one that proxies your traffic, or run DNS at two.</li>
+      <li><strong>Keep a way around.</strong> Make sure your server can be reached directly, and practise switching the proxy off. During the November 2025 outage PostHog did that and its traffic came back before Cloudflare&rsquo;s did.</li>
+      <li><strong>Put your status page somewhere else.</strong></li>
+      <li><strong>Count the exit cost of edge-only features.</strong> Code written against Workers KV, Durable Objects or D1 has to be rewritten to run anywhere else.</li>
+      <li><strong>Keep secrets out of support tickets.</strong></li>
+    </ul>
+    <p class="cf-note">If something on this page is wrong, the message box below reaches me, and I will correct it.</p>
+  </section>
+
+  <section class="cf-prose cf-sources" id="sources">
+    <h2>Sources</h2>
+    <p class="cf-note">All read on 9 December 2026.</p>
+    <ul>
+      <li><strong>This week.</strong> Decrypt, <a href="https://decrypt.co/384853/cloudflare-ceo-bitcoin-quantum-warning-backlash" target="_blank" rel="noopener">Prince&rsquo;s post and the response</a> and <a href="https://decrypt.co/384900/cloudflare-stock-slides-bitcoin-quantum-fud" target="_blank" rel="noopener">the rumors, Cloudflare&rsquo;s statement, his denial and the share price</a>. Gizmodo, <a href="https://gizmodo.com/bitcoiners-go-to-war-with-cloudflare-after-ceos-vagueposting-around-crypto-weaknesses-2000850833" target="_blank" rel="noopener">the timeline and the two companies that moved</a>. BeInCrypto, <a href="https://beincrypto.com/crypto-crashing-cloudflare-ceo-ai-encryption-warning/" target="_blank" rel="noopener">the deleted reply of 3 December</a>. OpenAI and Anthropic, <a href="https://openai.com/index/joint-statement-recent-advances-cryptography/" target="_blank" rel="noopener">joint statement of 5 December 2026</a>.</li>
+      <li><strong>Reach.</strong> W3Techs, <a href="https://w3techs.com/technologies/details/cn-cloudflare" target="_blank" rel="noopener">usage of Cloudflare</a>: 23.9% of all websites and 83.9% of those using a reverse proxy on 16 July 2026; a quarter of all websites by 4 September 2026.</li>
+      <li><strong>Outages.</strong> Cloudflare&rsquo;s post-mortems for <a href="https://blog.cloudflare.com/cloudflare-service-outage-june-12-2025/" target="_blank" rel="noopener">12 June 2025</a>, <a href="https://blog.cloudflare.com/18-november-2025-outage/" target="_blank" rel="noopener">18 November 2025</a>, <a href="https://blog.cloudflare.com/5-december-2025-outage/" target="_blank" rel="noopener">5 December 2025</a> and <a href="https://blog.cloudflare.com/cloudflare-outage-february-20-2026/" target="_blank" rel="noopener">20 February 2026</a>; its <a href="https://blog.cloudflare.com/fail-small-resilience-plan/" target="_blank" rel="noopener">resilience plan</a> (the source for 2 hours 10 minutes) and <a href="https://blog.cloudflare.com/code-orange-fail-small-complete/" target="_blank" rel="noopener">the post declaring it complete</a>. The February post gives 6 hours 7 minutes; its own timeline runs from 17:56 to 23:03 UTC. PostHog, <a href="https://status.posthog.com/incidents/y5d8q2ybn6nj" target="_blank" rel="noopener">incident report of 18 November 2025</a>.</li>
+      <li><strong>Leak and breaches.</strong> Cloudflare, <a href="https://blog.cloudflare.com/incident-report-on-memory-leak-caused-by-cloudflare-parser-bug/" target="_blank" rel="noopener">incident report on the 2017 memory leak</a>, <a href="https://blog.cloudflare.com/thanksgiving-2023-security-incident/" target="_blank" rel="noopener">the November 2023 incident</a> and <a href="https://blog.cloudflare.com/response-to-salesloft-drift-incident/" target="_blank" rel="noopener">the August 2025 Salesloft Drift breach</a>.</li>
+      <li><strong>Terminations.</strong> Cloudflare, <a href="https://blog.cloudflare.com/why-we-terminated-daily-stormer/" target="_blank" rel="noopener">Daily Stormer, 2017</a> and <a href="https://blog.cloudflare.com/kiwifarms-blocked/" target="_blank" rel="noopener">Kiwi Farms, 2022</a>. Wikipedia, <a href="https://en.wikipedia.org/wiki/Cloudflare" target="_blank" rel="noopener">Cloudflare</a>, for 8chan.</li>
+      <li><strong>Post-quantum status.</strong> Cloudflare, <a href="https://developers.cloudflare.com/ssl/post-quantum-cryptography/pqc-cloudflare-products/" target="_blank" rel="noopener">post-quantum support by product</a>. Help Net Security, <a href="https://www.helpnetsecurity.com/2026/09/30/cloudflare-certificate-authority-2027/" target="_blank" rel="noopener">certificates scheduled for early 2027</a>.</li>
+      <li><strong>Tor.</strong> Cloudflare, <a href="https://blog.cloudflare.com/the-trouble-with-tor/" target="_blank" rel="noopener">The Trouble with Tor</a>, and the Tor Project, <a href="https://blog.torproject.org/node/1158" target="_blank" rel="noopener">The Trouble with CloudFlare</a> (both 2016).</li>
+      <li><strong>The Enterprise dispute.</strong> Robin Dev, <a href="https://robindev.substack.com/p/cloudflare-took-down-our-website" target="_blank" rel="noopener">the customer&rsquo;s account</a>, May 2024, and the comments under it.</li>
+      <li><strong>Alternatives.</strong> Each company&rsquo;s own published description of its service; figures marked as its own are its claims.</li>
+      <li><strong>Finances.</strong> Cloudflare, <a href="https://cloudflare.net/files/content_files/Q3-26-Exhibit-99-1-1.pdf" target="_blank" rel="noopener">third-quarter 2026 results</a>. Market value: $376 a share times the 357.1 million weighted-average shares in that release; the price is the 8 December close implied by Decrypt&rsquo;s 9 December figures.</li>
+    </ul>
+  </section>
+
+</div>

@@ -71,6 +71,7 @@ module.exports = function (eleventyConfig) {
     'og-borrowing-against-your-stack.jpg',
     'og-borrowing-against-your-stack-v2.jpg',
     'og-bitcoin-lenders.jpg',
+    'og-switch-from-cloudflare.jpg', // temporary page, 2026-12-09
     'og-bitcoin-inheritance-planning.jpg',
     'og-bitcoin-vs-paying-down-the-mortgage.jpg',
     'og-compare-housing-plans.jpg',
