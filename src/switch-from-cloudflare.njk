@@ -11,6 +11,8 @@ slug: switch-from-cloudflare
 # file, its three _pageassets files and og-switch-from-cloudflare.jpg (and its
 # staticAssets line), and add a 302 from /switch-from-cloudflare to
 # /risks-to-bitcoin in _redirects. SITE_GUIDE section 70 has the record.
+# One-sided on purpose (JM, 2026-12-09): negatives for Cloudflare, positives for
+# the rivals, every statement factual. No disclosure box, no set-aside cards.
 # Every figure is dated and sourced in the Sources block; none is live.
 related:
   - slug: risks-to-bitcoin
@@ -39,25 +41,20 @@ eleventyComputed:
     <p>On 8 December 2026 Matthew Prince, Cloudflare&rsquo;s chief executive, quote-posted a thread about the quantum risk to Bitcoin and added that breaking its cryptography &ldquo;won&rsquo;t even require a quantum computer&rdquo;. He gave no detail and no evidence. Asked whether he was betting against bitcoin, he said he was not.</p>
     <p>There is a real development underneath. On 2 December the NSA told operators of national security systems to speed up their move to post-quantum cryptography. On 5 December OpenAI and Anthropic said their researchers had found weaknesses in some of the cryptography that protects the internet. They did not say which algorithms, and said the findings are not an immediate threat to the public. Nothing published so far says Bitcoin&rsquo;s signature scheme is among them. What is known about the quantum risk to Bitcoin is set out in <a href="/risks-to-bitcoin">Risks to Bitcoin</a>.</p>
     <p>Bitcoiners answered Prince on X with posts about &ldquo;credible rumors&rdquo; of breaches and outages at Cloudflare. Those were jokes and inventions. Cloudflare said it was operating normally, and nothing has surfaced to support them. Some readers took them at face value, and Cloudflare&rsquo;s shares fell as much as 5.7% before the market opened on 9 December.</p>
-    <p>A company this large has a public record, and the record is more useful than the rumors. What follows comes from Cloudflare&rsquo;s own posts and filings wherever possible, with every source linked at the foot of the page. Each item is marked by how well the record supports it, and the claims that have no support are listed too, marked as such.</p>
+    <p>A company this large has a public record, and the record is more useful than the rumors. What follows comes from Cloudflare&rsquo;s own posts and filings wherever possible, with every source linked at the foot of the page. Each item is marked by how well the record supports it. This is the case against, on purpose. It is not a buyer&rsquo;s guide.</p>
 
-    <div class="cf-disclosure" role="note">
-      <div class="cf-disclosure-label">Disclosure</div>
-      <p><strong>This site runs on Cloudflare.</strong> Last Coin Standing is hosted on Cloudflare Pages, and this page reached you through Cloudflare&rsquo;s network. Most of what is listed below applies to it. No company named here has paid for a mention, and nothing on this page is a referral link.</p>
-    </div>
   </section>
 
   <section class="cf-record" id="record">
     <div class="cf-prose">
       <h2>The record</h2>
-      <p>Ten items: seven with a public record behind them, and three claims from this week that have none.</p>
+      <p>Seven items: five that Cloudflare&rsquo;s own posts and documents record, and two that are argued over.</p>
     </div>
 
     <div class="cf-filters" role="group" aria-label="Show items by how well they are supported">
-      <button type="button" class="cf-chip" data-tier="all" aria-pressed="true">All ten</button>
+      <button type="button" class="cf-chip" data-tier="all" aria-pressed="true">All seven</button>
       <button type="button" class="cf-chip" data-tier="doc" aria-pressed="false">Well documented</button>
       <button type="button" class="cf-chip" data-tier="con" aria-pressed="false">Contested</button>
-      <button type="button" class="cf-chip" data-tier="set" aria-pressed="false">Examined and set aside</button>
     </div>
 
     <div class="cf-grid" id="cfGrid">
@@ -129,27 +126,6 @@ eleventyComputed:
         <p class="cf-means"><span>What it means for you.</span> Know what would move you off a self-serve plan, and how fast you could leave if the price changed.</p>
       </article>
 
-      <article class="cf-card" data-tier="set">
-        <span class="cf-badge set">Examined and set aside</span>
-        <h3>&ldquo;Existential vulnerabilities&rdquo; and a breach in progress</h3>
-        <p>Posted on X on 8 and 9 December 2026, first as a joke at Prince&rsquo;s expense and then by copycats, some posing as Cloudflare staff. No evidence was offered. Cloudflare said it was operating normally, and its status page that day showed only minor incidents. One impersonating account was suspended within hours.</p>
-        <p class="cf-means"><span>Status.</span> Made up. A claim without evidence gets the same treatment whoever makes it.</p>
-      </article>
-
-      <article class="cf-card" data-tier="set">
-        <span class="cf-badge set">Examined and set aside</span>
-        <h3>The lava lamps have been cracked</h3>
-        <p>Cloudflare does photograph a wall of lava lamps in San Francisco as one of several sources of randomness. The post claiming an AI model had made them predictable was a joke.</p>
-        <p class="cf-means"><span>Status.</span> A joke, and a good one.</p>
-      </article>
-
-      <article class="cf-card" data-tier="set">
-        <span class="cf-badge set">Examined and set aside</span>
-        <h3>Prince is short bitcoin</h3>
-        <p>Several people accused him of it after his posts. He replied that he is not short bitcoin or any related security. Nobody has shown otherwise.</p>
-        <p class="cf-means"><span>Status.</span> No evidence. Set aside on the same standard asked of his claim about Bitcoin.</p>
-      </article>
-
     </div>
   </section>
 
@@ -175,38 +151,24 @@ eleventyComputed:
     <p class="cf-note">This describes the accounts. It is not a view on the shares, and nothing here is investment advice.</p>
   </section>
 
-  <section class="cf-prose" id="well">
-    <h2>What Cloudflare does well</h2>
-    <ul class="cf-list">
-      <li><strong>It gives a great deal away.</strong> The free plan includes protection from denial-of-service attacks with no cap on size, which is why so many small sites use it.</li>
-      <li><strong>It publishes its failures.</strong> Most of the record above comes from Cloudflare&rsquo;s own post-mortems, usually out within a day and written in detail.</li>
-      <li><strong>It is early on post-quantum cryptography.</strong> The key exchange on visitor connections is already post-quantum by default.</li>
-      <li><strong>It does not charge for data leaving its storage,</strong> where the large clouds do.</li>
-    </ul>
-  </section>
-
   <section class="cf-alts" id="alternatives">
     <div class="cf-prose">
-      <h2>Alternatives, by job</h2>
-      <p>Cloudflare is several products under one login, and each has rivals. They are listed here alphabetically, not ranked, as names only: no links and no referral codes. Two companies said this week that they had moved. Helius took its API traffic to its own edge network, and Winklevoss Capital moved its website to Amazon Web Services.</p>
+      <h2>Where to go instead</h2>
+      <p>Cloudflare is several products under one login, and each has rivals. Names only: no links and no referral codes. Two companies said this week that they had moved. Helius took its API traffic to its own edge network, and Winklevoss Capital moved its website to Amazon Web Services.</p>
     </div>
-    <div class="cf-table-wrap cf-alts-wrap">
-      <table class="cf-table cf-alt-table">
-        <thead><tr><th scope="col">The job</th><th scope="col">Who else does it</th><th scope="col">The catch</th></tr></thead>
-        <tbody>
-          <tr><th scope="row">Content delivery and attack protection</th><td>Akamai, Amazon CloudFront, Azure Front Door, Bunny.net, Fastly, Gcore, Google Cloud CDN</td><td>They fail too. Fastly: 85% of its network returned errors for most of an hour on 8 June 2021. Amazon&rsquo;s largest region: more than 14 hours on 19 and 20 October 2025. Azure Front Door: more than 8 hours on 29 October 2025.</td></tr>
-          <tr><th scope="row">DNS for your domain</th><td>Amazon Route 53, deSEC, NS1, or your registrar&rsquo;s own</td><td>None, beyond the work. DNS is the easiest part to run at two providers at once, and the part most sites leave with one.</td></tr>
-          <tr><th scope="row">Hosting a static site</th><td>GitHub Pages, Netlify, Vercel, or any web server</td><td>Each sits on someone else&rsquo;s network in turn. GitHub Pages, for one, is served through Fastly.</td></tr>
-          <tr><th scope="row">Code at the edge</th><td>AWS Lambda@Edge, Deno Deploy, Fastly Compute, Fly.io</td><td>Every one has its own programming interface. Moving in either direction is a rewrite.</td></tr>
-          <tr><th scope="row">Tunnels and private access</th><td>ngrok, Tailscale, plain WireGuard</td><td>Tailscale runs the server that coordinates your devices, unless you host the open-source version yourself.</td></tr>
-          <tr><th scope="row">File storage</th><td>Amazon S3, Backblaze B2, Wasabi</td><td>Amazon charges for data leaving. Check the exit price before the entry price.</td></tr>
-          <tr><th scope="row">Looking up names (in place of 1.1.1.1)</th><td>Quad9, or a resolver you run yourself</td><td>Running your own takes an afternoon and a small computer.</td></tr>
-          <tr><th scope="row">All of it, yourself</th><td>Your own server with nginx or Caddy, and a Tor onion address beside it</td><td>You absorb attacks yourself, your server&rsquo;s address is public, and the maintenance is yours. It is also the only row with no third party in it.</td></tr>
-        </tbody>
-      </table>
+    <div class="cf-grid cf-alt-grid">
+      <article class="cf-card"><span class="cf-badge doc">Content delivery</span><h3>Akamai</h3><p>Has been delivering web traffic since 1998, longer than anyone. By its own count it runs servers in more than 130 countries, many of them inside internet providers&rsquo; own networks.</p></article>
+      <article class="cf-card"><span class="cf-badge doc">Content delivery</span><h3>Amazon CloudFront</h3><p>Sits beside the rest of Amazon Web Services. If your files or servers are already there, Amazon does not charge for moving data from them to CloudFront.</p></article>
+      <article class="cf-card"><span class="cf-badge doc">Content delivery</span><h3>Bunny.net</h3><p>A European company, based in Slovenia. It publishes its prices per gigabyte, bills for what you use and asks for no contract.</p></article>
+      <article class="cf-card"><span class="cf-badge doc">Content delivery and edge code</span><h3>Fastly</h3><p>Clears cached content worldwide in about 150 milliseconds, by its own figures. Code at its edge is compiled to WebAssembly, an open standard.</p></article>
+      <article class="cf-card"><span class="cf-badge doc">DNS for your domain</span><h3>deSEC</h3><p>A non-profit in Berlin that hosts DNS at no charge. Its software is open source, and DNSSEC signing is on for every domain from the start.</p></article>
+      <article class="cf-card"><span class="cf-badge doc">Looking up names</span><h3>Quad9</h3><p>A resolver run by a Swiss non-profit foundation, in place of 1.1.1.1. It blocks known malicious domains and says it does not log the addresses of the people who use it.</p></article>
+      <article class="cf-card"><span class="cf-badge doc">Tunnels and private access</span><h3>Tailscale</h3><p>Built on WireGuard, with open-source clients. Your devices connect to each other directly and the traffic is encrypted end to end, so Tailscale cannot read it.</p></article>
+      <article class="cf-card"><span class="cf-badge doc">File storage</span><h3>Backblaze B2</h3><p>Speaks the same interface as Amazon S3, so existing tools work with it, and it publishes one flat price per gigabyte stored.</p></article>
+      <article class="cf-card cf-wide"><span class="cf-badge doc">All of it, yourself</span><h3>Your own server</h3><p>A web server such as nginx or Caddy on a machine you control; Caddy fetches and renews its own HTTPS certificates. Put a Tor onion address beside it and that address needs no domain registrar, no DNS and no certificate authority. It is the only option here with no third party in it, which a Bitcoiner may recognise.</p></article>
     </div>
     <div class="cf-prose">
-      <p>Moving from Cloudflare to Amazon swaps one very large company for another. The outages above are a reason to think about leaving; the outages at the alternatives are a reason not to stop thinking once you have left.</p>
+      <p class="cf-note">Others by job. Content delivery: Azure Front Door, Gcore, Google Cloud CDN. DNS: Amazon Route 53, NS1. Static sites: GitHub Pages, Netlify, Vercel. Edge code: AWS Lambda@Edge, Deno Deploy, Fly.io. Tunnels: ngrok, plain WireGuard. Storage: Amazon S3, Wasabi.</p>
     </div>
   </section>
 
@@ -226,16 +188,16 @@ eleventyComputed:
     <h2>Sources</h2>
     <p class="cf-note">All read on 9 December 2026.</p>
     <ul>
-      <li><strong>This week.</strong> Decrypt, <a href="https://decrypt.co/384853/cloudflare-ceo-bitcoin-quantum-warning-backlash" target="_blank" rel="noopener">Prince&rsquo;s post and the response</a> and <a href="https://decrypt.co/384900/cloudflare-stock-slides-bitcoin-quantum-fud" target="_blank" rel="noopener">the rumors, Cloudflare&rsquo;s statement, his denial and the share price</a>. Gizmodo, <a href="https://gizmodo.com/bitcoiners-go-to-war-with-cloudflare-after-ceos-vagueposting-around-crypto-weaknesses-2000850833" target="_blank" rel="noopener">the timeline, the status page and the two companies that moved</a>. BeInCrypto, <a href="https://beincrypto.com/crypto-crashing-cloudflare-ceo-ai-encryption-warning/" target="_blank" rel="noopener">the deleted reply of 3 December</a>. OpenAI and Anthropic, <a href="https://openai.com/index/joint-statement-recent-advances-cryptography/" target="_blank" rel="noopener">joint statement of 5 December 2026</a>.</li>
+      <li><strong>This week.</strong> Decrypt, <a href="https://decrypt.co/384853/cloudflare-ceo-bitcoin-quantum-warning-backlash" target="_blank" rel="noopener">Prince&rsquo;s post and the response</a> and <a href="https://decrypt.co/384900/cloudflare-stock-slides-bitcoin-quantum-fud" target="_blank" rel="noopener">the rumors, Cloudflare&rsquo;s statement, his denial and the share price</a>. Gizmodo, <a href="https://gizmodo.com/bitcoiners-go-to-war-with-cloudflare-after-ceos-vagueposting-around-crypto-weaknesses-2000850833" target="_blank" rel="noopener">the timeline and the two companies that moved</a>. BeInCrypto, <a href="https://beincrypto.com/crypto-crashing-cloudflare-ceo-ai-encryption-warning/" target="_blank" rel="noopener">the deleted reply of 3 December</a>. OpenAI and Anthropic, <a href="https://openai.com/index/joint-statement-recent-advances-cryptography/" target="_blank" rel="noopener">joint statement of 5 December 2026</a>.</li>
       <li><strong>Reach.</strong> W3Techs, <a href="https://w3techs.com/technologies/details/cn-cloudflare" target="_blank" rel="noopener">usage of Cloudflare</a>: 23.9% of all websites and 83.9% of those using a reverse proxy on 16 July 2026; a quarter of all websites by 4 September 2026.</li>
       <li><strong>Outages.</strong> Cloudflare&rsquo;s post-mortems for <a href="https://blog.cloudflare.com/cloudflare-service-outage-june-12-2025/" target="_blank" rel="noopener">12 June 2025</a>, <a href="https://blog.cloudflare.com/18-november-2025-outage/" target="_blank" rel="noopener">18 November 2025</a>, <a href="https://blog.cloudflare.com/5-december-2025-outage/" target="_blank" rel="noopener">5 December 2025</a> and <a href="https://blog.cloudflare.com/cloudflare-outage-february-20-2026/" target="_blank" rel="noopener">20 February 2026</a>; its <a href="https://blog.cloudflare.com/fail-small-resilience-plan/" target="_blank" rel="noopener">resilience plan</a> (the source for 2 hours 10 minutes) and <a href="https://blog.cloudflare.com/code-orange-fail-small-complete/" target="_blank" rel="noopener">the post declaring it complete</a>. The February post gives 6 hours 7 minutes; its own timeline runs from 17:56 to 23:03 UTC. PostHog, <a href="https://status.posthog.com/incidents/y5d8q2ybn6nj" target="_blank" rel="noopener">incident report of 18 November 2025</a>.</li>
       <li><strong>Leak and breaches.</strong> Cloudflare, <a href="https://blog.cloudflare.com/incident-report-on-memory-leak-caused-by-cloudflare-parser-bug/" target="_blank" rel="noopener">incident report on the 2017 memory leak</a>, <a href="https://blog.cloudflare.com/thanksgiving-2023-security-incident/" target="_blank" rel="noopener">the November 2023 incident</a> and <a href="https://blog.cloudflare.com/response-to-salesloft-drift-incident/" target="_blank" rel="noopener">the August 2025 Salesloft Drift breach</a>.</li>
-      <li><strong>Terminations.</strong> Cloudflare, <a href="https://blog.cloudflare.com/why-we-terminated-daily-stormer/" target="_blank" rel="noopener">Daily Stormer, 2017</a> and <a href="https://blog.cloudflare.com/kiwifarms-blocked/" target="_blank" rel="noopener">Kiwi Farms, 2022</a>. Wikipedia, <a href="https://en.wikipedia.org/wiki/Cloudflare" target="_blank" rel="noopener">Cloudflare</a>, for 8chan and the lava lamps.</li>
+      <li><strong>Terminations.</strong> Cloudflare, <a href="https://blog.cloudflare.com/why-we-terminated-daily-stormer/" target="_blank" rel="noopener">Daily Stormer, 2017</a> and <a href="https://blog.cloudflare.com/kiwifarms-blocked/" target="_blank" rel="noopener">Kiwi Farms, 2022</a>. Wikipedia, <a href="https://en.wikipedia.org/wiki/Cloudflare" target="_blank" rel="noopener">Cloudflare</a>, for 8chan.</li>
       <li><strong>Post-quantum status.</strong> Cloudflare, <a href="https://developers.cloudflare.com/ssl/post-quantum-cryptography/pqc-cloudflare-products/" target="_blank" rel="noopener">post-quantum support by product</a>. Help Net Security, <a href="https://www.helpnetsecurity.com/2026/09/30/cloudflare-certificate-authority-2027/" target="_blank" rel="noopener">certificates scheduled for early 2027</a>.</li>
       <li><strong>Tor.</strong> Cloudflare, <a href="https://blog.cloudflare.com/the-trouble-with-tor/" target="_blank" rel="noopener">The Trouble with Tor</a>, and the Tor Project, <a href="https://blog.torproject.org/node/1158" target="_blank" rel="noopener">The Trouble with CloudFlare</a> (both 2016).</li>
       <li><strong>The Enterprise dispute.</strong> Robin Dev, <a href="https://robindev.substack.com/p/cloudflare-took-down-our-website" target="_blank" rel="noopener">the customer&rsquo;s account</a>, May 2024, and the comments under it.</li>
+      <li><strong>Alternatives.</strong> Each company&rsquo;s own published description of its service; figures marked as its own are its claims.</li>
       <li><strong>Finances.</strong> Cloudflare, <a href="https://cloudflare.net/files/content_files/Q3-26-Exhibit-99-1-1.pdf" target="_blank" rel="noopener">third-quarter 2026 results</a>. Market value: $376 a share times the 357.1 million weighted-average shares in that release; the price is the 8 December close implied by Decrypt&rsquo;s 9 December figures.</li>
-      <li><strong>Rivals&rsquo; outages.</strong> Fastly, <a href="https://www.fastly.com/blog/summary-of-june-8-outage" target="_blank" rel="noopener">summary of 8 June 2021</a>. Amazon, <a href="https://aws.amazon.com/message/101925/" target="_blank" rel="noopener">summary of the October 2025 event</a>. Microsoft, <a href="https://techcommunity.microsoft.com/blog/azurenetworkingblog/-/4479416" target="_blank" rel="noopener">lessons from the October 2025 Front Door outages</a>.</li>
     </ul>
   </section>
 

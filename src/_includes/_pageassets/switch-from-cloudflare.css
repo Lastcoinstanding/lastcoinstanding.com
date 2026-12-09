@@ -79,14 +79,14 @@
     line-height: 1.2; color: var(--text-bright); margin: 0.7rem 0 0.8rem;
   }
   .cf-card p { font-size: 0.98rem; line-height: 1.68; color: var(--text-body); margin: 0 0 0.9rem; }
-  .cf-card[data-tier="set"] h3 { color: var(--text-dim); }
+  
   .cf-badge {
     align-self: flex-start; font-size: 0.66rem; font-weight: 600; letter-spacing: 0.14em;
     text-transform: uppercase; padding: 0.28rem 0.65rem; border-radius: 999px; border: 1px solid;
   }
   .cf-badge.doc { color: var(--green); border-color: var(--green-line); }
   .cf-badge.con { color: var(--amber); border-color: var(--amber-line); border-style: dashed; }
-  .cf-badge.set { color: var(--text-dim); border-color: var(--border-lt); }
+
   .cf-means {
     margin: auto 0 0 !important; padding-top: 0.9rem; border-top: 1px solid var(--border);
     font-size: 0.95rem !important; color: var(--text) !important;
