@@ -113,6 +113,15 @@
     "interactive": false
   },
   {
+    "_comment": "TEMPORARY page (2026-12-09, JM): listed in The Arguments nav at JM's request; remove this entry with the page (SITE_GUIDE section 70).",
+    "slug": "switch-from-cloudflare",
+    "title": "Reasons to Switch from Cloudflare",
+    "category": "arguments",
+    "group": "Objections, Answered",
+    "interactive": false,
+    "launched": "2026-12-09"
+  },
+  {
     "slug": "paper-bitcoin",
     "title": "Paper Bitcoin vs. Real Bitcoin",
     "category": "arguments",
