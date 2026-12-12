@@ -207,7 +207,21 @@ input[type="range"]:disabled::-moz-range-thumb { cursor: not-allowed; }
 .hamburger.open span:nth-child(1) { transform: rotate(45deg) translate(5px, 5px); }
 .hamburger.open span:nth-child(2) { opacity: 0; }
 .hamburger.open span:nth-child(3) { transform: rotate(-45deg) translate(5px, -5px); }
-.mobile-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(10,9,8,0.97); z-index: 1050; flex-direction: column; align-items: center; justify-content: flex-start; gap: 8px; opacity: 0; transition: opacity 0.3s; padding: 4.5rem 1rem 2.5rem; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+/* The menu's box model is set HERE, not left to page CSS (2026-12-12, JM's phone
+   report from /switch-from-cloudflare: the open menu slid sideways under a thumb).
+   The overlay and its accordion links are `width: 100%` PLUS padding, so they only
+   fitted on pages whose own CSS carries a global `* { box-sizing: border-box }`.
+   42 of 67 pages don't. On those the overlay ran 32px past the right edge and every
+   accordion link 76px past its panel, and because the overlay is its own scroll
+   container (overflow-y:auto turns overflow-x to auto too), the site-wide html/body
+   `overflow-x: clip` never reached inside it: the whole menu panned left and right.
+   Measured on all 67 pages in Chromium (320/375/393/440px) and WebKit, Safari's
+   engine (375/393/440px): the same 42 panned before this rule, none after.
+   border-box on the overlay and everything in it makes it fit
+   whatever the page sets; overflow-x:hidden keeps the menu from panning even if a
+   future entry is too wide for the phone. Long titles wrap inside their row. */
+.mobile-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; box-sizing: border-box; background: rgba(10,9,8,0.97); z-index: 1050; flex-direction: column; align-items: center; justify-content: flex-start; gap: 8px; opacity: 0; transition: opacity 0.3s; padding: 4.5rem 1rem 2.5rem; overflow-x: hidden; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.mobile-overlay *, .mobile-overlay *::before, .mobile-overlay *::after { box-sizing: border-box; }
 .mobile-overlay.show { display: flex; opacity: 1; }
 .mobile-overlay a { font-family: 'Inter', -apple-system, sans-serif; font-size: 1.1rem; font-weight: 500; color: #aaa; text-decoration: none; padding: 14px 32px; border-radius: 6px; transition: color 0.2s, background 0.2s; }
 .mobile-overlay a:hover { color: #ccc; background: rgba(255,255,255,0.04); }
