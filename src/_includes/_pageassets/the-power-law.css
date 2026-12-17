@@ -494,14 +494,50 @@ body::before{content:'';position:fixed;inset:0;background-image:url("data:image/
 .roos-table th{font-size:.7rem;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:.5px}
 .roos-table td{color:var(--text-body)}
 .roos-table tr.roos-pre td{color:var(--text-muted)}
-.roos-tests{display:flex;flex-direction:column;gap:.6rem;margin:1.2rem 0 .5rem}
-.roos-test{display:flex;gap:1rem;align-items:flex-start;background:rgba(255,255,255,.02);border:1px solid var(--border);border-radius:6px;padding:.85rem 1rem}
-.roos-test-status{flex:none;min-width:92px;font-size:.78rem;font-weight:600;color:#6fbf73;text-transform:uppercase;letter-spacing:.5px;padding-top:.1rem}
-.roos-test.roos-broken{border-color:rgba(224,148,34,0.45)}
-.roos-test.roos-broken .roos-test-status{color:var(--amber)}
-.roos-test-name{font-family:var(--font-d);font-size:1.15rem;font-weight:600;color:var(--text-bright);margin-bottom:.2rem}
-.roos-test-rule{font-size:.86rem;color:var(--text-dim);line-height:1.55}
-.roos-test-now{font-size:.86rem;color:var(--text-body);line-height:1.55;margin-top:.35rem}
-.roos-test-now strong{color:var(--red-text)}
 .roos-tests-note{font-size:.8rem;color:var(--text-muted);margin:0 0 1.5rem;font-style:italic}
-@media (max-width:600px){ .roos-test{flex-direction:column;gap:.35rem} .roos-test-status{min-width:0} }
+
+/* ── HOW THE POWER LAW IS HOLDING UP (#holding-up, 2026-12-17) ──
+   Stat tiles: name, figure, a sparkline drawn against the reading's own line,
+   a year-ago figure, the line, and the date at a flat price. No colour state
+   with distance to a line (SITE_GUIDE §50): marks are amber, lines dashed
+   grey. Only the four tests carry Not met / Met, as on the old test cards. */
+.woe{margin:1.2rem 0 1rem}
+.woe-group{margin:1.6rem 0 0}
+.section h3.woe-group-head{font-family:var(--font-b);font-size:.72rem;font-weight:600;text-transform:uppercase;letter-spacing:1.5px;color:var(--text-muted);margin:0 0 .25rem}
+.woe-group-sub{font-size:.86rem;color:var(--text-dim);line-height:1.55;margin:0 0 .8rem}
+.woe-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem}
+.woe-tile{background:var(--bg-card);border:1px solid var(--border);border-radius:8px;padding:1rem 1rem .85rem;display:flex;flex-direction:column;gap:.3rem;min-width:0}
+.woe-tile.woe-met{border-color:rgba(224,148,34,.45)}
+.woe-head{display:flex;justify-content:space-between;align-items:baseline;gap:.6rem}
+.woe-name{font-family:var(--font-d);font-size:1.12rem;font-weight:600;color:var(--text-bright);line-height:1.25;margin:0}
+.woe-status{flex:none;font-size:.68rem;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:#6fbf73;white-space:nowrap}
+.woe-tile.woe-met .woe-status{color:var(--amber)}
+.woe-tile.woe-context .woe-status{color:var(--text-muted)}
+.woe-fig{margin-top:.25rem;line-height:1.1}
+.woe-value{font-family:var(--font-d);font-size:2rem;font-weight:600;color:var(--text-bright)}
+.woe-value.woe-words{font-size:1.45rem}
+.woe-unit{font-size:.82rem;color:var(--text-dim)}
+.woe-sub{font-size:.8rem;color:var(--text-dim);line-height:1.5}
+.woe-spark-wrap{position:relative;margin:.45rem 0 .1rem}
+.woe-spark{display:block;width:100%;height:64px;overflow:visible;cursor:crosshair}
+.woe-spark:focus{outline:none}
+.woe-spark:focus-visible{outline:2px solid var(--amber);outline-offset:3px;border-radius:2px}
+.woe-tip{position:absolute;bottom:calc(100% + 4px);left:0;transform:translateX(-50%);white-space:nowrap;background:var(--bg-card);border:1px solid var(--border-lt);border-radius:4px;padding:.2rem .45rem;font-size:.74rem;color:var(--text-dim);pointer-events:none;display:none;z-index:2}
+.woe-tip strong{color:var(--text-bright);font-weight:600;margin-right:.3rem}
+.woe-delta{font-size:.8rem;color:var(--text-body);line-height:1.5}
+.woe-rule{font-size:.8rem;color:var(--text-dim);line-height:1.5;margin:.2rem 0 0}
+.woe-rule strong{color:var(--text-body);font-weight:600}
+.woe-rule a,.woe-tables a,#woeLead a{color:var(--amber);text-decoration:none;border-bottom:1px dotted var(--orange-dim)}
+.woe-flat{font-size:.8rem;color:var(--text-body);line-height:1.5;border-top:1px solid var(--border);padding-top:.5rem;margin:auto 0 0}
+.woe-flat:empty{display:none}
+.woe-note{margin-top:.6rem}
+.woe-tables .roos-table{margin-top:.9rem}
+.woe-cap{caption-side:top;text-align:left;font-size:.74rem;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:var(--text-muted);padding-bottom:.3rem}
+.woe-tables .roos-table td:first-child{color:var(--text)}
+.woe-tables-note{font-size:.8rem;color:var(--text-muted);margin:.7rem 0 0}
+.woe-table-wide{overflow-x:auto}
+#woeTable{min-width:620px}
+#woeTable th,#woeTable td{text-align:left;vertical-align:top}
+#woeYears{min-width:480px}
+@media (max-width:880px){ .woe-grid{grid-template-columns:repeat(2,minmax(0,1fr))} }
+@media (max-width:560px){ .woe-grid{grid-template-columns:1fr} .woe-tables .roos-table{font-size:.78rem} .woe-tables .roos-table th,.woe-tables .roos-table td{padding:.35rem .35rem} }

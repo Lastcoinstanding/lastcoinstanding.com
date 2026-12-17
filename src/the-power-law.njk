@@ -72,7 +72,7 @@ faq:
 eleventyComputed:
   head_extras: "{% include '_pageassets/the-power-law-head.html' %}"
   page_styles: "{% include '_pageassets/the-power-law.css' %}"
-  page_scripts: "{% include '_pageassets/shared/modeling-assumptions.js' %}\n{% include '_pageassets/shared/calculator-helpers.js' %}\n{% include '_pageassets/shared/power-law-data.js' %}\n{% include '_pageassets/shared/spike-record.js' %}\n{% include '_pageassets/the-power-law.js' %}"
+  page_scripts: "{% include '_pageassets/shared/modeling-assumptions.js' %}\n{% include '_pageassets/shared/calculator-helpers.js' %}\n{% include '_pageassets/shared/power-law-data.js' %}\n{% include '_pageassets/shared/daily-closes.js' %}\n{% include '_pageassets/shared/spike-record.js' %}\n{% include '_pageassets/the-power-law.js' %}"
 ---
 <div class="page">
   <div class="page-header">
@@ -98,7 +98,7 @@ eleventyComputed:
     <div class="hero-insight">
       <div class="hero-stat">For every ~13% increase in Bitcoin's age, <em>the trend price doubles.</em></div>
       <p class="hero-body">This relationship &mdash; <em>proportional</em><sup title="The characterization of Bitcoin's power law growth as 'proportional and sustainable' originates from Matthew Mežinskis (Porkopolis Economics).">1</sup>, not exponential &mdash; has held across 15 years and nine orders of magnitude, from $0.01 to $100,000. It describes growth that naturally decelerates as the network matures: fast enough to be transformative, slow enough to be <em>sustainable</em>.<sup title="The characterization of Bitcoin's power law growth as 'proportional and sustainable' originates from Matthew Mežinskis (Porkopolis Economics).">1</sup> It is not an investment thesis. It is an empirical observation about how Bitcoin scales.</p>
-      <p class="hero-body">The model is called the <strong>Power Law</strong>. Its R&sup2; exceeds 95%.<sup title="R² (R-squared) measures how well a statistical model fits observed data. A value of 1.0 means the model explains 100% of the variation; 0 means none. An R² above 0.95 is exceptionally rare for any financial model and indicates the Power Law explains more than 95% of Bitcoin's long-term price variation.">2</sup> Its floor, the line at 0.42&times; trend, held through the March 2020 COVID crash and the 2022 FTX collapse: from 2011 to October 2026 price went beneath it only briefly, by 5.1% at most in the sampled record. In November 2026 price fell below it, and <a href="/the-bitcoin-floor#the-tripwire">The Bitcoin Floor</a> reports that test daily. And it has held not only in-sample but out-of-sample: first identified in 2014, every subsequent year has confirmed the trajectory. One caveat from the statistical literature: <a href="https://arxiv.org/abs/2605.21316" target="_blank" rel="noopener">a 2026 audit</a> finds the fitted exponent sensitive to the chosen time origin &mdash; the model is stronger as a forecaster than as a physical constant &mdash; which is why this site treats the trend as a scenario to reason from, never a promise.</p>
+      <p class="hero-body">The model is called the <strong>Power Law</strong>. Its R&sup2; exceeds 95%.<sup title="R² (R-squared) measures how well a statistical model fits observed data. A value of 1.0 means the model explains 100% of the variation; 0 means none. An R² above 0.95 is exceptionally rare for any financial model and indicates the Power Law explains more than 95% of Bitcoin's long-term price variation.">2</sup> Its floor, the line at 0.42&times; trend, held through the March 2020 COVID crash and the 2022 FTX collapse: from 2011 to October 2026 price went beneath it only briefly, by 5.1% at most in the sampled record. In November 2026 price fell below it: <a href="/the-bitcoin-floor#the-tripwire">The Bitcoin Floor</a> reports that test daily, and <a href="#holding-up">How the Power Law Is Holding Up</a>, further down this page, sets it beside five other readings. And it has held not only in-sample but out-of-sample: first identified in 2014, every subsequent year has confirmed the trajectory. One caveat from the statistical literature: <a href="https://arxiv.org/abs/2605.21316" target="_blank" rel="noopener">a 2026 audit</a> finds the fitted exponent sensitive to the chosen time origin &mdash; the model is stronger as a forecaster than as a physical constant &mdash; which is why this site treats the trend as a scenario to reason from, never a promise.</p>
     </div>
 
     <!-- LIVE DOUBLING STAT STRIP -->
@@ -248,14 +248,92 @@ eleventyComputed:
         </details>
       </div>
       <p class="prose">The obvious objection is that a curve fitted to the price series is being used to judge the price series. It is, and that is why the second panel matters more than the first. &ldquo;&times; reference&rdquo; compares each fit with a line drawn in hindsight; the share of later prices that landed inside a past fit&rsquo;s channel does not depend on hindsight at all. A second objection is that with hundreds of data points, a new quarter can barely move the fit, so the late stability could be inertia. It isn&rsquo;t only that: two more years of prices sitting at the floor would pull the full-record exponent from about 5.63 to about 5.47 and the trend two years out down by nearly a fifth. The fit can still move. The prices since 2016 simply haven&rsquo;t pushed it.</p>
-      <p class="prose"><strong>What this does not show.</strong> &ldquo;Since 2016&rdquo; covers about two and a half halving cycles. The quarterly fits overlap, so they are many views of the same few cycles, not dozens of independent tests. And a model that has held for a decade can still stop holding. So the page states in advance what would count against it, and checks every month. Meeting one of these weakens the case for the model; it does not end it by itself:</p>
-      <div class="roos-tests" id="roosTests">
-        <div class="roos-test" data-test="floor"><div class="roos-test-status">&mdash;</div><div class="roos-test-body"><div class="roos-test-name">1 &middot; A sustained break of the floor</div><div class="roos-test-rule">Price below 0.42&times; the reference trend for more than six months in a row. Not seen since 2016.</div><div class="roos-test-now"></div></div></div>
-        <div class="roos-test" data-test="refit"><div class="roos-test-status">&mdash;</div><div class="roos-test-body"><div class="roos-test-name">2 &middot; A refit that leaves the stable range</div><div class="roos-test-rule">A fit over the whole record putting today&rsquo;s trend outside 0.68&times;&ndash;1.24&times; the reference line, the range every fit since 2016 has stayed inside.</div><div class="roos-test-now"></div></div></div>
-        <div class="roos-test" data-test="channel"><div class="roos-test-status">&mdash;</div><div class="roos-test-body"><div class="roos-test-name">3 &middot; A fit that fails its own channel</div><div class="roos-test-rule">Any fit made since 2016 with less than 80% of its next four years inside its own channel.</div><div class="roos-test-now"></div></div></div>
-      </div>
-      <p class="roos-tests-note">Thresholds fixed on 2026-09-23 and computed live from the same price series as the charts. Ruled in advance so they cannot be moved after the fact.</p>
+      <p class="prose"><strong>What this does not show.</strong> &ldquo;Since 2016&rdquo; covers about two and a half halving cycles. The quarterly fits overlap, so they are many views of the same few cycles, not dozens of independent tests. And a model that has held for a decade can still stop holding. What would count against it was set in advance and is checked every month: <a href="#holding-up">the next section</a> has each test beside its line, and how it has moved.</p>
       <p class="prose" id="roosRicher"><strong>One more thing a careful reader should know.</strong> The reference line this site draws (a&nbsp;=&nbsp;1.6&times;10<sup>&minus;17</sup>, b&nbsp;=&nbsp;5.77) is the Porkopolis fit as recorded here in May 2026, from the price history its authors had then. Fitting the same method to every price through <span class="roos-r-date">&mdash;</span> gives a slightly shallower line (b&nbsp;=&nbsp;<span class="roos-r-b">&mdash;</span>) that puts today&rsquo;s trend about <span class="roos-r-pct">&mdash;</span> lower. Against that line, today&rsquo;s price sits at <span class="roos-r-refit">&mdash;</span> trend rather than <span class="roos-r-canon">&mdash;</span>. So wherever this site says bitcoin is below trend, a fresh fit says it is somewhat less far below.</p>
+    </div>
+
+    <!-- HOW THE POWER LAW IS HOLDING UP (2026-12-17, JM): six readings, each
+         against its own line, drawn over time. Rendered by the-power-law.js
+         (#holding-up block); SITE_GUIDE §11.z. -->
+    <div class="section" id="holding-up">
+      <h2>How the Power Law Is Holding Up</h2>
+      <p class="prose">No single reading settles whether the Power Law still describes bitcoin. These six are the ones this site watches, each drawn against its own line. Four are tests, with lines fixed in August and September 2026, before price fell through the floor. Meeting one weakens the case for the model; none ends it alone. The other two are context: where price sits against the floor, and R&sup2;, the usual measure of fit.</p>
+      <p class="prose" id="woeLead"></p>
+      <div class="woe" id="woe">
+        <section class="woe-group" aria-labelledby="woeG1">
+          <h3 class="woe-group-head" id="woeG1">How low price goes</h3>
+          <p class="woe-group-sub">The floor is the channel&rsquo;s lower edge, 0.42&times; the trend.</p>
+          <div class="woe-grid">
+          <article class="woe-tile" data-reading="position">
+            <div class="woe-head"><h4 class="woe-name">Price against the floor</h4><span class="woe-status"></span></div>
+            <div class="woe-fig"><span class="woe-value">&mdash;</span> <span class="woe-unit"></span></div>
+            <div class="woe-sub"></div>
+            <div class="woe-spark-wrap"><svg class="woe-spark" role="img" tabindex="0" aria-label="Price against the floor"></svg><div class="woe-tip" aria-hidden="true"></div></div>
+            <div class="woe-delta"></div>
+            <p class="woe-rule"><strong>What it is:</strong> today&rsquo;s price against the floor, 0.42&times; the reference trend. The chart shows price as a multiple of the trend since 2016.</p>
+            <p class="woe-flat"></p>
+          </article>
+          <article class="woe-tile" data-reading="tripwire" data-test="tripwire">
+            <div class="woe-head"><h4 class="woe-name">The floor test</h4><span class="woe-status"></span></div>
+            <div class="woe-fig"><span class="woe-value">&mdash;</span> <span class="woe-unit"></span></div>
+            <div class="woe-sub"></div>
+            <div class="woe-spark-wrap"><svg class="woe-spark" role="img" tabindex="0" aria-label="The floor test"></svg><div class="woe-tip" aria-hidden="true"></div></div>
+            <div class="woe-delta"></div>
+            <p class="woe-rule"><strong>Its line:</strong> more than 30 daily closes in a row, each more than 10% below the floor. Set in August 2026, and reported daily on <a href="/the-bitcoin-floor#the-tripwire">The Bitcoin Floor</a>.</p>
+            <p class="woe-flat"></p>
+          </article>
+          <article class="woe-tile" data-reading="floor" data-test="floor">
+            <div class="woe-head"><h4 class="woe-name">Six months under the floor</h4><span class="woe-status"></span></div>
+            <div class="woe-fig"><span class="woe-value">&mdash;</span> <span class="woe-unit"></span></div>
+            <div class="woe-sub"></div>
+            <div class="woe-spark-wrap"><svg class="woe-spark" role="img" tabindex="0" aria-label="Six months under the floor"></svg><div class="woe-tip" aria-hidden="true"></div></div>
+            <div class="woe-delta"></div>
+            <p class="woe-rule"><strong>Its line:</strong> price below the floor for more than six months in a row, in the site&rsquo;s sampled series. Set in September 2026.</p>
+            <p class="woe-flat"></p>
+          </article>
+          </div>
+        </section>
+        <section class="woe-group" aria-labelledby="woeG2">
+          <h3 class="woe-group-head" id="woeG2">The trend itself</h3>
+          <p class="woe-group-sub">The Power Law proper: the fitted line, and how past fits held up on the prices that came after them.</p>
+          <div class="woe-grid">
+          <article class="woe-tile" data-reading="refit" data-test="refit">
+            <div class="woe-head"><h4 class="woe-name">A fresh fit against the reference line</h4><span class="woe-status"></span></div>
+            <div class="woe-fig"><span class="woe-value">&mdash;</span> <span class="woe-unit"></span></div>
+            <div class="woe-sub"></div>
+            <div class="woe-spark-wrap"><svg class="woe-spark" role="img" tabindex="0" aria-label="A fresh fit against the reference line"></svg><div class="woe-tip" aria-hidden="true"></div></div>
+            <div class="woe-delta"></div>
+            <p class="woe-rule"><strong>Its line:</strong> a fit over every price putting today&rsquo;s trend outside 0.68&times;&ndash;1.24&times; the reference line, the range every fit since 2016 has stayed inside. Set in September 2026.</p>
+            <p class="woe-flat"></p>
+          </article>
+          <article class="woe-tile" data-reading="channel" data-test="channel">
+            <div class="woe-head"><h4 class="woe-name">Past fits against what came after</h4><span class="woe-status"></span></div>
+            <div class="woe-fig"><span class="woe-value">&mdash;</span> <span class="woe-unit"></span></div>
+            <div class="woe-sub"></div>
+            <div class="woe-spark-wrap"><svg class="woe-spark" role="img" tabindex="0" aria-label="Past fits against what came after"></svg><div class="woe-tip" aria-hidden="true"></div></div>
+            <div class="woe-delta"></div>
+            <p class="woe-rule"><strong>Its line:</strong> any fit made since 2016 with less than 80% of its next four years inside its own channel, 0.42&times;&ndash;3&times; its trend. Set in September 2026.</p>
+            <p class="woe-flat"></p>
+          </article>
+          <article class="woe-tile" data-reading="r2">
+            <div class="woe-head"><h4 class="woe-name">R&sup2;, the usual measure of fit</h4><span class="woe-status"></span></div>
+            <div class="woe-fig"><span class="woe-value">&mdash;</span> <span class="woe-unit"></span></div>
+            <div class="woe-sub"></div>
+            <div class="woe-spark-wrap"><svg class="woe-spark" role="img" tabindex="0" aria-label="R&sup2;, the usual measure of fit"></svg><div class="woe-tip" aria-hidden="true"></div></div>
+            <div class="woe-delta"></div>
+            <p class="woe-rule"><strong>What it is:</strong> how closely one line fits the whole record, where 1 is a perfect fit. Fred Krueger, whose careful work on bitcoin&rsquo;s lows is the starting point for this site&rsquo;s Yearly Lows page, <a href="https://x.com/dotkrueger/status/2132820795269460227" target="_blank" rel="noopener">has suggested</a> an R&sup2; under 0.85 as the line for a break. <a href="/the-bitcoin-floor#floor-and-model">Why it is read here beside the tests</a>.</p>
+            <p class="woe-flat"></p>
+          </article>
+          </div>
+        </section>
+      </div>
+      <p class="roos-tests-note woe-note" id="woeNote"></p>
+      <details class="roos-table-wrap woe-tables">
+        <summary>Show the numbers</summary>
+        <div class="woe-table-wide"><table class="roos-table" id="woeTable"><caption class="woe-cap">The six readings today</caption><thead><tr><th>Reading</th><th>Today</th><th>A year ago</th><th>Its line</th><th id="woeFlatTh">At a flat price</th></tr></thead><tbody></tbody></table></div>
+        <div class="woe-table-wide"><table class="roos-table" id="woeYears"><caption class="woe-cap">At the last sample of each year</caption><thead><tr><th>Sample</th><th>Price, &times; trend</th><th>Days under the floor</th><th>Fresh fit, &times; reference</th><th>Weakest past fit</th><th>R&sup2;</th></tr></thead><tbody></tbody></table></div>
+        <p class="woe-tables-note">The floor test is read from the latest daily closes, which its tile&rsquo;s chart shows. Every other figure is computed in your browser from the site&rsquo;s price series (<code>PL_DATA</code>).</p>
+      </details>
     </div>
 
 
