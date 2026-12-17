@@ -120,10 +120,10 @@
      (STYLE_GUIDE §12) and kept here, one source for every page's words:
      floorVerb() for the real-estate family's straight line ("Drifts" /
      "Rises"), floorFall() for the retirement family's fall-and-stay, with the
-     suffixes and the one-line note the pages print beside it. target('floor')
-     is 0.42x in either state. AMENDED 2026-12-17: the retirement family's path
-     below the floor is no longer the rise; it is stressTarget() above, and
-     floorFall() words it as a stress test again. */
+     suffixes and the one-line note the pages print beside it. AMENDED
+     2026-12-17: below the floor neither family's path is the rise any more.
+     Both read stressTarget() above; floorFall() and floorLine() word them as
+     stress tests again, and floorVerb() is retired. */
   function belowFloor(m) { return m < PL_FLOOR; }
   /* The real-estate family's straight line, by state (2026-12-17, JM: "apply
      the same update there too"). Above the floor it drifts to 0.42x by the
