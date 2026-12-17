@@ -584,6 +584,8 @@ the copy as it stood then, since rewritten. The next `open` failure belongs to
 an episode that does not exist yet, so expect an `episode count` failure first
 — and treat it as the page event described below, not a number to bump.*
 
+*The `episode count` failure came at the 2026-12-17 refresh: the November 2026 approach, added as the fifth card (`id: '2026b'`, open). **While it is open, every append fails `[floor-qa]` on its `to`, `samples`, `spanDays` and depth:** copy the new values from `floorParityQA().episodes[4]` into the entry, rewrite the body's dated figures, and re-read the section lead and "What counts as one approach" (the 108-day gap between July and November 2026 is stated there). When it closes, follow the `open` steps above.*
+
 **Any other episode failure is a real finding.** A changed `from`, `to`,
 `belowPct` or `spanDays` on a *closed* episode means the historical series moved
 underneath a published card — investigate the data before touching the card.
@@ -662,6 +664,8 @@ not a published error.
 Added 2026-10-04 with DR v2 Stage A. `drQA()` (console-runnable on `/disciplined-rebalancing`, and run on every load as `[dr-qa]`) truncates the series at the **2026-09-30** sample, located by exact date, and asserts the §5 fixture: the three presets in an IRA and taxable (20% + NIIT) from 2011 and 2014 (±0.01×), Conservative's per-cycle sales and buy backs, the context shares (17% / 13% at or above 2×, 56% at or below 1×), the legacy `sell=80&rebuy=50` mapping, FIFO vs highest-cost vs average cost on a two-lot case, the deadline firing on the first sample at or past `cap × 30.44` days, and a clean bare load.
 
 After a refresh, load the page and read the console line. Same rule as §5.1b: **if `[dr-qa]` fails, fix the anchor, never the constants.** A failure that names the anchor means the 2026-09-30 sample moved or was renumbered; a failure on a figure with the anchor present means the engine or the series under the anchor changed, which is a defect to investigate, not a constant to re-pin. The live figures on the page move with every refresh and are not asserted.
+
+*Fired at the 2026-12-17 refresh on the legacy mapping (1.77 / 0.86 against 1.78 / 0.87): `parseParams` mapped `sell=80&rebuy=50` on the whole record while the rest of the fixture stopped at the anchor. Fixed at the anchor: `parseParams(p, asOf)` passes the anchor to `ratioAtPercentile`, from `drQA` only.*
 
 ## 6. OG image regeneration (product-forward cards)
 

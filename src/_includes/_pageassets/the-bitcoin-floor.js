@@ -40,8 +40,11 @@
   // shared with `shared/reversion-durations.js`.
   //
   // ── THE SENSITIVITY, STATED BECAUSE IT IS ASYMMETRIC ──
-  // The 100-day gap is INSENSITIVE: every value from 30 to 200 days yields
-  // the same four episodes. The ~1% graze band is LOAD-BEARING at exactly one
+  // The 100-day gap WAS insensitive (30 to 200 days gave the same four
+  // episodes) until the November 2026 approach: its first band sample is 108
+  // days after July 2026's last, so any gap from 24 to 107 days gives the same
+  // five episodes and 108 or more joins those two. The page says so beside
+  // the strip (2026-12-17). The ~1% graze band is LOAD-BEARING at exactly one
   // place — below about 0.9% the July 2026 approach disappears, because its
   // deepest sample sits 0.7% ABOVE the floor and never breached it. Both
   // swept in FLOOR_VISIT_DEFINITION_MINIREPORT.md; the page states this in
@@ -131,6 +134,22 @@
       kind: 'graze', modern: true,
       kindLabel: 'An approach, closed — not yet scored',
       body: 'The most recent approach, and the only closed one on this page with <strong>no outcome yet</strong>. Two samples sat in the band and neither breached the line — the deeper of them came <strong>within 0.7% of the floor</strong> without going under. Price had left the band by 31 August, when the first sample after it read 0.51× trend, so the approach now has an “after”: 18 days in the band by sample span, 78 bracketed. What it does not yet have is a reversion reading. That is measured 24 months from the deepest close, which falls in <strong>July 2028</strong>; until then this approach is described, not scored, and no outcome is estimated here.<br><br>It is also the episode that the visit definition is doing the most work for. Under a rule counting only closes strictly below the floor, this approach would not appear on this page at all; under the 1% band it does. That is stated rather than buried, because it is the one place where a reasonable change to the definition would change what this page reports.'
+    },
+    {
+      id: '2026b',
+      when: 'Nov 2026 – open',
+      from: '2026-11-16', to: '2026-12-16',
+      samples: 4, spanDays: 30, bracketDays: null,
+      deepestXt: 0.261, deepestOn: '2026-12-16', belowPct: 37.8,
+      // Added at the 2026-12-17 refresh, OPEN. Every field here is the series'
+      // reading through its last sample, so [floor-qa] fails at each refresh
+      // until the episode closes: rewrite to / samples / spanDays / deepest and
+      // the body's figures then (MONTHLY_REFRESH_CHECKLIST 5.1). The daily
+      // reading is the note under the hero, never this card.
+      xt24: null, gap24: null, open: true,
+      kind: 'break', modern: true,
+      kindLabel: 'Open: far below the floor',
+      body: 'The fifth approach, and the first in the modern record to go far under the line. Four samples so far, each lower than the last: <strong>5.9% below the floor</strong> on 16 November, 14.8% on 28 November, 33.3% on 10 December and <strong>37.8% below</strong> on 16 December, the last sample in the series. Before this, the deepest modern sample was 5.1% under, in 2015.<br><br>This card is read from the ~12-day series, so it lags. The note at the top of this page follows the same episode on daily closes, which show price under the line every day since 13 November. Whether it meets this page’s test for a break is reported in <a href="#the-tripwire">the status box below</a>, not here.<br><br>It is <strong>open, with no outcome</strong>. An approach is scored 24 months after its deepest close, and this one may not have reached its deepest close yet. Nothing is inferred from it, and it is left out of the reversion figures on this page.<br><br><strong>On the grouping.</strong> The last July 2026 sample in the band and the first November one are 108 days apart, just over the 100-day gap that starts a new approach. Under a gap rule of 108 days or more, the two would be one approach that began in July.'
     }
   ];
 
@@ -1204,7 +1223,7 @@
     $('flScatterNote').innerHTML =
       '<strong>No line is fitted through these points, deliberately.</strong> Excess is very nearly the annualised change ' +
       'in the ×-trend ratio between entry and exit, so against a common endpoint it is close to arithmetic rather than an ' +
-      'estimated effect — and these are ~12-day samples from four clusters, not 26 independent observations. A regression ' +
+      'estimated effect — and these are ~12-day samples from a few clusters, not ' + entrySet().length + ' independent observations. A regression ' +
       'would imply both a precision and an independence the data does not have. ' +
       (dropped > 0
         ? 'Also excluded: <strong>' + dropped + ' ' + (dropped === 1 ? 'entry' : 'entries') + ' held under a year</strong>, ' +
@@ -1542,7 +1561,7 @@
         ? 'The <a href="#the-tripwire">break test</a> further down this page has fired.'
         : 'The <a href="#the-tripwire">break test</a> further down this page is running.') +
       (seriesHasIt ? '' :
-        ' The history here (the chart, the four approaches, the entry measurements) ends at the last series sample, ' +
+        ' The history here (the chart, the approaches, the entry measurements) ends at the last series sample, ' +
         dayDate(isoOf(lastSampleDay)) + ', and does not yet include this episode. It will be added as a fifth approach at the next data refresh.');
     el.innerHTML = html;
     el.hidden = false;
@@ -1574,8 +1593,8 @@
        daily.status === 'ok'
          ? ('The tripwire&rsquo;s day count and the note under the header read completed daily candles (UTC close) for BTC-USD from ' + daily.provider + ', ' + daily.rows.length + ' days through ' + dayDate(daily.rows[daily.rows.length - 1].iso) + ', fetched when this page loaded. Each close is compared with the floor for its own day. The day in progress is not counted.')
          : (daily.status === 'loading' ? 'Loading.' : 'The daily candles did not load (Coinbase, then Kraken, were tried), so the tripwire&rsquo;s day count is not shown.')],
-      ['The four episodes',
-       'Static, from <code>analysis/2026-08-20-power-law-floor.md</code> §2 &mdash; historical facts that do not refresh. <code>floorParityQA()</code> recomputes them from the series on every load and fails loudly if they no longer match.'],
+      ['The five episodes',
+       'The first four are static, from <code>analysis/2026-08-20-power-law-floor.md</code> §2 &mdash; historical facts that do not refresh. The fifth is open and is rewritten from the series at each refresh until it closes. <code>floorParityQA()</code> recomputes them from the series on every load and fails loudly if they no longer match.'],
       ['Quantile fits',
        'Static, from the same note §1: pinball-loss quantile regressions at &tau; = 0.02 to 0.50, each fitted with a free slope. Not recomputed in-browser.'],
       ['The parity measurement',
