@@ -479,6 +479,12 @@
   var SR = window.SpikeRecord, EPS = RE.EPS;
   var PROJ = SR.nextSpike(), PEAKS = PROJ.peaks, LOWS = SR.cycleLows();
   var LOWS_DESC = LOWS.map(function(l){ return l.m; }).sort(function(a, b){ return b - a; });
+  // Completed cycles apart from the open one (2026-12-17): the band and the
+  // "past cycle lows" labels describe cycles that have finished. Folding the
+  // open cycle in made them read 0.26x-0.56x once December 2026 was sampled.
+  var LOWS_DONE = LOWS.filter(function(l){ return !l.open; }), LOW_OPEN = LOWS.filter(function(l){ return l.open; })[0] || null;
+  if (!LOWS_DONE.length) { LOWS_DONE = LOWS; LOW_OPEN = null; }
+  var DONE_MIN = Math.min.apply(null, LOWS_DONE.map(function(l){ return l.m; })), DONE_MAX = Math.max.apply(null, LOWS_DONE.map(function(l){ return l.m; }));
   var LOW_GREEN = Math.round(LOWS_DESC[0] * 100) / 100, LOW_AMBER = Math.round(LOWS_DESC[1] * 100) / 100;
   var REPLAY = RE.replays(LOWS.map(function(l){ return l.d; }));
   var ROWS14 = RE.rowsFrom('2014-01');
@@ -638,9 +644,10 @@
         o += '<div class="tick" style="left:' + scL(p.m) + '"></div><span class="lab' + (end ? ' e' : '') + '" style="left:' + scL(p.m) + '"><span class="lg">' + p.y + ' peak </span><span class="sm">’' + p.y.slice(-2) + ' </span>' + fxs(p.m) + '</span>';
       });
     } else {
-      var lmin = LOWS_DESC[LOWS_DESC.length - 1], lmax = LOWS_DESC[0];
+      var lmin = DONE_MIN, lmax = DONE_MAX;
       o += '<div class="zone z-low" style="left:' + scL(SC_MIN) + ';width:' + scW(SC_MIN, lmax) + '"></div>';
-      LOWS.forEach(function(l){ o += '<div class="tick t-low" style="left:' + scL(l.m) + '"></div>'; });
+      // A low far under the scale's left end (the floor) is named in the text below, not ticked off the track.
+      LOWS.forEach(function(l){ if (l.m >= SC_MIN * 0.94) o += '<div class="tick t-low" style="left:' + scL(l.m) + '"></div>'; });
       o += '<span class="lab s l-low" style="left:' + scL(SC_MIN) + '">Past cycle lows ' + lowx(lmin) + '–' + lowx(lmax) + '</span>';
     }
     var se = sellEff(R);
@@ -678,11 +685,13 @@
       : sv === 'amber' ? 'Uncertain. Reached only if ' + lastY + ' was unusually small (next peak up to about ' + alt + '). If spikes keep shrinking (about ' + mid + '), this rule doesn’t fire next cycle.'
       : 'Unlikely. Above both projections for the next spike (about ' + mid + ', or up to about ' + alt + '). On the record so far, this rule may not fire again.';
     // Buy-back track: every cycle low, the band they span, the trend.
-    var lo = LOWS_DESC[LOWS_DESC.length - 1], hi = LOWS_DESC[0];
+    var lo = DONE_MIN, hi = DONE_MAX;
     $('dr2KeyLows').textContent = 'Where every past cycle bottomed (' + lowx(lo) + '–' + lowx(hi) + ')';
     var bh = buyHits(R.rx);
     $('dr2BuyHist').innerHTML = 'Cycle lows, newest first: ' + LOWS.slice().reverse().map(function(l){ var t = l.y + ' ' + lowx(l.m) + (l.open ? ' (so far)' : ''); return l.m <= R.rx + EPS ? '<b>' + t + ' ✓</b>' : '<span class="miss">' + t + '</span>'; }).join(' · ') +
-      '. <b>' + bh.length + ' of ' + LOWS.length + '</b> fell to ' + fx(R.rx) + ' or below (✓). Unlike the spikes, the lows haven’t shrunk: every cycle bottomed between ' + lowx(lo) + ' and ' + lowx(hi) + '.';
+      '. <b>' + bh.length + ' of ' + LOWS.length + '</b> fell to ' + fx(R.rx) + ' or below (✓). Unlike the spikes, the lows haven’t shrunk: ' + (LOW_OPEN ? 'the ' + (['no','one','two','three','four','five','six','seven','eight','nine'][LOWS_DONE.length] || LOWS_DONE.length) + ' completed cycles' : 'every cycle') + ' bottomed between ' + lowx(lo) + ' and ' + lowx(hi) +
+      (!LOW_OPEN ? '.' : +LOW_OPEN.m.toFixed(2) < +lo.toFixed(2) ? ', and this one has gone lower: ' + lowx(LOW_OPEN.m) + ' so far, below the left end of this scale.'
+        : ', and this one is at ' + lowx(LOW_OPEN.m) + ' so far.');
     var bv = buyVerdict(R.rx), bf = $('dr2BuyFlag');
     bf.className = 'dr2-flag ' + bv;
     bf.textContent = bv === 'green' ? 'Likely reached. Every past cycle fell at least this far, the latest included. If swings narrow in future, lows could stay higher; a level near trend is the safest.'
@@ -1161,7 +1170,7 @@
   function r2(v){ return Math.round(v * 100) / 100; }
   function nearestFed(v){ return [0, 15, 20].reduce(function(b, c){ return Math.abs(c - v) < Math.abs(b - v) ? c : b; }, 15); }
   // Parse a query string into a state patch. Pure, so drQA can test it.
-  function parseParams(p){
+  function parseParams(p, asOf){
     var out = { present: false };
     KEYS.forEach(function(k){ if (p.has(k)) out.present = true; });
     if (p.has('from') && p.get('from') === 'spikes') { out.fromSpikes = true; out.present = true; }
@@ -1184,7 +1193,9 @@
       // Legacy percentile links: the old rule sold everything on the way up
       // with no deadline; levels mapped on the since-2011 set.
       var sp = parseFloat(p.get('sell')), bp = parseFloat(p.get('rebuy'));
-      var sx = r2(clamp(RE.ratioAtPercentile(isFinite(sp) ? sp : 80, '2011-01'), SX_MIN, SX_MAX)), rx = r2(clamp(RE.ratioAtPercentile(isFinite(bp) ? bp : 50, '2011-01'), RX_MIN, RX_MAX));
+      // asOf is passed only by drQA, so the fixture reads the series as it stood
+      // at its anchor; the page itself maps on the whole record.
+      var sx = r2(clamp(RE.ratioAtPercentile(isFinite(sp) ? sp : 80, '2011-01', asOf), SX_MIN, SX_MAX)), rx = r2(clamp(RE.ratioAtPercentile(isFinite(bp) ? bp : 50, '2011-01', asOf), RX_MIN, RX_MAX));
       out.R = { timing: 'up', sx: sx, sz: sx, f: 100, rx: rx, cap: 0 };
     }
     if (p.has('account')) { var a = p.get('account'); if (a === 'retirement') out.acct = 'ira'; else if (a === 'regular') out.acct = 'tax'; }
@@ -1670,7 +1681,7 @@
     near('share at or above 2× since 2017 %', Math.round(RE.pctAtOrAbove(2, '2017-01', asOf)), FIXTURE.shares.above2x2017, 0);
     near('share at or below 1× since 2011 %', Math.round(RE.pctAtOrBelow(1, '2011-01', asOf)), FIXTURE.shares.below1x2011, 0);
     // Legacy mapping, through the page's own parser.
-    var lg = parseParams(new URLSearchParams('sell=80&rebuy=50&account=regular'));
+    var lg = parseParams(new URLSearchParams('sell=80&rebuy=50&account=regular'), asOf);
     near('legacy sell=80 → ×trend', lg.R && lg.R.sx, FIXTURE.legacy.sell80, 0.01);
     near('legacy rebuy=50 → ×trend', lg.R && lg.R.rx, FIXTURE.legacy.rebuy50, 0.01);
     if (lg.acct !== 'tax') f.push('legacy account=regular did not map to taxable');
