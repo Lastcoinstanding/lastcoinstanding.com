@@ -630,18 +630,30 @@ setPreset('2021-11');
   }
   var lows = SR.cycleLows();
   if (lows.length) {
-    var ms = lows.map(function (l) { return l.m; });
-    set('hzLowRange', Math.min.apply(null, ms).toFixed(2) + '\u00d7 and ' + Math.max.apply(null, ms).toFixed(2) + '\u00d7');
+    /* The open cycle is reported apart from the completed ones (2026-12-17),
+       as on The Power Law: folded into the range it read "between 0.26x and
+       0.56x, close to the floor". Enumerated by state (STYLE_GUIDE 12). */
+    var done = lows.filter(function (l) { return !l.open; }), openLow = lows.filter(function (l) { return l.open; })[0] || null;
+    if (!done.length) { done = lows; openLow = null; }
+    var ms = done.map(function (l) { return l.m; }), doneMin = Math.min.apply(null, ms), doneMax = Math.max.apply(null, ms);
+    set('hzLowRange', doneMin.toFixed(2) + '\u00d7 and ' + doneMax.toFixed(2) + '\u00d7');
+    var openBelow = !!openLow && +openLow.m.toFixed(2) < +doneMin.toFixed(2), openEl = document.getElementById('hzLowsOpen');
+    if (openEl) openEl.innerHTML = !openLow ? '' :
+      openBelow ? ' This cycle&rsquo;s low so far, ' + openLow.m.toFixed(2) + '&times; in the site&rsquo;s sampled series, is below that range.' :
+      +openLow.m.toFixed(2) > +doneMax.toFixed(2) ? ' This cycle&rsquo;s low so far is ' + openLow.m.toFixed(2) + '&times;, above that range, and the cycle is still open.' :
+      ' This cycle&rsquo;s low so far is ' + openLow.m.toFixed(2) + '&times;, inside that range.';
     /* Live clause (2026-11-21), as on The Power Law. The range is read from the
        ~12-day series, which ends at its last monthly append; when today's
        price is under the whole range, the sentence says so, and the clause
        clears itself when that stops being true. */
-    var minLow = Math.min.apply(null, ms);
+    var minLow = Math.min.apply(null, lows.map(function (l) { return l.m; }));
     var liveLows = function () {
       var el = document.getElementById('hzLowsLive');
       if (!el) return;
       var m = (typeof TODAY_PRICE === 'number' && typeof TODAY_DAYS === 'number') ? TODAY_PRICE / plPrice(TODAY_DAYS) : NaN;
-      el.innerHTML = (m < minLow) ? ' Price is below that range today, at ' + m.toFixed(2) + '&times; trend, so this cycle&rsquo;s low is already under it.' : '';
+      var under = +m.toFixed(2) < +minLow.toFixed(2);
+      el.innerHTML = !under ? '' : openBelow ? ' Price today is lower still, at ' + m.toFixed(2) + '&times; trend.'
+        : ' Price is below that range today, at ' + m.toFixed(2) + '&times; trend, so this cycle&rsquo;s low is already under it.';
     };
     liveLows();
     if (typeof fetchTodayPrice === 'function') fetchTodayPrice(function () { liveLows(); });

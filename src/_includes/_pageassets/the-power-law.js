@@ -1529,7 +1529,7 @@
     var liveBelow = !open && mNow < FLOOR;
     setTest('floor', !floorBroken,
       (!longest ? 'No sample since 2016 has closed below the floor.' :
-      'Longest stretch below the floor since 2016: ' + (longest.n===1 ? 'a single sample, ' + dateStr(longest.a) : longest.n + ' samples over ' + Math.round((longest.b-longest.a)/30.44) + ' months, from ' + dateStr(longest.a)) +
+      'Longest stretch below the floor since 2016: ' + (longest.n===1 ? 'a single sample, ' + dateStr(longest.a) : longest.n + ' samples over ' + (function(mo){ return mo + (mo === 1 ? ' month' : ' months'); })(Math.max(1, Math.round((longest.b-longest.a)/30.44))) + ', from ' + dateStr(longest.a)) +
       ' (lowest ' + longest.min.toFixed(3) + '&times;).' + (open ? ' <strong>Price is below the floor now</strong>, since ' + dateStr(open.a) + '.' : '')) +
       (liveBelow ? ' <strong>Price is below the floor today</strong>, at ' + mNow.toFixed(2) + '&times; trend, after the last sample in this series (' + dateStr(LAST) +
         '); <a href="/the-bitcoin-floor#the-tripwire">The Bitcoin Floor</a> counts that run in daily closes.' : ''));
@@ -1586,23 +1586,37 @@
   }
   var lows = SR.cycleLows();
   if (lows.length) {
-    var ms = lows.map(function(l){ return l.m; });
-    var rangeEl = document.getElementById('plVcLowRange'), lowsEl = document.getElementById('plVcLows');
-    if (rangeEl) rangeEl.textContent = Math.min.apply(null, ms).toFixed(2) + '\u00d7 and ' + Math.max.apply(null, ms).toFixed(2) + '\u00d7';
+
+    /* The open cycle is reported apart from the completed ones (2026-12-17).
+       Folding it into the range made the sentence read "every cycle's low
+       landed between 0.26x and 0.56x, close to the floor" once the December
+       2026 samples were in. Enumerated by state (STYLE_GUIDE 12). */
+    var done = lows.filter(function(l){ return !l.open; }), openLow = lows.filter(function(l){ return l.open; })[0] || null;
+    if (!done.length) { done = lows; openLow = null; }
+    var ms = done.map(function(l){ return l.m; }), doneMin = Math.min.apply(null, ms), doneMax = Math.max.apply(null, ms);
+    var rangeEl = document.getElementById('plVcLowRange'), lowsEl = document.getElementById('plVcLows'), openEl = document.getElementById('plVcLowsOpen');
+    if (rangeEl) rangeEl.textContent = doneMin.toFixed(2) + '\u00d7 and ' + doneMax.toFixed(2) + '\u00d7';
     if (lowsEl) {
-      var parts = lows.map(function(l){ return l.m.toFixed(2) + '\u00d7 ' + (l.open ? 'so far ' : '') + '(' + l.y + ')'; });
+      var parts = done.map(function(l){ return l.m.toFixed(2) + '\u00d7 (' + l.y + ')'; });
       lowsEl.textContent = parts.length > 1 ? parts.slice(0, -1).join(', ') + ' and ' + parts[parts.length - 1] : parts[0];
     }
+    var openBelow = !!openLow && +openLow.m.toFixed(2) < +doneMin.toFixed(2);
+    if (openEl) openEl.innerHTML = !openLow ? '' :
+      openBelow ? ' This cycle&rsquo;s low so far, ' + openLow.m.toFixed(2) + '&times; (' + openLow.y + ') in the site&rsquo;s sampled series, is below all of them.' :
+      +openLow.m.toFixed(2) > +doneMax.toFixed(2) ? ' This cycle&rsquo;s low so far is ' + openLow.m.toFixed(2) + '&times; (' + openLow.y + '), above that zone, and the cycle is still open.' :
+      ' This cycle&rsquo;s low so far is ' + openLow.m.toFixed(2) + '&times; (' + openLow.y + '), inside that zone.';
     /* Live clause (2026-11-21). The lows come from the ~12-day series, which
        ends at its last monthly append, so on 2026-11-21 this list read "0.42×
        so far (2026)" with price at 0.36×. When today's price is under every
        low in the list, the sentence says so; the clause clears itself when it
        stops being true. The series catches up at the monthly refresh. */
-    var minLow = Math.min.apply(null, ms);
+    var minLow = Math.min.apply(null, lows.map(function(l){ return l.m; }));
     var liveLows = function(){
       var el = document.getElementById('plVcLowsLive'); if (!el) return;
       var m = (typeof TODAY_PRICE === 'number' && typeof TODAY_DAYS === 'number') ? TODAY_PRICE / plPrice(TODAY_DAYS) : NaN;
-      el.innerHTML = (m < minLow) ? ' Price is below all of them today, at ' + m.toFixed(2) + '&times; trend, so this cycle&rsquo;s low is already under that zone.' : '';
+      var under = +m.toFixed(2) < +minLow.toFixed(2);
+      el.innerHTML = !under ? '' : openBelow ? ' Price today is lower still, at ' + m.toFixed(2) + '&times; trend.'
+        : ' Price is below all of them today, at ' + m.toFixed(2) + '&times; trend, so this cycle&rsquo;s low is already under that zone.';
     };
     liveLows();
     if (typeof fetchTodayPrice === 'function') fetchTodayPrice(function(){ liveLows(); });
