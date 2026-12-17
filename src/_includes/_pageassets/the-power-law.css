@@ -497,8 +497,8 @@ body::before{content:'';position:fixed;inset:0;background-image:url("data:image/
 .roos-tests{display:flex;flex-direction:column;gap:.6rem;margin:1.2rem 0 .5rem}
 .roos-test{display:flex;gap:1rem;align-items:flex-start;background:rgba(255,255,255,.02);border:1px solid var(--border);border-radius:6px;padding:.85rem 1rem}
 .roos-test-status{flex:none;min-width:92px;font-size:.78rem;font-weight:600;color:#6fbf73;text-transform:uppercase;letter-spacing:.5px;padding-top:.1rem}
-.roos-test.roos-broken{border-color:var(--red-dim)}
-.roos-test.roos-broken .roos-test-status{color:var(--red-text)}
+.roos-test.roos-broken{border-color:rgba(224,148,34,0.45)}
+.roos-test.roos-broken .roos-test-status{color:var(--amber)}
 .roos-test-name{font-family:var(--font-d);font-size:1.15rem;font-weight:600;color:var(--text-bright);margin-bottom:.2rem}
 .roos-test-rule{font-size:.86rem;color:var(--text-dim);line-height:1.55}
 .roos-test-now{font-size:.86rem;color:var(--text-body);line-height:1.55;margin-top:.35rem}
