@@ -37,6 +37,8 @@
             held today at the trend price, not the market's.
      floor  a stress test, not a scenario: the multiple falls in a straight
             line to the floor (0.42x) over the same 3 years and stays there.
+            From below the floor it falls to half today's multiple instead
+            (PriceCases.stressTarget, 2026-12-17).
             It replaces the retired sitewide growth-model setting, whose
             Floor put the whole plan, today included, at 0.42x.
    'current' is the old name for 'stay', kept for links (?basis=current)
@@ -94,7 +96,9 @@
     var b = normBasis(basis);
     if (b === 'stay') return m0;
     var p = Math.max(0, Math.min(1, tYears / REVERT_YEARS));
-    if (b === 'floor') return m0 + (PL_FLOOR - m0) * p;
+    // Below the floor the stress test is a further fall, not a rise to 0.42x
+    // (PriceCases.stressTarget, 2026-12-17).
+    if (b === 'floor') return m0 + ((PC && PC.stressTarget ? PC.stressTarget(m0) : PL_FLOOR) - m0) * p;
     return PC ? PC.multipleAt('trend', m0, 0, tYears) : m0 + (1 - m0) * p;
   }
 

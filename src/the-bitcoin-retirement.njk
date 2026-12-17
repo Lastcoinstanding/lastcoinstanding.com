@@ -37,7 +37,7 @@ faq:
   - q: "Can you really retire on bitcoin alone?"
     a: "Under some assumptions yes, under others no — and the difference is visible in the projection. A stack that reaches escape velocity under one price model can deplete under a harsher one, and a bear market early in retirement changes the picture more than one that comes late. The companion <a href='/the-bitcoin-retirement-stress-test'>Stress Test</a> models exactly that risk."
   - q: "How does the calculator project bitcoin’s future price?"
-    a: "It uses the Power Law trend — a regression of bitcoin’s full price history against time, with coefficients credited to Porkopolis Economics — and shows two scenarios side by side: bitcoin stays as far below (or above) its trend as it is today, or it returns to the trend over three years. Neither is a forecast. The calculator starts on the lower of the two, a stress test drops bitcoin to its floor, and every projected number is reproducible from the adjacent ones. The model’s limits are stated on the page, not hidden."
+    a: "It uses the Power Law trend — a regression of bitcoin’s full price history against time, with coefficients credited to Porkopolis Economics — and shows two scenarios side by side: bitcoin stays as far below (or above) its trend as it is today, or it returns to the trend over three years. Neither is a forecast. The calculator starts on the lower of the two, a stress test takes bitcoin lower (to its floor, or to half today’s multiple of trend when it is already below the floor), and every projected number is reproducible from the adjacent ones. The model’s limits are stated on the page, not hidden."
   - q: "What withdrawal strategies does it model?"
     a: "Three: selling bitcoin as needed, borrowing against the stack, and disciplined rebalancing. Each has a different shape of risk — tax events, liquidation exposure, sequence risk — and each links to a dedicated page that treats it in depth."
   - q: "Is this financial advice?"
@@ -720,7 +720,7 @@ eleventyComputed:
 
       <div class="math-block">
         <div class="math-eq">Price(y) = m(y) &times; Trend(y)</div>
-        <div class="math-eq math-eq-small">stays: m(y) = m&#8320; &nbsp;&middot;&nbsp; returns: m(y) = m&#8320; + (1 &minus; m&#8320;) &times; min(1, y/3) &nbsp;&middot;&nbsp; floor stress test: m(y) = m&#8320; + (0.42 &minus; m&#8320;) &times; min(1, y/3)</div>
+        <div class="math-eq math-eq-small">stays: m(y) = m&#8320; &nbsp;&middot;&nbsp; returns: m(y) = m&#8320; + (1 &minus; m&#8320;) &times; min(1, y/3) &nbsp;&middot;&nbsp; stress test: m(y) = m&#8320; + (s &minus; m&#8320;) &times; min(1, y/3), where s = 0.42 (the floor), or m&#8320;/2 when m&#8320; is already below it</div>
       </div>
 
       <p class="prose"><em>If bitcoin stays below trend</em> assumes no recovery: bitcoin grows at the trend&rsquo;s own rate. <em>If bitcoin returns to trend over 3 years</em> closes the gap in a straight line, then follows the trend; 3 years is longer than any stretch on either side of trend in the record. Neither is a forecast. The calculator starts on the lower of the two for today&rsquo;s price, so below trend nothing depends on a recovery, and above trend nothing depends on a premium lasting. The <em>floor</em> stress test falls to 0.42&times; trend over the same 3 years and stays there for the whole plan.</p>
