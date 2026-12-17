@@ -414,7 +414,7 @@
       if (m < PL_FLOOR) {
         html = lead + 'That is ' + (m < 0.41 ? 'under ' : 'at the bottom of ') + RANGE + ' and about ' +
           Math.max(1, Math.round((1 - m / PL_FLOOR) * 100)) + '% below the 0.42&times; floor line itself (' + floorTxt + '). ' +
-          'The episode is open, and <a href="/the-bitcoin-floor#the-tripwire">The Bitcoin Floor</a> reports the test that would count as a break.';
+          'The episode is open, and <a href="/the-bitcoin-floor#the-tripwire">The Bitcoin Floor</a> reports the test for a break of the floor.';
       } else if (m <= PL_FLOOR * 1.01) {
         html = lead + 'That is on the 0.42&times; floor line itself (' + floorTxt + '), at the bottom of ' + RANGE + '.';
       } else if (m <= 0.66) {

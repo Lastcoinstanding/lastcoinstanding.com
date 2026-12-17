@@ -25,6 +25,7 @@ Notes are analysis *inputs* to page and backlog decisions, not page copy.
 
 ## Index
 
+- [`2026-12-17-break-test.md`](2026-12-17-break-test.md): what the Floor test shows, and how slowly R² reacts.
 - [`2026-08-20-power-law-floor.md`](2026-08-20-power-law-floor.md) — how well the 0.42×
   floor has held (10 of 481 samples below, in 4 episodes; deepest 42.6% under in 2010),
   whether its exponent matches the trend's (identical by construction; empirical lower

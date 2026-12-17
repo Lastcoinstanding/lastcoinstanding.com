@@ -193,6 +193,10 @@
   // falsified, it has been rationalised, and that is the specific failure this
   // page was built to make impossible. If they ever need to move, the move gets
   // announced with its reasoning, in the box, the same way a firing would.
+  //
+  // 2026-12-17: the NUMBERS did not move. What a firing is said to show was
+  // narrowed, from "the model is failing" to "the floor has broken", and the
+  // change is announced, dated, in the box (.fl-tripwire-clar).
   var TRIPWIRE = { depthPct: 10, days: 30 };
 
   // ═══════════════════════════════════════════════════════════
@@ -1481,7 +1485,7 @@
     var src = ' <span class="fl-tripwire-src">Daily closes: ' + t.dailyProvider + ' BTC-USD, UTC, through ' + dayDate(dr.lastIso) + '.</span>';
     if (t.fired) {
       return where + ' &middot; <strong>The tripwire has fired.</strong> The last ' + n + ' daily closes, since ' + dayDate(dr.depthSince) +
-        ', were each more than ' + D + '% below the floor. By the test published on this page, the Power Law model is failing.' + src;
+        ', were each more than ' + D + '% below the floor. By the test published on this page, the floor has broken. That counts against the Power Law model but does not settle it: <a href="#floor-and-model">what it means</a>.' + src;
     }
     if (n > 0) {
       return where + ' &middot; <strong>Armed: day ' + n + ' of ' + N + '.</strong> ' +

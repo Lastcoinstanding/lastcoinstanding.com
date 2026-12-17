@@ -124,6 +124,9 @@ body { background: var(--bg); color: var(--text); }
 .fl-h2 { font-family: var(--font-d); font-size: clamp(1.7rem, 3.6vw, 2.2rem); font-weight: 500; letter-spacing: -.01em; line-height: 1.15; color: var(--ink-bright); margin: 0 0 0.8rem; }
 .fl-lead { max-width: 880px; font-family: var(--font-b); font-size: 1rem; line-height: 1.7; color: var(--text-dim); margin: 0 0 1.8rem; }
 .fl-prose { max-width: 880px; }
+.fl-h3 { font-family: var(--font-d); font-size: 1.5rem; font-weight: 500; line-height: 1.3; color: var(--ink-bright); margin: 0 0 0.9rem; }
+#floor-and-model { margin: 2.2rem 0; scroll-margin-top: 90px; }
+.fl-prose a, .fl-tripwire-status-v a { color: var(--amber); }
 .fl-prose p { font-family: var(--font-b); font-size: 0.97rem; line-height: 1.8; color: var(--text); margin: 0 0 1.15rem; }
 .fl-prose strong { color: var(--ink-bright); font-weight: 600; }
 .fl-prose em { color: var(--amber); font-style: italic; }
@@ -217,6 +220,7 @@ body { background: var(--bg); color: var(--text); }
 .fl-tripwire-crit { font-family: var(--font-d); font-size: clamp(1.15rem, 2.6vw, 1.42rem); line-height: 1.5; color: var(--ink-bright); margin: 0 0 1rem; }
 .fl-tripwire-crit strong { color: var(--amber); font-weight: 500; }
 .fl-tripwire-why, .fl-tripwire-ceiling { font-family: var(--font-b); font-size: 0.87rem; line-height: 1.75; color: var(--text-dim); margin: 0 0 1.1rem; }
+.fl-tripwire-clar { margin: 1.1rem 0 0; }
 .fl-tripwire-status { background: var(--bg-card-2); border: 1px solid var(--border); border-radius: 8px; padding: 1rem 1.1rem; margin: 0 0 1.2rem; }
 .fl-tripwire-status-k { font-family: var(--font-b); font-size: 0.62rem; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--text-dim); margin-bottom: 0.45rem; }
 .fl-tripwire-status-v { font-family: var(--font-b); font-size: 0.95rem; line-height: 1.7; color: var(--text); }
