@@ -1420,7 +1420,7 @@
     var tr = (function(f){ return function(d){ return f.a*Math.pow(d, f.b); }; })(f);
     var h4 = cut + 4*YEAR, inN=0, tot=0;
     if(h4 <= LAST){ for(var i=0;i<PL_DATA.length;i++){ var s=PL_DATA[i]; if(s[0]>cut && s[0]<=h4){ var m=s[1]/tr(s[0]); tot++; if(m>=FLOOR && m<=CEIL) inN++; } } }
-    rows.push({ label:'Q'+q+' '+y, y:y, q:q, x:y + q/4, b:f.b, todayX: tr(LAST)/canon(LAST),
+    rows.push({ label:'Q'+q+' '+y, y:y, q:q, x:y + q/4, b:f.b, a:f.a, cut:cut, h4:h4, todayX: tr(LAST)/canon(LAST),
                 in4y: (h4<=LAST && tot) ? Math.round(inN/tot*100) : null, modern: y >= 2016 });
   }
   var modern = rows.filter(function(r){ return r.modern; });
@@ -1500,15 +1500,7 @@
     return '<tr' + (r.modern ? '' : ' class="roos-pre"') + '><td>End of ' + r.y + '</td><td>' + r.b.toFixed(2) + '</td><td>' + r.todayX.toFixed(2) + '&times;</td><td>' + (r.in4y===null ? 'not yet' : r.in4y + '%') + '</td></tr>';
   }).join('');
 
-  // ── the three falsifiability tests ──
-  // "Not met" / "Met", no tick or cross (JM 2026-12-17): each is a reading that
-  // counts against the model by degrees, not a verdict on it.
-  function setTest(key, holding, html){
-    var el = document.querySelector('.roos-test[data-test="' + key + '"]'); if(!el) return;
-    el.classList.toggle('roos-broken', !holding);
-    el.querySelector('.roos-test-status').innerHTML = holding ? 'Not met' : 'Met';
-    el.querySelector('.roos-test-now').innerHTML = html;
-  }
+  // ── the four tests' shared figures (read by the panel below and by roosQA) ──
   // (1) runs below the floor since 2016, measured in elapsed time between samples
   var s2016 = dayOf(2016, 0), runs = [], cur = null;
   for(var k=0;k<PL_DATA.length;k++){ var p=PL_DATA[k]; if(p[0] < s2016) continue;
@@ -1518,31 +1510,364 @@
   var open = cur; if(cur) runs.push(cur);
   var longest = runs.reduce(function(w, r){ return (!w || (r.b-r.a) > (w.b-w.a)) ? r : w; }, null);
   var floorBroken = runs.some(function(r){ return (r.b - r.a) > FLOOR_RUN_DAYS; });
-  /* Live price too (2026-11-21). The series ends at its last monthly append, so
-     price can be under the floor while every sample in it is above: on
-     2026-11-21 this line read "a single sample, Jan 6, 2023" with price nine
-     daily closes below the floor. The status stays the series' (six months is
-     the rule); the sentence adds what live price shows and where it is counted. */
-  function renderFloorTest(){
-    var px = (typeof TODAY_PRICE !== 'undefined') ? TODAY_PRICE : PL_DATA[PL_DATA.length-1][1];
-    var dNow = (typeof TODAY_DAYS !== 'undefined') ? TODAY_DAYS : LAST, mNow = px / canon(dNow);
-    var liveBelow = !open && mNow < FLOOR;
-    setTest('floor', !floorBroken,
-      (!longest ? 'No sample since 2016 has closed below the floor.' :
-      'Longest stretch below the floor since 2016: ' + (longest.n===1 ? 'a single sample, ' + dateStr(longest.a) : longest.n + ' samples over ' + (function(mo){ return mo + (mo === 1 ? ' month' : ' months'); })(Math.max(1, Math.round((longest.b-longest.a)/30.44))) + ', from ' + dateStr(longest.a)) +
-      ' (lowest ' + longest.min.toFixed(3) + '&times;).' + (open ? ' <strong>Price is below the floor now</strong>, since ' + dateStr(open.a) + '.' : '')) +
-      (liveBelow ? ' <strong>Price is below the floor today</strong>, at ' + mNow.toFixed(2) + '&times; trend, after the last sample in this series (' + dateStr(LAST) +
-        '); <a href="/the-bitcoin-floor#the-tripwire">The Bitcoin Floor</a> counts that run in daily closes.' : ''));
-  }
-  renderFloorTest();
-  if(typeof fetchTodayPrice === 'function'){ fetchTodayPrice(function(){ renderFloorTest(); }); }
   // (2) the full-record refit
   var full = fit(LAST), fullX = (full.a*Math.pow(LAST, full.b))/canon(LAST);
-  setTest('refit', fullX >= BAND_LO && fullX <= BAND_HI,
-    'A fit over every price through ' + dateStr(LAST) + ' puts today&rsquo;s trend at ' + fullX.toFixed(2) + '&times; the reference line.');
-  // (3) weakest 2016+ fit with four years of hindsight
-  setTest('channel', worst.in4y >= IN_MIN,
-    'Weakest so far: ' + worst.in4y + '%, the fit made at the end of ' + worst.label + ' (' + modernIn.length + ' fits have four years of hindsight).');
+
+  // ═══ HOW THE POWER LAW IS HOLDING UP (#holding-up, 2026-12-17, JM) ═══
+  // Six readings side by side, each drawn since 2016 against its own line.
+  // Four are tests: the floor test (The Bitcoin Floor's tripwire, set
+  // 2026-08-21) and this page's three above (set 2026-09-23). Two are
+  // context: price against the floor, and R² of the whole record. JM's
+  // framing: no reading is a verdict on the model; the case for it
+  // strengthens or weakens by degrees. So:
+  //  - no colour state by distance to a line (SITE_GUIDE §50): marks amber,
+  //    lines dashed grey; only the four tests carry "Not met" / "Met", the
+  //    words and colours JM ruled for them on 2026-12-17;
+  //  - "At a flat $X" holds price at today's level from the last sample on,
+  //    on the series' own 12-day step, so a date is arithmetic on a stated
+  //    assumption, never a forecast; it compares how fast each reading moves.
+  // Everything is computed here from PL_DATA, plus daily closes for the floor
+  // test, so nothing is stored and nothing needs a refresh by hand.
+  // The thresholds are FIXED, as above. TRIP_* MIRRORS the-bitcoin-floor.js
+  // TRIPWIRE {depthPct:10, days:30} and its count (dailyRead): change both
+  // or neither (TECH_DEBT: move the rule to a shared module).
+  (function(){
+    var woeEl = $('woe'); if(!woeEl) return;
+    var TRIP_DEPTH = 0.9, TRIP_DAYS = 30, R2_LINE = 0.85, STEP = 12, HORIZON_D = 30*YEAR;
+    var N = PL_DATA.length, KEYS = ['position','tripwire','floor','refit','channel','r2'];
+    function tile(k){ return woeEl.querySelector('.woe-tile[data-reading="' + k + '"]'); }
+    function q(t, cls){ return t.querySelector('.' + cls); }
+    function nowDay(){ return (typeof TODAY_DAYS !== 'undefined') ? TODAY_DAYS : LAST; }
+    function nowPx(){ return (typeof TODAY_PRICE !== 'undefined') ? TODAY_PRICE : PL_DATA[N-1][1]; }
+    function usd(v){ return '$' + Math.round(v).toLocaleString('en-US'); }
+    function flatUsd(P){ return usd(Math.round(P/10)*10); }
+    function dDate(d){ return dateStr(d); }
+    function dMonth(d){ return dateStr(d, {year:'numeric', month:'long', timeZone:'UTC'}); }
+    function dYear(d){ return dateStr(d, {year:'numeric', timeZone:'UTC'}); }
+    function isoDay(iso){ return (Date.parse(iso + 'T00:00:00Z')/1000 - GENESIS_TS)/86400; }
+    function isoDate(iso, add){ return dateStr(isoDay(iso) + (add || 0)); }
+    function days(n){ return n + (n === 1 ? ' day' : ' days'); }
+    function listJoin(a){ return a.length < 2 ? (a[0] || '') : a.slice(0, -1).join(', ') + ' and ' + a[a.length-1]; }
+    function nearestIdx(day){ var b = 0; for(var i=1;i<N;i++) if(Math.abs(PL_DATA[i][0]-day) < Math.abs(PL_DATA[b][0]-day)) b = i; return b; }
+
+    // Expanding fits from running sums: the fit through sample i is fit()
+    // with cut = that sample's day, in O(1) (log-log OLS, natural logs).
+    var cs = [], sx=0, sy=0, sxx=0, sxy=0, syy=0;
+    for(var i=0;i<N;i++){ var lx=Math.log(PL_DATA[i][0]), ly=Math.log(PL_DATA[i][1]);
+      sx+=lx; sy+=ly; sxx+=lx*lx; sxy+=lx*ly; syy+=ly*ly; cs.push([i+1, sx, sy, sxx, sxy, syy]); }
+    function olsOf(c){ var n=c[0], Sxx=c[3]-c[1]*c[1]/n, Sxy=c[4]-c[1]*c[2]/n, Syy=c[5]-c[2]*c[2]/n, b=Sxy/Sxx;
+      return { a: Math.exp((c[2]-b*c[1])/n), b: b, r2: b*Sxy/Syy }; }
+
+    // Histories since 2016 (the past-fits test from 2020, when the first
+    // 2016 fit had four years behind it), one point per sample.
+    var H = { position:[], floor:[], refit:[], channel:[], r2:[] }, runA = null, s2020 = dayOf(2020, 0);
+    function weakestAt(d){ var w = null; modern.forEach(function(r){ if(r.h4 <= d && r.in4y !== null && (w === null || r.in4y < w)) w = r.in4y; }); return w; }
+    for(i=0;i<N;i++){ var d0 = PL_DATA[i][0]; if(d0 < s2016) continue;
+      var mm = PL_DATA[i][1]/canon(d0), o = olsOf(cs[i]);
+      if(mm < FLOOR){ if(runA === null) runA = d0; } else runA = null;
+      H.position.push({x:d0, y:mm}); H.floor.push({x:d0, y: runA === null ? 0 : d0 - runA});
+      H.refit.push({x:d0, y: o.a*Math.pow(d0, o.b)/canon(d0)}); H.r2.push({x:d0, y:o.r2});
+      if(d0 >= s2020){ var w = weakestAt(d0); if(w !== null) H.channel.push({x:d0, y:w}); } }
+    function histAt(arr, d){ for(var j=arr.length-1;j>=0;j--) if(arr[j].x <= d) return arr[j]; return null; }
+    var recLow = PL_DATA.reduce(function(b, s){ var x = s[1]/canon(s[0]); return (!b || x < b.m) ? {m:x, d:s[0]} : b; }, null);
+
+    // The floor test in the series too (as on The Bitcoin Floor): a run of
+    // samples under the 10% line spanning more than 30 days since 2011.
+    var firedSeries = false, tRun = 0, tPrev = null, d2011 = dayOf(2011, 0);
+    for(i=0;i<N;i++){ var dd = PL_DATA[i][0], xx = PL_DATA[i][1]/canon(dd);
+      if(xx < PL_FLOOR*TRIP_DEPTH){ tRun = tPrev === null ? 0 : tRun + (dd - tPrev); tPrev = dd; } else { tRun = 0; tPrev = null; }
+      if(dd >= d2011 && tRun > TRIP_DAYS) firedSeries = true; }
+
+    // Daily closes, as The Bitcoin Floor reads them (shared/daily-closes.js,
+    // the same tolerances): the run of completed closes more than 10% below
+    // that day's floor, counted forward so the chart has every day.
+    var daily = { status:'loading', rows:null, provider:'' };
+    function dailyRuns(){
+      if(daily.status !== 'ok') return null;
+      var out = [], run = 0;
+      daily.rows.forEach(function(r){ run = (r.close < PL_FLOOR*canon(r.day)*TRIP_DEPTH) ? run + 1 : 0; out.push({x:r.day, y:run, iso:r.iso}); });
+      return out;
+    }
+
+    // Price held flat at P from the last sample on, one sample every 12 days:
+    // the first sample at which each trend reading reaches its line.
+    function simulate(P){
+      var c = cs[N-1].slice(), lyP = Math.log(P), res = { refit:null, r2:null, channel:null, channelRow:null };
+      var wNow = worst ? worst.in4y : null;
+      var st = modern.filter(function(r){ return r.h4 > LAST; }).map(function(r){
+        var tot = 0, inN = 0;
+        for(var j=0;j<N;j++){ var s = PL_DATA[j]; if(s[0] > r.cut && s[0] <= r.h4){ tot++; var x = s[1]/(r.a*Math.pow(s[0], r.b)); if(x >= FLOOR && x <= CEIL) inN++; } }
+        return { r:r, tot:tot, inN:inN, done:false };
+      });
+      for(var k=1; k*STEP <= HORIZON_D; k++){
+        var d = LAST + k*STEP, lx = Math.log(d);
+        c[0]++; c[1] += lx; c[2] += lyP; c[3] += lx*lx; c[4] += lx*lyP; c[5] += lyP*lyP;
+        var o = olsOf(c), x = o.a*Math.pow(d, o.b)/canon(d);
+        if(res.refit === null && (x < BAND_LO || x > BAND_HI)) res.refit = d;
+        if(res.r2 === null && o.r2 < R2_LINE) res.r2 = d;
+        for(var j=0;j<st.length;j++){ var e = st[j]; if(e.done) continue;
+          if(d > e.r.cut && d <= e.r.h4){ e.tot++; var xm = P/(e.r.a*Math.pow(d, e.r.b)); if(xm >= FLOOR && xm <= CEIL) e.inN++; }
+          if(e.r.h4 <= d){ e.done = true; var pct = e.tot ? Math.round(e.inN/e.tot*100) : null;
+            if(pct !== null && pct < IN_MIN && res.channel === null && (wNow === null || wNow >= IN_MIN)){ res.channel = d; res.channelRow = e.r; } } }
+        if(res.refit !== null && res.r2 !== null && res.channel !== null) break;
+      }
+      return res;
+    }
+
+    // ── sparklines: one per tile, drawn at the tile's own width ──
+    var sparks = {};
+    function drawSpark(k){
+      var S = sparks[k], t = tile(k); if(!t) return;
+      var svg = q(t, 'woe-spark');
+      if(!S || !S.pts.length){ svg.innerHTML = ''; return; }
+      var W = Math.round(svg.getBoundingClientRect().width); if(!W) return;
+      var Hh = 64, pl = 2, pr = 40, pt = 6, pb = 6, pts = S.pts;
+      var x0 = pts[0].x, x1 = pts[pts.length-1].x; if(x1 === x0) x1 = x0 + 1;
+      var tf = S.log ? Math.log : function(v){ return v; };
+      var vals = pts.map(function(p){ return p.y; }).concat((S.lines || []).map(function(l){ return l.v; }));
+      var tlo = tf(Math.min.apply(null, vals)), thi = tf(Math.max.apply(null, vals)), pad = (thi - tlo)*0.1 || 1;
+      tlo -= pad; thi += pad;
+      function X(x){ return pl + (x - x0)/(x1 - x0)*(W - pl - pr); }
+      function Y(v){ return pt + (1 - (tf(v) - tlo)/(thi - tlo))*(Hh - pt - pb); }
+      var h = '';
+      if(S.band){ var yb = Y(S.band[1]); h += '<rect x="' + pl + '" y="' + yb.toFixed(1) + '" width="' + (W - pl - pr) + '" height="' + (Y(S.band[0]) - yb).toFixed(1) + '" fill="rgba(255,255,255,.05)"/>'; }
+      (S.lines || []).forEach(function(l){ var y = Y(l.v).toFixed(1);
+        h += '<line x1="' + pl + '" x2="' + (W - pr) + '" y1="' + y + '" y2="' + y + '" stroke="#908880" stroke-width="1.5" stroke-dasharray="6 4"/>' +
+             '<text x="' + (W - pr + 5) + '" y="' + (+y + 3.5).toFixed(1) + '" fill="#908880" font-size="10.5" font-family="Inter, sans-serif">' + l.label + '</text>'; });
+      h += '<path d="' + pts.map(function(p, i){ return (i ? 'L' : 'M') + X(p.x).toFixed(1) + ' ' + Y(p.y).toFixed(1); }).join('') +
+           '" fill="none" stroke="#e09422" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>';
+      var e = pts[pts.length-1];
+      h += '<line class="woe-x" x1="0" x2="0" y1="' + pt + '" y2="' + (Hh - pb) + '" stroke="#908880" stroke-width="1" visibility="hidden"/>' +
+           '<circle cx="' + X(e.x).toFixed(1) + '" cy="' + Y(e.y).toFixed(1) + '" r="4" fill="#e09422" stroke="#111110" stroke-width="2"/>' +
+           '<circle class="woe-hov" cx="0" cy="0" r="4" fill="#e09422" stroke="#111110" stroke-width="2" visibility="hidden"/>';
+      svg.setAttribute('viewBox', '0 0 ' + W + ' ' + Hh); svg.setAttribute('height', Hh);
+      svg.innerHTML = h; svg.setAttribute('aria-label', S.aria);
+      S.X = X; S.Y = Y; S.W = W; S.sel = null; q(t, 'woe-tip').style.display = 'none';
+    }
+    function hoverAt(k, idx){
+      var S = sparks[k], t = tile(k); if(!S || !S.X || !t) return;
+      var svg = q(t, 'woe-spark'), tip = q(t, 'woe-tip'), cx = svg.querySelector('.woe-x'), hv = svg.querySelector('.woe-hov');
+      if(!cx || !hv) return;
+      if(idx === null){ tip.style.display = 'none'; cx.setAttribute('visibility', 'hidden'); hv.setAttribute('visibility', 'hidden'); S.sel = null; return; }
+      var p = S.pts[idx], x = S.X(p.x);
+      cx.setAttribute('x1', x); cx.setAttribute('x2', x); cx.setAttribute('visibility', 'visible');
+      hv.setAttribute('cx', x); hv.setAttribute('cy', S.Y(p.y)); hv.setAttribute('visibility', 'visible');
+      tip.innerHTML = '<strong>' + S.fmt(p.y) + '</strong>' + S.when(p);
+      tip.style.display = 'block';
+      var half = tip.offsetWidth/2; tip.style.left = Math.max(half, Math.min(S.W - half, x)) + 'px';
+      S.sel = idx;
+    }
+    KEYS.forEach(function(k){
+      var t = tile(k); if(!t) return; var svg = q(t, 'woe-spark');
+      function nearest(clientX){ var S = sparks[k], r = svg.getBoundingClientRect(), px = clientX - r.left, b = 0, bd = Infinity;
+        S.pts.forEach(function(p, i){ var dd = Math.abs(S.X(p.x) - px); if(dd < bd){ bd = dd; b = i; } }); return b; }
+      svg.addEventListener('pointermove', function(ev){ var S = sparks[k]; if(S && S.X) hoverAt(k, nearest(ev.clientX)); });
+      svg.addEventListener('pointerleave', function(){ hoverAt(k, null); });
+      svg.addEventListener('focus', function(){ var S = sparks[k]; if(S && S.X && S.pts.length) hoverAt(k, S.pts.length - 1); });
+      svg.addEventListener('blur', function(){ hoverAt(k, null); });
+      svg.addEventListener('keydown', function(ev){ var S = sparks[k]; if(!S || S.sel === null) return; var i = S.sel;
+        if(ev.key === 'ArrowLeft') i = Math.max(0, i - 1); else if(ev.key === 'ArrowRight') i = Math.min(S.pts.length - 1, i + 1);
+        else if(ev.key === 'Home') i = 0; else if(ev.key === 'End') i = S.pts.length - 1; else return;
+        ev.preventDefault(); hoverAt(k, i); });
+    });
+    function whenSample(p){ return dDate(p.x); }
+
+    function setTile(k, o){
+      var t = tile(k); if(!t) return;
+      t.classList.toggle('woe-met', !!o.met); t.classList.toggle('woe-context', !!o.context);
+      q(t, 'woe-status').innerHTML = o.status || '';
+      var v = q(t, 'woe-value'); v.innerHTML = o.value; v.classList.toggle('woe-words', !!o.words);
+      q(t, 'woe-unit').innerHTML = o.unit || ''; q(t, 'woe-sub').innerHTML = o.sub || '';
+      q(t, 'woe-delta').innerHTML = o.delta || ''; q(t, 'woe-flat').innerHTML = o.flat || '';
+    }
+
+    var last = {};   // the latest render's figures, for the tables and woeQA
+    function render(){
+      var P = nowPx(), d = nowDay(), m = P/canon(d), fl = PL_FLOOR*canon(d), sim = simulate(P), at = 'At a flat ' + flatUsd(P) + ': ';
+      var iY = nearestIdx(LAST - YEAR), dY = PL_DATA[iY][0], tab = [], ev = [];
+
+      // ── 1. price against the floor (context) ── by state: below / at / above
+      var vs = (P/fl - 1)*100, st = m < PL_FLOOR ? 'below' : (m <= PL_FLOOR*1.01 + 1e-9 ? 'at' : 'above');
+      var iP = nearestIdx(d - YEAR), dP = PL_DATA[iP][0], mP = PL_DATA[iP][1]/canon(dP), vsP = (mP/PL_FLOOR - 1)*100;
+      var stP = mP < PL_FLOOR ? 'below' : (mP <= PL_FLOOR*1.01 + 1e-9 ? 'at' : 'above');
+      function vsWords(v, s){ return s === 'at' ? 'at the floor' : Math.abs(v).toFixed(1) + '% ' + s + ' the floor'; }
+      var posFlat;
+      if(st === 'below' && m > recLow.m){ var dl = Math.pow(P/(recLow.m*PL_A), 1/PL_B);
+        posFlat = at + 'passes the lowest multiple on record, ' + recLow.m.toFixed(2) + '&times; in ' + dMonth(recLow.d) + ', around ' + dDate(dl) + '.'; }
+      else if(st === 'below'){ posFlat = 'Below the lowest multiple on record, ' + recLow.m.toFixed(2) + '&times; in ' + dMonth(recLow.d) + '.'; }
+      else { posFlat = at + 'falls below the floor around ' + dDate(Math.pow(P/(PL_FLOOR*PL_A), 1/PL_B)) + '.'; }
+      setTile('position', { status:'Context', context:true, words: st === 'at',
+        value: st === 'at' ? 'At the floor' : Math.abs(vs).toFixed(1) + '%', unit: st === 'at' ? '' : st + ' the floor',
+        sub: m.toFixed(2) + '&times; trend &middot; the floor is ' + usd(fl) + ' today',
+        delta: 'A year ago: ' + vsWords(vsP, stP) + ', on ' + dDate(dP) + '.', flat: posFlat });
+      sparks.position = { pts: H.position.concat(d > LAST ? [{x:d, y:m}] : []), log:true, lines:[{v:PL_FLOOR, label:'floor'}],
+        fmt:function(v){ return v.toFixed(2) + '&times;'; }, when:function(p){ return p.x > LAST ? 'today' : dDate(p.x); },
+        aria:'Price as a multiple of the trend since 2016, ' + H.position[0].y.toFixed(2) + '× to ' + m.toFixed(2) + '× today; the floor is 0.42×.' };
+      tab.push(['Price against the floor', vsWords(vs, st) + ' (' + m.toFixed(2) + '&times;)', vsWords(vsP, stP), 'Context: the floor, 0.42&times;', posFlat.replace(at, '')]);
+
+      // ── 2. the floor test (daily closes) ── by state: loading / failed / 0 / armed / met
+      var dr = dailyRuns(), trLine = PL_FLOOR*canon(d)*TRIP_DEPTH, mYL = PL_DATA[iY][1]/canon(dY);
+      var tripAgo = mYL >= PL_FLOOR*TRIP_DEPTH ? 'A year ago: 0 (the ' + dDate(dY) + ' sample was above the 10% line).' : 'A year ago, the ' + dDate(dY) + ' sample was more than 10% below the floor.';
+      if(daily.status === 'loading'){
+        setTile('tripwire', { status:'', value:'&hellip;', words:true, sub:'Reading daily closes&hellip;' });
+        sparks.tripwire = null; tab.push(['The floor test', 'loading', '', 'More than 30 daily closes in a row, each more than 10% below the floor', '']);
+        ev.push({ name:'the floor test', unknown:true, loading:true });
+      } else if(!dr){
+        setTile('tripwire', { status: firedSeries ? 'Met' : '', met: firedSeries, value:'&mdash;', words:true,
+          sub:'The daily closes did not load, so the count cannot be shown here. <a href="/the-bitcoin-floor#the-tripwire">The Bitcoin Floor</a> reports it. Reload the page to try again.' });
+        sparks.tripwire = null; tab.push(['The floor test', 'daily closes did not load', '', 'More than 30 daily closes in a row, each more than 10% below the floor', '']);
+        ev.push({ name:'the floor test', unknown:true });
+      } else {
+        var lastRow = dr[dr.length-1], n = lastRow.y, since = n ? dr[dr.length-n].iso : null, fired = n > TRIP_DAYS, met = fired || firedSeries;
+        var trFlat, trDay = null, trSub;
+        if(fired){ trDay = isoDay(since) + TRIP_DAYS; trFlat = 'Met at the close of ' + isoDate(since, TRIP_DAYS) + '.'; }
+        else if(P < trLine){ trDay = n ? isoDay(since) + TRIP_DAYS : isoDay(lastRow.iso) + 1 + TRIP_DAYS; trFlat = at + 'met at the close of ' + dDate(trDay) + '.'; }
+        else { trDay = Math.ceil(Math.pow(P/(TRIP_DEPTH*PL_FLOOR*PL_A), 1/PL_B)) + TRIP_DAYS; trFlat = at + 'met around ' + dDate(trDay) + '.'; }
+        if(fired) trSub = 'Daily closes in a row more than 10% below the floor, since ' + isoDate(since) + '. The line was passed at the close of ' + isoDate(since, TRIP_DAYS) + '.';
+        else if(n) trSub = 'Daily closes in a row more than 10% below the floor, since ' + isoDate(since) + '.';
+        else trSub = 'The latest close, ' + isoDate(lastRow.iso) + ', was not more than 10% below the floor.' + (firedSeries ? ' The test was met earlier in the record; <a href="/the-bitcoin-floor#the-tripwire">The Bitcoin Floor</a> has the history.' : '');
+        setTile('tripwire', { status: met ? 'Met' : 'Not met', met: met, value: String(n), unit: fired ? (n === 1 ? 'day' : 'days') : 'of 30 days',
+          sub: trSub, delta: tripAgo, flat: trFlat });
+        sparks.tripwire = { pts: dr, lines:[{v:TRIP_DAYS, label:'30'}], fmt:function(v){ return days(v); }, when:function(p){ return isoDate(p.iso); },
+          aria:'The floor test: closes in a row more than 10% below the floor, over the latest ' + dr.length + ' daily closes; ' + n + ' at the latest. Its line is more than 30.' };
+        tab.push(['The floor test', n + (fired ? ' closes' : ' of 30'), (mYL >= PL_FLOOR*TRIP_DEPTH ? '0' : 'under the 10% line'), 'Over 30 daily closes in a row, each over 10% below the floor', trFlat.replace(at, '')]);
+        ev.push(met ? { name:'the floor test', met:true, day: fired ? trDay : null } : { name:'the floor test', day:trDay, exact: P < trLine, edge:true });
+        if(met) ev[ev.length-1].edge = true;
+      }
+
+      // ── 3. six months under the floor (the series) ── by state
+      var runNow = open ? Math.round(open.b - open.a) : 0, runY = histAt(H.floor, dY), liveBelow = !open && m < FLOOR, flFlat, flDay = null;
+      if(floorBroken){ flFlat = open && (open.b - open.a) > FLOOR_RUN_DAYS ? 'Met around ' + dDate(open.a + FLOOR_RUN_DAYS) + '.' : ''; }
+      else if(open && m < FLOOR){ flDay = open.a + FLOOR_RUN_DAYS; flFlat = at + 'met around ' + dDate(flDay) + '.'; }
+      else if(m < FLOOR){ flDay = LAST + STEP + FLOOR_RUN_DAYS; flFlat = at + 'met around ' + dDate(flDay) + '.'; }
+      else { flDay = Math.pow(P/(FLOOR*PL_A), 1/PL_B) + FLOOR_RUN_DAYS; flFlat = at + 'met around ' + dDate(flDay) + '.'; }
+      var flSub = open ? 'Under the floor since the ' + dDate(open.a) + ' sample; the latest is ' + dDate(LAST) + '.'
+        : liveBelow ? 'Price is below the floor today, after the latest sample (' + dDate(LAST) + '). The series counts it from its next sample, and <a href="/the-bitcoin-floor#the-tripwire">The Bitcoin Floor</a> in daily closes.'
+        : 'The latest sample, ' + dDate(LAST) + ', is above the floor.';
+      if(floorBroken && !(open && (open.b - open.a) > FLOOR_RUN_DAYS)) flSub = 'Longest stretch since 2016: ' + days(Math.round(longest.b - longest.a)) + ', from ' + dDate(longest.a) + '. ' + flSub;
+      setTile('floor', { status: floorBroken ? 'Met' : 'Not met', met: floorBroken, value: String(runNow), unit: floorBroken && open ? 'days' : 'of 183 days',
+        sub: flSub, delta: 'A year ago: ' + days(runY ? Math.round(runY.y) : 0) + '.', flat: flFlat });
+      sparks.floor = { pts: H.floor, lines:[{v:FLOOR_RUN_DAYS, label:'6 mo'}], fmt:function(v){ return days(Math.round(v)); }, when:whenSample,
+        aria:'Six months under the floor: days in a row under the floor at each sample since 2016, ' + runNow + ' at the latest. Its line is more than 183 days.' };
+      tab.push(['Six months under the floor', days(runNow), days(runY ? Math.round(runY.y) : 0), 'Over six months (183 days) under the floor', flFlat.replace(at, '')]);
+      ev.push(floorBroken ? { name:'the six-month test', met:true, edge:true } : { name:'the six-month test', day:flDay, edge:true });
+
+      // ── 4. a fresh fit against the reference line ──
+      var inside = fullX >= BAND_LO && fullX <= BAND_HI, oY = olsOf(cs[iY]), refY = oY.a*Math.pow(dY, oY.b)/canon(dY);
+      var rfFlat = !inside ? '' : sim.refit !== null ? at + 'leaves the range around ' + dMonth(sim.refit) + '.' : at + 'stays inside the range for at least 30 years.';
+      setTile('refit', { status: inside ? 'Not met' : 'Met', met: !inside, value: fullX.toFixed(2) + '&times;', unit:'the reference line',
+        sub:'A fit over every price through ' + dDate(LAST) + ' has a slope of ' + full.b.toFixed(2) + '; the reference line&rsquo;s is ' + PL_B.toFixed(2) + '.',
+        delta:'A year ago: ' + refY.toFixed(2) + '&times;, on ' + dDate(dY) + '.', flat: rfFlat });
+      sparks.refit = { pts: H.refit, band:[BAND_LO, BAND_HI], lines:[{v:BAND_LO, label:'0.68×'}, {v:BAND_HI, label:'1.24×'}],
+        fmt:function(v){ return v.toFixed(2) + '&times;'; }, when:whenSample,
+        aria:'A fresh fit against the reference line at each sample since 2016, ' + H.refit[0].y.toFixed(2) + '× to ' + fullX.toFixed(2) + '×. Its line is outside 0.68× to 1.24×.' };
+      tab.push(['A fresh fit against the reference line', fullX.toFixed(2) + '&times;', refY.toFixed(2) + '&times;', 'Outside 0.68&times;&ndash;1.24&times;', rfFlat.replace(at, '')]);
+      ev.push(!inside ? { name:'the refit test', met:true } : { name:'the refit test', day: sim.refit, month:true });
+
+      // ── 5. past fits against what came after ──
+      var chOk = worst.in4y >= IN_MIN, chY = weakestAt(dY);
+      // The test's fits end at 2024-Q4, so it cannot change once the last of
+      // them has four years behind it: say when that is, not "30 years".
+      var lastH4 = Math.max.apply(null, modern.map(function(r){ return r.h4; }));
+      var chFlat = !chOk ? '' : sim.channel !== null ? at + 'met around ' + dMonth(sim.channel) + ', when the fit made at the end of ' + sim.channelRow.label + ' completes its four years.'
+        : at + 'not met. The last of these fits completes its four years in ' + dMonth(lastH4) + ', and the test is fixed from then on.';
+      setTile('channel', { status: chOk ? 'Not met' : 'Met', met: !chOk, value: worst.in4y + '%', unit:'inside its own channel',
+        sub:'The weakest of the ' + modernIn.length + ' fits made since 2016 with four years behind them: the one made at the end of ' + worst.label + '.',
+        delta:'A year ago: ' + (chY === null ? 'no fit had four years behind it' : chY + '%') + '.', flat: chFlat });
+      sparks.channel = { pts: H.channel, lines:[{v:IN_MIN, label:'80%'}], fmt:function(v){ return v + '%'; }, when:whenSample,
+        aria:'Past fits against what came after: the weakest share inside its own channel at each sample since 2020, ' + worst.in4y + '% at the latest. Its line is under 80%.' };
+      tab.push(['Past fits against what came after', worst.in4y + '%', chY === null ? '&mdash;' : chY + '%', 'Under 80%, for any fit made since 2016', chFlat.replace(at, '')]);
+      ev.push(!chOk ? { name:'the past-fits test', met:true } : { name:'the past-fits test', day: sim.channel, month:true, never: 'not at all, as its last fit completes its four years in ' + dMonth(lastH4) });
+
+      // ── 6. R² (context) ──
+      var r2 = olsOf(cs[N-1]).r2, r2Y = oY.r2;
+      var r2Flat = r2 < R2_LINE ? 'Below 0.85 now.' : sim.r2 !== null ? at + 'falls below 0.85 around ' + dMonth(sim.r2) + '.' : at + 'stays above 0.85 for at least 30 years.';
+      setTile('r2', { status:'Context', context:true, value: r2.toFixed(3), unit:'',
+        sub:'One line over every sample since ' + dMonth(PL_DATA[0][0]) + ', on log-log axes.',
+        delta: r2Y.toFixed(3) === r2.toFixed(3) ? 'A year ago: the same, to three decimals.' : 'A year ago: ' + r2Y.toFixed(3) + ', on ' + dDate(dY) + '.', flat: r2Flat });
+      sparks.r2 = { pts: H.r2, lines:[{v:R2_LINE, label:'0.85'}], fmt:function(v){ return v.toFixed(3); }, when:whenSample,
+        aria:'R² of one line through every sample, at each sample since 2016, ' + H.r2[0].y.toFixed(3) + ' to ' + r2.toFixed(3) + '. The suggested line is 0.85.' };
+      tab.push(['R&sup2;', r2.toFixed(3), r2Y.toFixed(3), 'Context: 0.85, as Fred Krueger suggests', r2Flat.replace(at, '')]);
+
+      // ── the lead: when each test would be met at a flat price ── by state
+      var metNames = ev.filter(function(e){ return e.met; }).map(function(e){ return e.name; });
+      var unknown = ev.filter(function(e){ return e.unknown; }).map(function(e){ return e.name; });
+      var rest = ev.filter(function(e){ return !e.met && !e.unknown; }).sort(function(a, b){ return (a.day === null ? Infinity : a.day) - (b.day === null ? Infinity : b.day); });
+      function when(e){ return e.day === null ? (e.never || 'not within 30 years') : e.exact ? 'at the close of ' + dDate(e.day) : 'around ' + (e.month ? dMonth(e.day) : dDate(e.day)); }
+      var lead = '', iff = 'If bitcoin&rsquo;s price stayed at ' + flatUsd(P) + ' from here, ';
+      if(metNames.length) lead += (metNames.length === 4 ? 'All four tests are met: ' : 'Already met: ') + listJoin(metNames) + '. ';
+      if(rest.length === 1){ lead += iff + rest[0].name + ' would be met ' + when(rest[0]) + '. '; }
+      else if(rest.length){
+        lead += iff + (metNames.length || unknown.length ? 'the other ' + ['', 'one', 'two', 'three', 'four'][rest.length] + ' tests' : 'the four tests') +
+          ' would be met at different times' + (rest.some(function(e){ return e.day === null; }) ? ', or not at all' : '') + ': ' + listJoin(rest.map(function(e){ return e.name + ' ' + when(e); })) + '. ';
+        var edgeD = ev.filter(function(e){ return e.edge; }), trendD = ev.filter(function(e){ return !e.edge && !e.unknown; });
+        var edgeMax = Math.max.apply(null, edgeD.map(function(e){ return e.met ? -Infinity : (e.day === null || e.unknown ? Infinity : e.day); }));
+        var trendMin = Math.min.apply(null, trendD.map(function(e){ return e.met ? -Infinity : (e.day === null ? Infinity : e.day); }));
+        if(edgeD.length === 2 && edgeMax < trendMin) lead += 'The two tests about the floor come before the two about the trend itself. ';
+      }
+      lead += r2 < R2_LINE ? 'R&sup2; is already below 0.85. ' : sim.r2 !== null ? 'R&sup2; would stay above 0.85 until about ' + dYear(sim.r2) + '. ' : 'R&sup2; would stay above 0.85 for at least 30 years. ';
+      if(rest.length) lead += 'A flat price is an assumption for comparing how fast each reading moves, not a forecast.';
+      if(unknown.length) lead += ev.some(function(e){ return e.loading; }) ? ' The floor test&rsquo;s daily count is loading.'
+        : ' The floor test&rsquo;s daily count did not load here; <a href="/the-bitcoin-floor#the-tripwire">The Bitcoin Floor</a> reports it.';
+      $('woeLead').innerHTML = lead;
+
+      // ── the note and the table view ──
+      $('woeNote').innerHTML = 'Computed in your browser from the site&rsquo;s price series, a sample about every 12 days through ' + dDate(LAST) +
+        (daily.status === 'ok' ? ', and for the floor test from daily closes (' + daily.provider + ' BTC-USD, UTC, through ' + isoDate(daily.rows[daily.rows.length-1].iso) + ')' : '') +
+        '. The floor test&rsquo;s line was set on August 21, 2026, the other three on September 23, 2026. &ldquo;At a flat price&rdquo; holds bitcoin&rsquo;s price at today&rsquo;s level from the latest sample on, so its multiple of the trend keeps falling as the trend rises. Charts: each reading since 2016 (the floor test: the latest daily closes); dashed, its line.';
+      var th = $('woeFlatTh'); if(th) th.textContent = 'At a flat ' + flatUsd(P).replace(/&[^;]+;/g, '');
+      var tb = document.querySelector('#woeTable tbody');
+      if(tb) tb.innerHTML = tab.map(function(r){ return '<tr>' + r.map(function(c){ return '<td>' + c + '</td>'; }).join('') + '</tr>'; }).join('');
+      var yb = document.querySelector('#woeYears tbody');
+      if(yb){ var yrs = [], seen = {};
+        for(var j=H.position.length-1;j>=0;j--){ var yy = new Date((GENESIS_TS + H.position[j].x*86400)*1000).getUTCFullYear(); if(!seen[yy]){ seen[yy] = 1; yrs.unshift(j); } }
+        yb.innerHTML = yrs.map(function(j){ var x = H.position[j].x, ch = histAt(H.channel, x);
+          return '<tr><td>' + dDate(x) + '</td><td>' + H.position[j].y.toFixed(2) + '&times;</td><td>' + Math.round(H.floor[j].y) + '</td><td>' + H.refit[j].y.toFixed(2) + '&times;</td><td>' + (ch ? ch.y + '%' : '&mdash;') + '</td><td>' + H.r2[j].y.toFixed(3) + '</td></tr>'; }).join(''); }
+
+      KEYS.forEach(drawSpark);
+      last = { P:P, sim:sim, m:m, r2:r2, ev:ev, lead:lead };
+    }
+
+    var raf = null;
+    function redraw(){ if(raf) cancelAnimationFrame(raf); raf = requestAnimationFrame(function(){ KEYS.forEach(drawSpark); }); }
+    if(typeof ResizeObserver !== 'undefined') new ResizeObserver(redraw).observe(woeEl); else window.addEventListener('resize', redraw);
+    render();
+    if(typeof DailyCloses !== 'undefined'){
+      DailyCloses.load({ minRows:35, maxAgeDays:3 }, function(res){
+        daily = res.status === 'ok' ? { status:'ok', rows:res.rows, provider:res.provider } : { status:'failed', rows:null, provider:'' };
+        render(); });
+    } else { daily.status = 'failed'; render(); }
+    if(typeof fetchTodayPrice === 'function'){ fetchTodayPrice(function(){ render(); }); }
+
+    // Console check: the panel against the tests' own figures and an
+    // independent two-pass fit. woeQA() → { ok, checks, readings }.
+    window.woeQA = function(){
+      var checks = [];
+      function ck(name, ok){ checks.push([name, !!ok]); }
+      var o = olsOf(cs[N-1]);
+      ck('refit: running sums = fit() at the last sample', Math.abs(o.a*Math.pow(LAST, o.b)/canon(LAST) - fullX) < 1e-9);
+      var n = 0, mx = 0, my = 0; PL_DATA.forEach(function(s){ n++; mx += Math.log(s[0]); my += Math.log(s[1]); }); mx /= n; my /= n;
+      var Sxx = 0, Sxy = 0, Syy = 0; PL_DATA.forEach(function(s){ var a = Math.log(s[0]) - mx, b = Math.log(s[1]) - my; Sxx += a*a; Sxy += a*b; Syy += b*b; });
+      ck('R²: running sums = two-pass OLS', Math.abs((Sxy*Sxy/(Sxx*Syy)) - o.r2) < 1e-9);
+      ck('refit history ends at the test figure', Math.abs(H.refit[H.refit.length-1].y - fullX) < 1e-12);
+      ck('six-month history ends at the open run', Math.abs(H.floor[H.floor.length-1].y - (open ? open.b - open.a : 0)) < 1e-9);
+      ck('past-fits history ends at the test figure', H.channel.length && H.channel[H.channel.length-1].y === worst.in4y);
+      var tChan = tile('channel'); ck('past-fits tile shows the test figure', q(tChan, 'woe-value').textContent === worst.in4y + '%');
+      var tRef = tile('refit'); ck('refit tile shows the test figure', q(tRef, 'woe-value').textContent === fullX.toFixed(2) + '×');
+      var s = last.sim; ck('flat dates fall after the latest sample', [s.refit, s.r2, s.channel].every(function(v){ return v === null || v > LAST; }));
+      ck('status words: tests Not met/Met, context tiles Context', KEYS.every(function(k){ var t = tile(k), w = q(t, 'woe-status').textContent;
+        return (k === 'position' || k === 'r2') ? w === 'Context' : (w === 'Met' || w === 'Not met' || (k === 'tripwire' && daily.status !== 'ok')); }));
+      ck('every tile has a figure', KEYS.every(function(k){ var v = q(tile(k), 'woe-value').textContent; return v && v !== '—' || (k === 'tripwire' && daily.status !== 'ok'); }));
+      if(daily.status === 'ok'){ var rows = daily.rows, back = 0;
+        for(var j=rows.length-1;j>=0;j--){ if(rows[j].close < PL_FLOOR*canon(rows[j].day)*TRIP_DEPTH) back++; else break; }
+        var dr = dailyRuns(); ck('floor test: forward count = The Bitcoin Floor’s backward count', dr[dr.length-1].y === back); }
+      ck('sparklines drawn', KEYS.every(function(k){ var svg = q(tile(k), 'woe-spark'); return !sparks[k] || svg.querySelector('path'); }));
+      return { ok: checks.every(function(c){ return c[1]; }), checks: checks,
+        readings: { price: last.P, multiple: +last.m.toFixed(4), refit: +fullX.toFixed(4), slope: +full.b.toFixed(4), weakest: worst.in4y, weakestFit: worst.label,
+          openRunDays: open ? open.b - open.a : 0, r2: +last.r2.toFixed(5), daily: daily.status,
+          flat: { refit: s.refit && dDate(s.refit), r2: s.r2 && dDate(s.r2), channel: s.channel && dDate(s.channel), channelFit: s.channelRow && s.channelRow.label } } };
+    };
+  })();
 
   // ── "reads richer" note: live price against the reference line and a fresh fit ──
   function renderRicher(){

@@ -45,7 +45,7 @@ It reads every data series, dated block and dated string straight from the sourc
 | Bitcoin month-end closes `BTC_MONTHLY` | `shared/btc-monthly-data.js` | Yahoo BTC-USD | §1 |
 | Gold monthly average `GOLD_MONTHLY` (Bitcoin, Priced in Gold) | `shared/gold-monthly-data.js` | World Bank Pink Sheet, monthly | §1 |
 | Weekly hash rate `HASH_WEEKLY` (Bitcoin's Hash Rate) | `shared/hash-rate-data.js` | Blockchain.com hash-rate chart | §1 |
-| The Power Law's three falsifiability tests (live on `/the-power-law#when-reliable`; read the statuses) | `the-power-law.js` | computed from `PL_DATA` | §9.8a |
+| The Power Law's falsifiability tests and readings (live on `/the-power-law#holding-up` since 2026-12-17; read the six tiles; `woeQA()` must return `ok`) | `the-power-law.js` | computed from `PL_DATA` | §9.8a |
 | Values computed once from `PL_DATA` and stored: `TREND_RATIO_PERCENTILES`; ~~Disciplined Rebalancing's percentile table~~ (live since 2026-10-04); What Daily Conviction Bought's FAQ and meta figures; the hurdle-rate meta line; Allocation Sizing's "about 0.44× today" tooltip | several | recompute from `PL_DATA` | §9.8 |
 | As-of callouts, captions and hand-typed callout values (Bitcoin vs. the Stock Market's "Through August 2026" returns; the Horizon's "through August 2026"; BvSM's §1 callout is live since 2026-11-21 and its §3 callout since 2026-10-14) | several `.njk` | recompute | §3, §4 |
 | Case-Shiller, Zillow rents and values | `shared/housing-monthly-data.js` | FRED, Zillow | §9.4 |
@@ -1074,7 +1074,7 @@ Some figures were computed from the price series once and written into the sourc
 
 ## 9.8a. The Power Law's falsifiability tests (MONTHLY, with §1; from 2026-10-01)
 
-`/the-power-law#when-reliable` states three conditions under which the Power Law would count as breaking down, and computes them live from `PL_DATA` (JM's rulings, 2026-10-01; measurement `ROLLING_OOS_FITS_2026-09-23`). After each §1 append, open the page and read the three status lines; for the numbers, `node scripts/measure-rolling-oos.js` (or the page with `?qa` → `window.roosQA`, which must agree with the script).
+`/the-power-law#holding-up` (in `#when-reliable` until 2026-12-17) states three conditions under which the Power Law would count as breaking down, and computes them live from `PL_DATA` (JM's rulings, 2026-10-01; measurement `ROLLING_OOS_FITS_2026-09-23`). After each §1 append, open the page and read the three status lines; for the numbers, `node scripts/measure-rolling-oos.js` (or the page with `?qa` → `window.roosQA`, which must agree with the script).
 
 1. **A sustained break of the floor:** price below 0.42× the reference trend for more than six months in a row (runs measured in elapsed time between `PL_DATA` samples, since 2016-01-01). At 2026-10-01: one sample since 2016, 2023-01-06 at 0.418×.
 2. **A refit that leaves the stable range:** the full-record fit's implied trend today outside 0.68×–1.24× the reference line. At 2026-10-01: 0.91× (b = 5.630).
