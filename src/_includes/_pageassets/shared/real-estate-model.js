@@ -197,7 +197,9 @@
   //            default at or above trend. Until 2026-10-11 the line ran to
   //            the horizon end, so a 10-year plan's end price is unchanged
   //            and only the years between move.
-  //   floor  → a straight line to PL_FLOOR (0.42x) by the horizon end
+  //   floor  → a straight line to PL_FLOOR (0.42x) by the horizon end, or,
+  //            from below the floor, to half today's multiple
+  //            (PriceCases.stressTarget, 2026-12-17)
   //   upper  → a straight line to 2.5x by the horizon end (see
   //            cyclePeakMultiples for the record)
   // Floor and Upper are stress tests, not scenarios (DEFAULTS_POLICY R6).

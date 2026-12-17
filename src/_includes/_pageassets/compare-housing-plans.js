@@ -47,7 +47,7 @@
   function scWords(m) {
     var g = Math.round(Math.abs(1 - m) * 100), dir = m < 1 ? 'below' : 'above';
     return { name: window.PriceCases.names(m), title: window.PriceCases.titles(m),
-             cond: { floor: 'drifts down to its floor', stay: g === 0 ? 'stays on its trend' : 'stays ' + g + '% ' + dir + ' its trend',
+             cond: { floor: window.PriceCases.floorLine(m).below ? 'falls to half today’s multiple of its trend' : 'drifts down to its floor', stay: g === 0 ? 'stays on its trend' : 'stays ' + g + '% ' + dir + ' its trend',
                      trend: 'returns to its trend over ' + window.PriceCases.REVERT_YEARS + ' years', upper: 'peaks at 2.5× its trend' } };
   }
   var UPPER_TIP = '<span class="help-tip" tabindex="0">?<span class="tip-content">A peak, not a level: this path ends at a cycle-top multiple of the trend, so an average a year says little about it. Past tops have faded within months.</span></span>';
@@ -210,7 +210,7 @@
         var r = M.housingCompare(input(a, b, s, p.over)), g = p.g !== undefined ? p.g : Math.pow(r.priceEnd / btcNow(), 1 / H) - 1, dd = r.diffAfter / Dh;
         return '<tr' + (p.k === st.scenario ? ' class="mine"' : '') + '><td>' + p.label + '</td><td>' + (p.k === 'upper' ? 'n/a' + UPPER_TIP : pctS(g)) + '</td><td>' + usd(r.plans[0].end.after / Dh) + '</td><td>' + usd(r.plans[1].end.after / Dh) +
           '</td><td class="' + (dd > 0.5 ? 'pos' : dd < -0.5 ? 'neg' : '') + '">' + (dd > 0 ? '+' : '') + usd(dd) + '</td></tr>';
-      }).join('') + '</tbody><caption>Everything sold after ' + yrs(H) + ', after costs and tax' + (st.display === 'real' ? ', today’s dollars' : '') + '. The first two rows are plain what-ifs; the other four are drawn from the ' + PL_LINK + ', not forecasts. Even <em>Drifts to the floor</em> assumes bitcoin keeps to the model’s lower line, and <a href="/the-bitcoin-floor">its price has closed below that line before</a>.</caption>';
+      }).join('') + '</tbody><caption>Everything sold after ' + yrs(H) + ', after costs and tax' + (st.display === 'real' ? ', today’s dollars' : '') + '. The first two rows are plain what-ifs; the other four are drawn from the ' + PL_LINK + ', not forecasts. E' + window.PriceCases.floorLine(mNow).caveat.slice(1) + '.</caption>';
     syncPresets(a, b);
 
     // Chart
@@ -296,7 +296,7 @@
       return { num: usd(Math.abs(x)), sub: 'Plan ' + (x > 0 ? 'B' : 'A') + ' ahead after ' + yrs(H) + ', if both sell everything, after costs and tax, ' + frame };
     }
     var pcNote = st.scenario === 'upper' ? ' A stress test, not a forecast: ' + (M.upperRecordText() || 'past cycle peaks were brief') + '.'
-               : st.scenario === 'floor' ? ' A stress test: 0.42× is the channel’s floor, which price went below by 5.1% at most from 2011 to October 2026 (in 2015), and has been well below since November 2026.' : '';
+               : st.scenario === 'floor' ? window.PriceCases.floorLineNote(mNow) : '';
     window.PriceCases.render($('pcChp'), {
       mult: mNow, selected: st.scenario, drives: 'the verdict, the cards, the chart and the ledger below',
       plan: { months: H * 12, phrase: 'all ' + yrs(H), words: yrs(H) },

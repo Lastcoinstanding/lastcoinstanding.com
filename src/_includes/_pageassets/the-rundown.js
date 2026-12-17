@@ -1394,7 +1394,7 @@
     var cs = [
       { k: T[lead] + tip(NT[lead]), v: val(need[lead]), sub: G[lead].text },
       { k: T[other] + tip(NT[other]), v: val(need[other]), sub: G[other].text },
-      { k: FF.chip + tip(FF.stress
+      { k: FF.chip + tip(FF.below ? FF.note + ' Escape Velocity runs the same test.' : FF.stress
           ? 'A stress test, not a scenario: price falls in a straight line to 0.42&times; the trend over 3 years and stays there for the whole plan. Bitcoin has never held its floor for long; Escape Velocity runs the same test.'
           : 'Not a stress test from here: bitcoin is below its floor today, so this path rises in a straight line to 0.42&times; the trend over 3 years and stays there. Staying where it is against trend is the lower case; Escape Velocity runs the same path.'),
         v: val(floor), sub: FF.stress ? 'stress test' : 'a rise from here' }

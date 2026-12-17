@@ -173,9 +173,9 @@ const mortgageRates={2013:3.98,2014:4.17,2015:3.85,2016:3.65,2017:3.99,2018:4.54
         { style: 'btc', label: 'Bitcoin', data: series(B) },
         { style: 'diff', label: 'Difference: bitcoin minus the house', data: series(function(p){ return B(p) - H(p); }) }
       ];
-      // "Rises" below the floor (PriceCases.floorVerb, 2026-11-22): from 0.36x the line to 0.42x climbs.
-      var fv = (window.PriceCases && typeof TODAY_PRICE === 'number') ? window.PriceCases.floorVerb(TODAY_PRICE / plPrice(TODAY_DAYS)).toLowerCase() : 'drifts';
-      if (floorPts) s.splice(2, 0, { style: 'floor', label: 'Bitcoin, ' + fv + ' to the floor', data: series(B, floorPts) });
+      // Below the floor the faint line falls to half today's multiple (PriceCases.floorLine, 2026-12-17).
+      var fv = (window.PriceCases && typeof TODAY_PRICE === 'number') ? window.PriceCases.floorLine(TODAY_PRICE / plPrice(TODAY_DAYS)).name.toLowerCase() : 'drifts to the floor';
+      if (floorPts) s.splice(2, 0, { style: 'floor', label: 'Bitcoin, ' + fv, data: series(B, floorPts) });
       var fr = document.getElementById(prefix + 'ChartFrame');
       if (fr) fr.textContent = '(' + (sold ? 'if sold that year, after tax' : 'held, before any sale') + (o.real ? (_reFrameReal() ? '; real, today\u2019s $' : '; nominal, future $') : '; nominal') + ')';
       window.RealEstateChart.render(prefix, { labels: labels.slice(0, n + 1), series: s, fmt: fmtFn });
@@ -925,7 +925,7 @@ const mortgageRates={2013:3.98,2014:4.17,2015:3.85,2016:3.65,2017:3.99,2018:4.54
     }
     var g = P.impliedGrowthPct;
     var stressNote = scenario === 'upper' ? (_upperRecord ? ' A stress test, not a forecast: ' + _upperRecord + '.' : ' A stress test, not a forecast.')
-      : scenario === 'floor' ? ' A stress test: 0.42\u00d7 is the channel\u2019s floor, which price went below by 5.1% at most from 2011 to October 2026 (in 2015), and has been well below since November 2026.' : '';
+      : scenario === 'floor' ? PriceCases.floorLineNote(P.mult0) : '';
     PriceCases.render(pcEl, {
       mult: P.mult0, selected: scenario, drives: 'the cards, chart and tables below',
       plan: { months: horizonYrs * 12, phrase: 'all ' + horizonYrs + ' years', words: horizonYrs + ' years' },

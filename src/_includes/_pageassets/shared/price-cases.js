@@ -41,11 +41,36 @@
 
   var REVERT_YEARS = 3;   // DEFAULTS_POLICY "Why 3 years"; revisit if a stretch below trend runs past ~30 months
   var UPPER = 2.5;        // M3's Upper target (a stress test)
+  var DEEPER = 0.5;       // the retirement family's stress test below the floor: half today's multiple
+
+  /* THE RETIREMENT FAMILY'S STRESS TEST BELOW THE FLOOR (2026-12-17, JM).
+     Above the floor the stress test is a fall to the floor (0.42x) over
+     REVERT_YEARS that stays there. Below the floor that path is a rise, and
+     from 2026-11-22 it was shown as one ("Rises to the floor and stays"), which
+     left the family with no case harsher than `stay`. The stress test below
+     the floor is now a fall to DEEPER x today's multiple over the same years,
+     held there. The retirement engine reads stressTarget() for its `floor`
+     basis; the key and the links don't change (R7).
+     The real-estate family's straight line follows the same rule (JM, same
+     day): target('floor') is stressTarget(), reached by the plan's end, and
+     floorLine() words it. The step at the floor (0.42x from just above, half of it from just below)
+     is the rule's, not an accident: above the floor the model's own worst
+     case is the test; below it there is none, so the test is a further fall. */
+  function stressTarget(m0) { return m0 < PL_FLOOR ? m0 * DEEPER : PL_FLOOR; }
+  // The lowest multiple of trend in the series, for the stress test's note.
+  var RECORD_LOW = (function () {
+    var lo = null;
+    for (var i = 0; i < PL_DATA.length; i++) {
+      var x = PL_DATA[i][1] / plPrice(PL_DATA[i][0]);
+      if (!lo || x < lo.m) lo = { m: x, y: new Date((GENESIS_TS + PL_DATA[i][0] * 86400) * 1000).getUTCFullYear() };
+    }
+    return lo;
+  })();
 
   // ── The paths ──────────────────────────────────────────────────
   function target(scenario, m0) {
     if (scenario === 'stay') return m0;
-    if (scenario === 'floor') return PL_FLOOR;
+    if (scenario === 'floor') return stressTarget(m0);   // 0.42x, or half today's multiple below the floor (2026-12-17)
     if (scenario === 'upper') return UPPER;
     return 1.0;
   }
@@ -75,7 +100,7 @@
   var TITLE_TREND = 'If bitcoin returns to trend over ' + REVERT_YEARS + ' years';
   // Full titles for the block; short names for legends, rows and ledgers.
   function titles(m) {
-    return { stay: titleStay(m), trend: TITLE_TREND, floor: floorVerb(m) + ' to the floor (0.42×)', upper: 'Peaks at 2.5× trend' };
+    return { stay: titleStay(m), trend: TITLE_TREND, floor: floorLine(m).title, upper: 'Peaks at 2.5× trend' };
   }
   // The retirement family's floor stress test (PR B, 2026-10-11) is a
   // different shape from the real-estate pages' (a straight line to 0.42x by
@@ -95,28 +120,72 @@
      (STYLE_GUIDE §12) and kept here, one source for every page's words:
      floorVerb() for the real-estate family's straight line ("Drifts" /
      "Rises"), floorFall() for the retirement family's fall-and-stay, with the
-     suffixes and the one-line note the pages print beside it. The paths
-     themselves do not change: target('floor') is 0.42x in either state. */
+     suffixes and the one-line note the pages print beside it. AMENDED
+     2026-12-17: below the floor neither family's path is the rise any more.
+     Both read stressTarget() above; floorFall() and floorLine() word them as
+     stress tests again, and floorVerb() is retired. */
   function belowFloor(m) { return m < PL_FLOOR; }
-  function floorVerb(m) { return belowFloor(m) ? 'Rises' : 'Drifts'; }
-  function floorFall(m) {
-    if (belowFloor(m)) return {
-      chip: 'Rises to the floor (0.42×) and stays',
-      title: 'If bitcoin rises to its floor (0.42×) over ' + REVERT_YEARS + ' years and stays there',
-      name: 'Rises to the floor and stays',
-      stress: false, tag: '', tagShort: '', showing: 'Showing a rise to the floor. ',
-      note: 'Not a stress test from here: bitcoin is below its floor today, so this path rises to 0.42× its trend and stays there. Staying where it is would be lower.'
+  /* The real-estate family's straight line, by state (2026-12-17, JM: "apply
+     the same update there too"). Above the floor it drifts to 0.42x by the
+     plan's end; below the floor it falls to half today's multiple by the
+     plan's end (stressTarget), and is a stress test in both states. It
+     replaces floorVerb(), whose "Rises to the floor" is no longer a path. */
+  function floorLine(m) {
+    if (belowFloor(m)) {
+      var t = stressTarget(m), tx = t.toFixed(2) + '×';
+      return {
+        below: true, stress: true, target: t,
+        title: 'Falls to half today’s multiple (' + tx + ')',
+        name: 'Falls to half today’s multiple',
+        phrase: 'falls to half today’s multiple of trend',
+        note: 'bitcoin is already below its floor (0.42×), so this path takes its multiple of trend down to half today’s, ' + tx + ', by the plan’s end.' +
+          (RECORD_LOW && t < RECORD_LOW.m ? ' No sample in this site’s record is that low; the lowest, in ' + RECORD_LOW.y + ', is ' + RECORD_LOW.m.toFixed(2) + '×.' : ''),
+        caveat: 'even <em>Falls to half today’s multiple</em> is a path chosen for the test, not a limit: bitcoin is <a href="/the-bitcoin-floor">already below the model’s lower line</a>, and nothing says it cannot fall further'
+      };
+    }
+    return {
+      below: false, stress: true, target: PL_FLOOR,
+      title: 'Drifts to the floor (0.42×)', name: 'Drifts to the floor', phrase: 'drifts to the floor',
+      note: '0.42× is the channel’s floor, which price went below by 5.1% at most from 2011 to October 2026 (in 2015), and fell far below in the episode that began in November 2026.',
+      caveat: 'even <em>Drifts to the floor</em> assumes bitcoin keeps to the model’s lower line, and <a href="/the-bitcoin-floor">its price has closed below that line before</a>'
     };
+  }
+  // The one-line note pages print beside the straight line when it is picked.
+  function floorLineNote(m, lead) {
+    var L = floorLine(m);
+    return ' ' + (lead || 'A stress test') + ': ' + L.note;
+  }
+  function floorFall(m) {
+    if (belowFloor(m)) {
+      // Below the floor the stress test is a further fall (stressTarget, 2026-12-17).
+      var t = stressTarget(m), tx = t.toFixed(2) + '×';
+      // What that is in dollars: the trend keeps rising while the multiple halves.
+      var d = (typeof TODAY_DAYS === 'number') ? TODAY_DAYS : (Date.now() / 1000 - GENESIS_TS) / 86400;
+      var chg = Math.round((DEEPER * plPrice(d + REVERT_YEARS * 365.25) / plPrice(d) - 1) * 100);
+      var dollars = chg >= 3 ? 'In dollars that is a price about ' + chg + '% higher in ' + REVERT_YEARS + ' years than today, because the trend it is measured against keeps rising.'
+        : chg <= -3 ? 'In dollars that is a price about ' + (-chg) + '% lower in ' + REVERT_YEARS + ' years than today.'
+        : 'In dollars that is about the same price in ' + REVERT_YEARS + ' years as today, because the trend it is measured against keeps rising.';
+      return {
+        chip: 'Falls to half today’s multiple (' + tx + ') and stays',
+        title: 'If bitcoin falls to half today’s multiple of its trend (' + tx + ') over ' + REVERT_YEARS + ' years and stays there',
+        name: 'Falls to half today’s multiple and stays',
+        stress: true, below: true, tag: ' (a stress test)', tagShort: ' (stress test)', showing: 'Showing the stress test. ',
+        note: 'A stress test: bitcoin is already below its floor (0.42×), so this path takes its multiple of trend down by half again, to ' + tx +
+          ', over ' + REVERT_YEARS + ' years and holds it there.' +
+          (RECORD_LOW && t < RECORD_LOW.m ? ' No sample in this site’s record is that low; the lowest, in ' + RECORD_LOW.y + ', is ' + RECORD_LOW.m.toFixed(2) + '×.' : '') +
+          ' ' + dollars
+      };
+    }
     return {
       chip: FLOOR_FALL.chip, title: FLOOR_FALL.title, name: FLOOR_FALL.name,
-      stress: true, tag: ' (a stress test)', tagShort: ' (stress test)', showing: 'Showing the stress test. ',
+      stress: true, below: false, tag: ' (a stress test)', tagShort: ' (stress test)', showing: 'Showing the stress test. ',
       note: 'A stress test: 0.42× is the channel’s floor, which price went beneath only briefly before November 2026.'
     };
   }
   function names(m) {
     var g = gapPct(m);
     return { stay: g === 0 ? 'Stays on trend' : 'Stays ' + g + '% ' + (m < 1 ? 'below' : 'above') + ' trend',
-             trend: 'Returns to trend over ' + REVERT_YEARS + ' years', floor: floorVerb(m) + ' to the floor', upper: 'Peaks at 2.5× trend' };
+             trend: 'Returns to trend over ' + REVERT_YEARS + ' years', floor: floorLine(m).name, upper: 'Peaks at 2.5× trend' };
   }
   function tags(m, planMonths) {
     var stay;
@@ -201,9 +270,10 @@
     // hostile case). Nothing picked (a page's custom inputs) shows neither
     // half selected; `showingLabel` lets the page name that state.
     var stress = !!o.selected && o.selected !== 'stay' && o.selected !== 'trend';
-    var riseToFloor = o.selected === 'floor' && belowFloor(m);
+    // The floor chip is a stress test in either state, in both families
+    // (2026-12-17): below the floor it is a fall to half today's multiple.
     q(el, '[data-pc="showingLbl"]').textContent = o.showingLabel ||
-      (riseToFloor ? 'Showing a rise to the floor' : stress ? 'Showing a ' + (o.stressWord || 'stress test') : 'Showing');
+      (stress ? 'Showing a ' + (o.stressWord || 'stress test') : 'Showing');
     q(el, '[data-pc="showing"]').innerHTML = o.showing || '';
   }
   // ── The compact switch (components/price-cases-switch.njk; PR B) ──
@@ -242,23 +312,22 @@
   // The floor chip's words and the stress row's label, by state. The chip's
   // kind is read once from its first text (the retirement family's "... and
   // stays", or the real-estate family's straight line) and kept on the element,
-  // as is the row's own label, so the above-floor words come back unchanged.
-  // Below the floor a row labelled "Stress test(s)" whose chips include the
-  // floor says "Another path" / "Other paths" instead.
+  // as is the row's own label. The row keeps its own label in either state:
+  // from 2026-11-22 to 2026-12-17 a "Stress test(s)" row said "Another path" /
+  // "Other paths" below the floor, while the chip there was a rise; the chip
+  // is a stress test again, so the label is the page's own, restored here for
+  // any page that was relabelled before this script ran.
   function floorWords(el, chipSel, lblSel, m) {
-    var hasFloor = false, chips = el.querySelectorAll(chipSel);
+    var chips = el.querySelectorAll(chipSel);
     chips.forEach(function (c) {
       if (c.getAttribute('data-scenario') !== 'floor') return;
-      hasFloor = true;
       if (!c.hasAttribute('data-pc-floor')) c.setAttribute('data-pc-floor', /and stays/.test(c.textContent) ? 'fall' : 'line');
       c.textContent = c.getAttribute('data-pc-floor') === 'fall' ? floorFall(m).chip : titles(m).floor;
     });
     var lbl = q(el, lblSel);
     if (!lbl) return;
     if (!lbl.hasAttribute('data-pc-label')) lbl.setAttribute('data-pc-label', lbl.textContent);
-    var own = lbl.getAttribute('data-pc-label');
-    lbl.textContent = (hasFloor && belowFloor(m) && /^Stress test/.test(own))
-      ? (chips.length > 1 ? 'Other paths' : 'Another path') : own;
+    lbl.textContent = lbl.getAttribute('data-pc-label');
   }
 
   // Clicks on any option in the block (the two halves and the stress chips).
@@ -275,8 +344,8 @@
   }
 
   window.PriceCases = {
-    REVERT_YEARS: REVERT_YEARS, UPPER: UPPER, FLOOR_FALL: FLOOR_FALL, floorFall: floorFall, floorVerb: floorVerb,
-    target: target, multipleAt: multipleAt,
+    REVERT_YEARS: REVERT_YEARS, UPPER: UPPER, FLOOR_FALL: FLOOR_FALL, floorFall: floorFall, floorLine: floorLine, floorLineNote: floorLineNote,
+    target: target, multipleAt: multipleAt, stressTarget: stressTarget, DEEPER: DEEPER,
     multipleOf: multipleOf, side: side, defaultFor: defaultFor,
     titles: titles, names: names, tags: tags, lead: lead, notes: notes, foot: foot,
     render: render, renderSwitch: renderSwitch, bind: bind

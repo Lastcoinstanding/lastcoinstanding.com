@@ -30,8 +30,9 @@
 
    THE STATES (STYLE_GUIDE §12), each worded on its own: below or above
    trend; within 5% of trend (the two scenarios land close together, and
-   at a 0% gap there is one scenario column); at or below the floor (no
-   floor column: a fall to the floor would test little or nothing); and a
+   at a 0% gap there is one scenario column); at the floor, within 1% (no
+   stress column: a fall to the floor would test little or nothing; below
+   the floor the column returns as a fall to half today's multiple); and a
    row no stack can escape (at high inflation the trend's yearly growth
    falls below inflation before the plan ends, so even a very large stack
    loses value at the end; the cell says "None" and a note gives the year).
@@ -134,7 +135,11 @@
     var G = PC.tags(m, ((d.rows[0].year - d.now.getFullYear()) + YEARS_IN_RETIREMENT) * 12);
     var lead = d.lead, other = lead === 'stay' ? 'trend' : 'stay';
     var near = PC.side(m) === 'near', gap0 = Math.round(Math.abs(1 - m) * 100) === 0;
-    var floorTests = m > PL_FLOOR * 1.01 + 1e-9;   // the site's "at the floor" band is within 1%
+    // The stress column shows above the site's "at the floor" band (within 1%),
+    // where it is a fall to the floor, and below the floor, where it is a fall
+    // to half today's multiple (PriceCases.stressTarget, 2026-12-17). Inside the
+    // band a fall to the floor would test little or nothing.
+    var floorTests = m > PL_FLOOR * 1.01 + 1e-9 || m < PL_FLOOR;
     function cond(k, short) {
       var t = T[k].charAt(0).toLowerCase() + T[k].slice(1);
       return short ? t.replace(/^if bitcoin /, 'if it ') : t;
@@ -194,19 +199,15 @@
         ' a year, halve them; on ' + usd(more) + ', multiply them by 1.5.</li>' +
       '<li><strong>Assumptions.</strong> Withdrawals are in today&rsquo;s dollars and ' + infl + '. ' +
         'Prices follow each column&rsquo;s path with no crash' +
-        (floorTests ? '; in the floor column bitcoin falls to ' + PL_FLOOR.toFixed(2) + '&times; its trend over ' + PC.REVERT_YEARS + ' years and stays there' : '') +
+        (floorTests ? '; in the stress-test column bitcoin falls to ' + PC.stressTarget(m).toFixed(2) + '&times; its trend' + (m < PL_FLOOR ? ', half today&rsquo;s multiple,' : ', its floor,') + ' over ' + PC.REVERT_YEARS + ' years and stays there' : '') +
         '. For a timed crash, see the <a href="/the-bitcoin-retirement-stress-test">Retirement Stress Test</a>.</li>' +
       (anyNone ?
         '<li><strong>&ldquo;None&rdquo;.</strong> At ' + pct(d.infl) + ' inflation the trend&rsquo;s yearly growth falls below inflation' +
           (d.cross ? ' in ' + d.cross : '') + ', before these plans end, so no stack size reaches escape velocity. ' +
           'A large enough stack can still last the ' + YEARS_IN_RETIREMENT + ' years.</li>' : '') +
       (floorTests ? '' :
-        (m < PL_FLOOR
-          // Below the floor (2026-11-22): the floor case is a rise, not a test.
-          ? '<li><strong>No floor stress test.</strong> Bitcoin is below its floor (' + PL_FLOOR.toFixed(2) +
-            '&times; its trend) today, so a path to the floor would be a rise rather than a test, and the column is left out. Bitcoin staying where it is against trend is the lower case.</li>'
-          : '<li><strong>No floor stress test.</strong> Bitcoin is at its floor (' + PL_FLOOR.toFixed(2) +
-            '&times; its trend, within 1%), so a fall to the floor would test little or nothing, and the column is left out.</li>'));
+        '<li><strong>No floor stress test.</strong> Bitcoin is at its floor (' + PL_FLOOR.toFixed(2) +
+            '&times; its trend, within 1%), so a fall to the floor would test little or nothing, and the column is left out.</li>');
 
     var asof = 'Figures as of ' + longDate(d.now) + ', with bitcoin at ' + usd(d.price) + (opts.priceNote || '') +
       ', ' + m.toFixed(2) + '&times; its <a href="/the-power-law">Power Law</a> trend.';

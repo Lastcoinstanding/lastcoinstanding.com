@@ -232,7 +232,7 @@
         var dd = r.diff / D;
         return '<tr' + (r.k === st.scenario ? ' class="mine"' : '') + '><td>' + r.label + '</td><td>' + (r.k === 'upper' ? 'n/a' + UPPER_TIP : pctS(r.g)) + '</td><td>' +
           (hAfter !== null ? (r.g > hAfter ? 'above' : 'below') : '') + '</td><td class="' + (dd > 0.5 ? 'pos' : dd < -0.5 ? 'neg' : '') + '">' + (dd > 0 ? '+' : '') + usd(dd) + '</td></tr>';
-      }).join('') + '</tbody><caption>If sold after ' + H + (H === 1 ? ' year' : ' years') + ', after tax' + (st.display === 'real' ? ', today’s dollars' : '') + '. The first two rows are plain what-ifs. The other four are drawn from the ' + PL_LINK + ', not forecasts; even <em>Drifts to the floor</em> assumes bitcoin keeps to the model’s lower line, and <a href="/the-bitcoin-floor">its price has closed below that line before</a>.</caption>';
+      }).join('') + '</tbody><caption>If sold after ' + H + (H === 1 ? ' year' : ' years') + ', after tax' + (st.display === 'real' ? ', today’s dollars' : '') + '. The first two rows are plain what-ifs. The other four are drawn from the ' + PL_LINK + ', not forecasts; ' + window.PriceCases.floorLine(mNow).caveat + '.</caption>';
 
     // Bitcoin's price: the two scenarios (components/price-cases.njk;
     // DEFAULTS_POLICY_2026-10-11, version B). Each half: how far holding
@@ -243,7 +243,7 @@
       return { num: usd(Math.abs(d)), sub: (d > 0 ? 'holding bitcoin ahead of paying down' : 'paying down ahead of holding bitcoin') + ', if sold after ' + yrs + ', after tax, ' + frame };
     }
     var pcNote = st.scenario === 'upper' ? ' A stress test, not a forecast: ' + (M.upperRecordText() || 'past cycle peaks were brief') + '.'
-               : st.scenario === 'floor' ? ' A stress test: 0.42× is the channel’s floor, which price went below by 5.1% at most from 2011 to October 2026 (in 2015), and has been well below since November 2026.' : '';
+               : st.scenario === 'floor' ? window.PriceCases.floorLineNote(mNow) : '';
     window.PriceCases.render($('pcMp'), {
       mult: mNow, selected: st.scenario, drives: 'the cards, the table, the chart and the ledger below',
       plan: { months: H * 12, phrase: 'all ' + H + (H === 1 ? ' year' : ' years'), words: H + (H === 1 ? ' year' : ' years') },
