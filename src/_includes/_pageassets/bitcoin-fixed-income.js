@@ -193,7 +193,7 @@
     }
     var sc = state.btcScenario, rate = resolveScenarioCagr(sc, H);
     var note = sc === 'upper' ? ' An upside path to test the income path against, not a forecast' + (upperRecordText() ? ': ' + upperRecordText() : '') + '.'
-             : sc === 'floor' ? ' A path to test: 0.42\u00d7 is the channel\u2019s floor, which price went below by 5.1% at most from 2011 to October 2026 (in 2015), and has been well below since November 2026.' : '';
+             : sc === 'floor' ? window.PriceCases.floorLineNote(m, 'A path to test') : '';
     window.PriceCases.render(el, {
       mult: m, selected: sc, drives: 'the outputs, the chart and the table below', stressWord: 'path to test',
       plan: { months: H * 12, phrase: 'all ' + yrs, words: yrs },
@@ -612,7 +612,7 @@
       msg += '.';
       if (result.incomeRunOut !== null) msg += ' The income path runs out in year ' + result.incomeRunOut + '; after that the need goes unmet.';
       if (result.btcRunOut !== null) msg += ' The bitcoin path runs out in year ' + result.btcRunOut + '; after that the need goes unmet.';
-      if (state.btcScenario !== 'floor') msg += ' The faint line is the same path if bitcoin ' + window.PriceCases.floorVerb(currentMultiple()).toLowerCase() + ' to the floor.';
+      if (state.btcScenario !== 'floor') msg += ' The faint line is the same path if bitcoin ' + window.PriceCases.floorLine(currentMultiple()).phrase + '.';
       captionEl.textContent = msg;
     }
   }
@@ -733,8 +733,8 @@
     chart.data.datasets[0].data = result.realIncomePath;
     chart.data.datasets[1].data = result.realBtcPath;
     chart.data.datasets[2].data = result.realFloorPath || [];
-    // Below the floor the faint line rises to it (PriceCases.floorVerb, 2026-11-22).
-    chart.data.datasets[2].label = 'Bitcoin, if it ' + window.PriceCases.floorVerb(currentMultiple()).toLowerCase() + ' to the floor (real USD)';
+    // Below the floor the faint line falls to half today's multiple (PriceCases.floorLine, 2026-12-17).
+    chart.data.datasets[2].label = 'Bitcoin, if it ' + window.PriceCases.floorLine(currentMultiple()).phrase + ' (real USD)';
     chart.update('none');
   }
 
@@ -830,7 +830,7 @@
   function ledgerSpec(result){
     var path = PATHS[state.incomePath] || PATHS.strc, inc = incomeRows(), btc = btcRows(state.btcScenario), H = state.horizon;
     var m0 = currentMultiple(), sc = state.btcScenario, names = window.PriceCases.titles(m0), rate = resolveScenarioCagr(sc, H);
-    var scName = sc === 'floor' ? 'Drifts to the floor (a path to test)' : sc === 'upper' ? 'Peaks at ' + UPPER_TARGET + '× trend (a path to test)' : names[sc];
+    var scName = sc === 'floor' ? window.PriceCases.floorLine(currentMultiple()).name + ' (a path to test)' : sc === 'upper' ? 'Peaks at ' + UPPER_TARGET + '× trend (a path to test)' : names[sc];
     var roc = path.treatment === 'roc' && state.preferredTaxTreatment === 'roc';
     var taxWord = roc ? 'return of capital: no tax while the basis lasts, then ' + state.ltcgRate + '% on the rest' : path.treatment === 'ordinary-fed-only' ? state.taxBracket + '% × 0.75 (federal only, the state part taken as a quarter of the bracket)' : state.taxBracket + '% as ordinary income';
     var ranOut = btc.filter(function(r){ return r.short; }), negInc = inc.filter(function(r){ return r.out; });
