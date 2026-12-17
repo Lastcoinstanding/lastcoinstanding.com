@@ -404,6 +404,7 @@ with one exception, which is the row below.
 | # | Component | Value | Source | URL | Last audited | Next due |
 |---|---|---|---|---|---|---|
 | FL-1 | Episode 24-month outcomes (`xt24`, `gap24` on the four approach cards) | 2010: 0.628× / 39% · 2015: 1.381× / 163% · 2022–23: 1.175× / 130% · 2026: open, none | `analysis/2026-08-20-power-law-floor.md` §2 — an in-repo analysis, not an external source | — | 2026-08-20 | **2026-11-20** |
+| FL-2 | Test box and "What a broken floor says about the Power Law": no daily price more than 10% under, 2011 to Oct 2026; refit 0.86× and R² 0.96 to 2026-12-16; ~14 years at $45K to R² < 0.85; reshuffled returns above 0.85 in 58% of 2,000 | Dated figures, do not recompute live | `analysis/2026-12-17-break-test.md` (Blockchain.com daily prices; Coinbase closes) | https://api.blockchain.info/charts/market-price | 2026-12-17 | 2027-01-17 |
 
 **FL-1 — OUTCOME PROVENANCE, OPEN ITEM (raised 2026-09-02, JM, at the visit-definition
 unification).** These four figures are the only numbers on the page that do not recompute

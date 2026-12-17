@@ -904,7 +904,7 @@
     if (st === 'belowFloor') f = ' The multiple can also fall further. It is already under the 0.42× floor, the channel&rsquo;s lower edge, which price had gone beneath only briefly before November 2026; if it falls, even the trend&rsquo;s own rise is not reached.';
     else if (st === 'atFloor' || st === 'below') f = ' The multiple can also fall further: price closed under the 0.42× floor, the channel&rsquo;s lower edge, for weeks in late 2026, after going beneath it only briefly before. If it falls, even the trend&rsquo;s own rise is not reached.';
     else f = ' The multiple can also fall: every cycle so far has taken price well below its trend before it came back (the record above), and in late 2026 it closed under the 0.42× floor for weeks.';
-    setHtml('rvNever', t + f + ' <a href="/the-bitcoin-floor#the-tripwire">The Bitcoin Floor</a> reports the test that would count as a break of the model.');
+    setHtml('rvNever', t + f + ' <a href="/the-bitcoin-floor#the-tripwire">The Bitcoin Floor</a> reports the test for a break of the floor, which is not by itself a verdict on the trend.');
   }
 
   // ════════ URL STATE ════════

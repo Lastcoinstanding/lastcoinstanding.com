@@ -1501,10 +1501,12 @@
   }).join('');
 
   // ── the three falsifiability tests ──
+  // "Not met" / "Met", no tick or cross (JM 2026-12-17): each is a reading that
+  // counts against the model by degrees, not a verdict on it.
   function setTest(key, holding, html){
     var el = document.querySelector('.roos-test[data-test="' + key + '"]'); if(!el) return;
     el.classList.toggle('roos-broken', !holding);
-    el.querySelector('.roos-test-status').innerHTML = holding ? '<span aria-hidden="true">&#10003;</span> Holding' : '<span aria-hidden="true">&#10005;</span> Broken';
+    el.querySelector('.roos-test-status').innerHTML = holding ? 'Not met' : 'Met';
     el.querySelector('.roos-test-now').innerHTML = html;
   }
   // (1) runs below the floor since 2016, measured in elapsed time between samples

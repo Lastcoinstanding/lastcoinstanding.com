@@ -318,7 +318,7 @@
         + (m < PL_FLOOR
             ? 'The multiple can also <em>fall further</em>. This position is already below the ' + PL_FLOOR.toFixed(2)
               + '× floor, which through October 2026 price went beneath only briefly; '
-              + '<a href="/the-bitcoin-floor#the-tripwire">The Bitcoin Floor</a> reports the test that would count as a break.'
+              + '<a href="/the-bitcoin-floor#the-tripwire">The Bitcoin Floor</a> reports the test for a break of the floor.'
             : 'The multiple can also <em>fall further</em>: through October 2026 price went beneath the ' + PL_FLOOR.toFixed(2)
               + '× floor only briefly, which is evidence, not a guarantee.');
     }
