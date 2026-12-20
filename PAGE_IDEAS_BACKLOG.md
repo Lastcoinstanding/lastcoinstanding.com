@@ -678,7 +678,7 @@ _Cluster opened 2026-08-21 (JM). Three pages live — **The Bitcoin Retirement**
   - **Cross-links:** builds on `/how-much-cash`'s existing sell slider + sticky-state persistence (STYLE_GUIDE §6.37 — a tracked position would persist naturally).
   - **Open design question:** date→position vs price→position (price alone is ambiguous without the date, since the trend moves); likely needs both, or date with price as a cross-check.
 
-- [ ] **"Sell, Borrow, or Wait?" — funding a real-world goal from a stack.**
+- [x] **"Sell, Borrow, or Wait?" — funding a real-world goal from a stack.** **FOLDED INTO BORROWING AGAINST YOUR STACK, 2026-12-20 (JM): no page of its own.** Tab III of `/borrowing-against-your-stack` already compared borrow, sell and HODL for a dollar need; the Wait path, the stress test and a replay from every month since 2014 were added there (`SITE_GUIDE §21.x`, branch `feat/bas-wait-path`). Scoping: `claude/SELL_BORROW_WAIT_SCOPING_2026-12-20.md` (project side). The entry below is kept as history.
   Surfaced 2026-07-14. New page, sequenced after **How Much Cash?**.
   - **Concept:** one concrete goal (house deposit, car), three strategies, all simulated on the channel: **sell at strength** (Disciplined Rebalancing's zone logic), **borrow** (the BAS math), or **delay the purchase** (Wait or Deploy Now's regime logic). The reader brings a goal, not a market view.
   - **Why this framing:** deliberately reframed from "when to sell" so it **triangulates** Borrowing Against Your Stack (`/borrowing-against-your-stack`) rather than competing with it. A "when to sell" page would duplicate DR and undercut BAS; a "fund this goal" page uses both as inputs.

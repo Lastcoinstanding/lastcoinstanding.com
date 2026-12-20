@@ -15,7 +15,7 @@
 //   • Power Law channel chart (basChannelChart) with current-price
 //     marker and liquidation-price horizontal line projected forward
 //
-// Borrow vs. Sell vs. HODL (Tab III) — cross-strategy comparison:
+// Borrow, Sell or Wait (Tab III; was Borrow vs. Sell vs. HODL until 2026-12-20) — cross-strategy comparison:
 //   • Three-path comparison over chosen horizon (1–15y)
 //   • HODL baseline + Borrow path + Sell-with-cap-gains-tax path
 //   • Exceeds §4.2 spec by adding the do-nothing baseline that makes
@@ -111,6 +111,25 @@
   var bvsHodlHeadline   = document.getElementById('basBvsHodlHeadline');
   var bvsHodlRows       = document.getElementById('basBvsHodlRows');
   var bvsVerdict        = document.getElementById('basBvsVerdict');
+  // The Wait path (2026-12-20): its three inputs, its card, and the history replay.
+  var waitLevelSlider   = document.getElementById('bvsWaitLevel');
+  var waitLevelDisplay  = document.getElementById('bvsWaitLevelDisplay');
+  var waitMonthsSlider  = document.getElementById('bvsWaitMonths');
+  var waitMonthsDisplay = document.getElementById('bvsWaitMonthsDisplay');
+  var goalGrowthSlider  = document.getElementById('bvsGoalGrowth');
+  var goalGrowthDisplay = document.getElementById('bvsGoalGrowthDisplay');
+  var bvsWaitHeadline   = document.getElementById('basBvsWaitHeadline');
+  var bvsWaitRows       = document.getElementById('basBvsWaitRows');
+  var bvsWaitSub        = document.getElementById('basBvsWaitSub');
+  function waitInputs() {
+    var wl = waitLevelSlider ? parseFloat(waitLevelSlider.value) : 1;
+    var wm = waitMonthsSlider ? parseInt(waitMonthsSlider.value, 10) : 24;
+    var wg = goalGrowthSlider ? parseFloat(goalGrowthSlider.value) : 3;
+    if (waitLevelDisplay) waitLevelDisplay.textContent = (isFinite(wl) ? wl : 1).toFixed(2);
+    if (waitMonthsDisplay) waitMonthsDisplay.textContent = isFinite(wm) ? wm : 24;
+    if (goalGrowthDisplay) goalGrowthDisplay.textContent = (isFinite(wg) ? wg : 3).toFixed(1);
+    return { waitLevel: isFinite(wl) ? wl : 1, waitMonths: isFinite(wm) ? wm : 24, goalGrowth: isFinite(wg) ? wg : 3 };
+  }
 
   // ─── Bitcoin's price on the Borrow vs. Sell vs. HODL tab: the two scenarios
   // (DEFAULTS_POLICY_2026-10-11, PR C, 2026-10-14; shared/price-cases.js).
@@ -128,11 +147,19 @@
   var BVS_SC = 'stay', BVS_PICKED = false;
   try {
     var _sc = new URLSearchParams(window.location.search).get('sc');
-    if (_sc === 'stay' || _sc === 'trend') { BVS_SC = _sc; BVS_PICKED = true; }
+    if (_sc === 'stay' || _sc === 'trend' || _sc === 'floor') { BVS_SC = _sc; BVS_PICKED = true; }
   } catch (e) {}
+  // The stress test (2026-12-20, JM: the Wait path PR): the retirement
+  // family's fall-and-stay, PriceCases.stressTarget() reached in a straight
+  // line over 3 years and held (half today's multiple below the floor, the
+  // floor above it). `years` is the time elapsed, so the same function gives
+  // the price at the horizon, at the Wait path's sale and on the monthly
+  // liquidation check.
   function bvsScenarioMultiple(scenario, m0, years) {
-    if (scenario !== 'trend') return m0;
-    return PC ? PC.multipleAt('trend', m0, 0, years) : m0 + (1 - m0) * Math.max(0, Math.min(1, years / 3));
+    var p = Math.max(0, Math.min(1, years / 3));
+    if (scenario === 'trend') return PC ? PC.multipleAt('trend', m0, 0, years) : m0 + (1 - m0) * p;
+    if (scenario === 'floor') return m0 + ((PC ? PC.stressTarget(m0) : Math.min(m0 * 0.5, PL_FLOOR)) - m0) * p;
+    return m0;
   }
 
   // ─── Scenario carry-over from sibling pages ──────────────────────────
@@ -366,9 +393,13 @@
       if (bvsBorrowRows)     bvsBorrowRows.innerHTML       = '';
       if (bvsSellRows)       bvsSellRows.innerHTML         = '';
       if (bvsHodlRows)       bvsHodlRows.innerHTML         = '';
+      if (bvsWaitHeadline)   bvsWaitHeadline.textContent   = '— BTC';
+      if (bvsWaitRows)       bvsWaitRows.innerHTML         = '';
+      waitInputs();
+      if (window.BasReplay) window.BasReplay.render(null);
       if (bvsVerdict) {
         bvsVerdict.className = 'bas-calc-bvs-verdict';
-        bvsVerdict.innerHTML = '<p>Enter a stack, current price, and loan amount above to compare the two paths.</p>';
+        bvsVerdict.innerHTML = '<p>Enter a stack, current price, and loan amount above to compare the paths.</p>';
       }
       // Update displays for the bvs sliders even in empty state
       if (horizonDisplay)  horizonDisplay.textContent  = horizonSlider.value;
@@ -465,22 +496,32 @@
     // Both scenarios are computed every pass: the block shows each one's
     // answer, and the cards and verdict show the one picked.
     if (!BVS_PICKED && PC) BVS_SC = PC.defaultFor(currentRatio);
+    var W = waitInputs();
     var bvsBoth = {};
-    ['stay', 'trend'].forEach(function (sc) {
+    ['stay', 'trend', 'floor'].forEach(function (sc) {
       bvsBoth[sc] = computeBorrowVsSell({
         stack: stack, currentPrice: price, loan: loan, rate: rate,
         horizonYears: horizonYears, costBasis: costBasis, taxRate: taxRate, scenario: sc,
-        todayDays: todayDays
+        todayDays: todayDays, liqPrice: liqPrice,
+        waitLevel: W.waitLevel, waitMonths: W.waitMonths, goalGrowth: W.goalGrowth
       });
     });
     var bvs = bvsBoth[BVS_SC];
     LAST_BVS = bvs;
-    renderBorrowVsSell(bvs, {stack: stack, loan: loan, rate: rate});
+    renderBorrowVsSell(bvs, {stack: stack, loan: loan, rate: rate, m0: currentRatio});
     renderBvsBlock(bvsBoth, currentRatio, horizonYears, price);
     renderLedger({
       stack: stack, price: price, loan: loan, rate: rate, liqThreshold: liqThreshold, liqPrice: liqPrice,
       horizonYears: horizonYears, costBasis: costBasis, taxRate: taxRate, scenario: BVS_SC,
-      todayDays: todayDays, m0: currentRatio
+      todayDays: todayDays, m0: currentRatio,
+      waitLevel: W.waitLevel, waitMonths: W.waitMonths, goalGrowth: W.goalGrowth
+    });
+    // The history replay (2026-12-20): the same need, as a share of the
+    // stack's value today, from every month since 2014 on daily closes.
+    if (window.BasReplay) window.BasReplay.render({
+      share: loan / (stack * price), stack: stack, rate: rate, liqThreshold: liqThreshold,
+      horizonYears: horizonYears, basisRatio: price > 0 ? costBasis / price : 1, taxRate: taxRate,
+      waitLevel: W.waitLevel, waitMonths: W.waitMonths, goalGrowth: W.goalGrowth, m0: currentRatio
     });
 
     renderChart(price, liqPrice);
@@ -782,13 +823,47 @@
     var hodlRetained        = stack;
     var hodlTerminalWealth  = stack * futurePrice;
 
+    // ─── Wait path (2026-12-20) ───
+    // Fund the need later: sell on the first month bitcoin's multiple of
+    // trend reaches the reader's level on the scenario showing, or at the
+    // deadline (never past the horizon), whichever comes first. The need
+    // grows at the reader's rate while it waits. Tax as on the sell path.
+    var wLevel = (typeof args.waitLevel === 'number' && args.waitLevel > 0) ? args.waitLevel : 1;
+    var wCap   = Math.max(0, Math.min(Math.round(typeof args.waitMonths === 'number' ? args.waitMonths : 24), Math.round(horizonYears * 12)));
+    var wGrow  = (typeof args.goalGrowth === 'number' ? args.goalGrowth : 3) / 100;
+    var wMonth = wCap, wReached = false;
+    if (m0 >= wLevel - 1e-12) { wMonth = 0; wReached = true; }
+    else for (var wj = 1; wj <= wCap; wj++) {
+      if (bvsScenarioMultiple(args.scenario, m0, wj / 12) >= wLevel - 1e-12) { wMonth = wj; wReached = true; break; }
+    }
+    var wYears = wMonth / 12;
+    var wPrice = wMonth === 0 ? currentPrice : plPrice(todayDays + wYears * 365.25) * bvsScenarioMultiple(args.scenario, m0, wYears);
+    var wNeed  = loan * Math.pow(1 + wGrow, wYears);
+    var wTaxPer = Math.max(0, wPrice - costBasis) * taxRate, wNet = wPrice - wTaxPer;
+    var wSold  = wNet > 0 ? wNeed / wNet : Infinity;
+    var waitPathFeasible = wSold <= stack;
+    var waitRetained = waitPathFeasible ? stack - wSold : 0;
+    var waitTerminalWealth = waitRetained * futurePrice;
+
+    // ─── Liquidation on the scenario's path (2026-12-20) ───
+    // Month by month, the first month the scenario's price is at or under
+    // the liquidation price (args.liqPrice, from Loan Health). The cards
+    // still price the loan to the horizon; the verdict says when this is set.
+    var liqMonth = null;
+    if (typeof args.liqPrice === 'number' && args.liqPrice > 0 && loan > 0) {
+      if (currentPrice <= args.liqPrice) liqMonth = 0;
+      else for (var lj = 1; lj <= Math.round(horizonYears * 12); lj++) {
+        if (plPrice(todayDays + lj / 12 * 365.25) * bvsScenarioMultiple(args.scenario, m0, lj / 12) <= args.liqPrice) { liqMonth = lj; break; }
+      }
+    }
+
     // Costs vs HODL — how much terminal wealth each active path gives up
     // to fund the dollar need today.
     var borrowCostVsHodl = hodlTerminalWealth - borrowTerminalWealth;
     var sellCostVsHodl   = hodlTerminalWealth - sellTerminalWealth;
 
     return {
-      scenario:              args.scenario === 'trend' ? 'trend' : 'stay',
+      scenario:              args.scenario === 'trend' || args.scenario === 'floor' ? args.scenario : 'stay',
       futurePrice:           futurePrice,
       horizonYears:          horizonYears,
       loan:                  loan,
@@ -814,7 +889,23 @@
         taxPaid:             btcSoldAtHorizon * taxPerBtcFuture,
         btcRetained:         borrowRetained,
         terminalWealth:      borrowTerminalWealth,
-        costVsHodl:          borrowCostVsHodl
+        costVsHodl:          borrowCostVsHodl,
+        liqMonth:            liqMonth
+      },
+      waitPathFeasible:      waitPathFeasible,
+      wait: {
+        level:               wLevel,
+        deadline:            wCap,
+        month:               wMonth,
+        reached:             wReached,
+        price:               wPrice,
+        multiple:            wMonth === 0 ? m0 : bvsScenarioMultiple(args.scenario, m0, wYears),
+        need:                wNeed,
+        btcSold:             wSold,
+        taxPaid:             isFinite(wSold) ? wSold * wTaxPer : 0,
+        btcRetained:         waitRetained,
+        terminalWealth:      waitTerminalWealth,
+        costVsHodl:          hodlTerminalWealth - waitTerminalWealth
       },
       deltaWealth:           borrowTerminalWealth - sellTerminalWealth,
       deltaBtcRetained:      borrowRetained - sellRetained
@@ -877,6 +968,24 @@
       row('Cumulative interest paid'                + tip('Zero &mdash; the sell path has no interest cost, because there\'s no loan.'),                                                                                                                                                            '$0') +
       row('Net wealth at year ' + horizonYears      + tip('Value of BTC retained at horizon (at bitcoin&rsquo;s price at year ' + horizonYears + ' on the scenario showing). Always less than HODL &mdash; the difference is the wealth cost of funding the need this way.'),                                                                          fmtUsd(r.sell.terminalWealth), true);
 
+    // ─── Wait path card (2026-12-20) ───
+    // When it sells, by state (STYLE_GUIDE §12): already at the level, the
+    // level reached on this path, or the deadline (level not reached).
+    var w = r.wait, lvl = w.level.toFixed(2) + '×';
+    var whenShort = w.month === 0 ? 'today' : 'in month ' + w.month;
+    var whyWait = w.month === 0
+      ? (w.reached ? 'Bitcoin is already at or above your level (' + lvl + ' trend), so this path sells today, as the sell path does.'
+                   : 'The deadline is today, so this path sells today, as the sell path does.')
+      : w.reached ? 'Sold in month ' + w.month + ', the first month bitcoin reaches your level (' + lvl + ' trend) on the scenario showing.'
+                  : 'Sold at the deadline, month ' + w.month + ': on the scenario showing bitcoin is still under your level (' + lvl + ' trend), at ' + w.multiple.toFixed(2) + '× then.';
+    if (bvsWaitHeadline) bvsWaitHeadline.textContent = fmtBtc(w.btcRetained);
+    if (bvsWaitRows) bvsWaitRows.innerHTML =
+      row('Need funded ' + (w.month === 0 ? 'today' : 'later') + tip('The need, funded ' + whenShort + '. It grows at your rate while it waits: ' + fmtUsd(r.loan) + ' today is ' + fmtUsd(w.need) + ' ' + whenShort + '. ' + whyWait), fmtUsd(w.need) + (w.month === 0 ? '' : ' <span class="bas-calc-bvs-row-when">month ' + w.month + '</span>')) +
+      row('BTC sold' + tip('Sold ' + whenShort + ' at bitcoin&rsquo;s price then on the scenario showing (' + fmtUsd(w.price) + '), enough to net the need after capital gains tax.'), fmtBtc(w.btcSold)) +
+      row('Cap gains tax' + tip('Owed when those BTC are sold: the tax rate times each one&rsquo;s gain over your cost basis.'), fmtUsd(w.taxPaid)) +
+      row('Cumulative interest paid' + tip('Zero &mdash; no loan.'), '$0') +
+      row('Net wealth at year ' + horizonYears + tip('BTC retained times bitcoin&rsquo;s price at year ' + horizonYears + ' on the scenario showing. The need was funded ' + whenShort + ', not today: what the wait costs in your life is not in this figure.'), fmtUsd(w.terminalWealth), true);
+
     // ─── Three-path verdict ───
     // Lead with HODL as the wealth-maximising reference, then compare
     // what each active path costs vs hodling, then recommend the
@@ -890,7 +999,7 @@
       verdictHtml = '<p><strong>The borrow path isn\'t feasible to fully unwind at horizon.</strong> Bitcoin\'s price at year ' + horizonYears + ' on this scenario isn\'t high enough to repay the loan from a fraction of your stack at the configured tax rate.</p>';
     } else if (!r.loan || r.loan === 0) {
       verdictCls = '';
-      verdictHtml = '<p>Enter a loan amount above to model the cost of funding it three different ways.</p>';
+      verdictHtml = '<p>Enter a loan amount above to model the cost of funding it each way.</p>';
     } else {
       // Both active paths feasible — three-way comparison
       var borrowCheaper = r.borrow.costVsHodl < r.sell.costVsHodl;
@@ -917,10 +1026,31 @@
         '<em>If the spending is real: <span class="verdict-' + (borrowCheaper ? 'borrow' : 'sell') + '">' + cheaperLabel + '</span> is ' +
         '<strong class="' + cheaperCls + '">' + fmtUsd(savings) + ' cheaper</strong> than ' +
         '<span class="' + costlierCls + '">' + costlierLabel + '</span>. ' +
-        'If the spending can wait, <span class="verdict-hodl">HODL</span> preserves the ' +
+        'If the spending can be skipped altogether, <span class="verdict-hodl">HODL</span> preserves the ' +
         '<strong class="verdict-hodl">' + fmtUsd(cheaperCost) + '</strong> ' +
         'the cheapest active path would otherwise cost &mdash; the true opportunity cost of the decision itself.</em>' +
         '</p>';
+      // The Wait path, by state (2026-12-20).
+      if (!r.waitPathFeasible) {
+        verdictHtml += '<p style="margin-top:0.6rem;"><em>If it can wait: the <span class="verdict-wait">wait path</span> would need more bitcoin than the stack ' + whenShort + ' on this scenario.</em></p>';
+      } else if (w.month === 0) {
+        verdictHtml += '<p style="margin-top:0.6rem;"><em>If it can wait: ' + whyWait.replace(/^./, function (c) { return c.toLowerCase(); }) + '</em></p>';
+      } else {
+        var dW = r.sell.costVsHodl - w.costVsHodl;
+        verdictHtml += '<p style="margin-top:0.6rem;"><em>If it can wait ' + w.month + ' months: the <span class="verdict-wait">wait path</span> costs ' +
+          '<strong class="verdict-wait">' + fmtUsd(w.costVsHodl) + '</strong> against HODL, ' +
+          (Math.abs(dW) < 0.5 ? 'the same as selling today' : '<strong class="verdict-wait">' + fmtUsd(Math.abs(dW)) + (dW > 0 ? ' less' : ' more') + '</strong> than selling today') +
+          '. ' + (w.reached ? 'Bitcoin reaches your level (' + lvl + ' trend) in month ' + w.month + ' on this scenario.' : 'Bitcoin doesn&rsquo;t reach your level (' + lvl + ' trend) by the deadline on this scenario, so it sells then.') +
+          ' The need is ' + fmtUsd(w.need) + ' by then, and waiting has costs this doesn&rsquo;t count, such as rent or a price that moves away.</em></p>';
+      }
+    }
+    // Liquidation on the scenario's own path (2026-12-20).
+    if (r.loan > 0 && r.borrow.liqMonth !== null && r.borrow.liqMonth !== undefined) {
+      verdictHtml += '<p style="margin-top:0.6rem;"><strong>On this scenario the loan is liquidated.</strong> ' +
+        (r.borrow.liqMonth === 0
+          ? 'At this loan and stack the LTV is already at or above your liquidation LTV, so the loan couldn&rsquo;t open as set. The borrow figures above assume it could.'
+          : 'Bitcoin&rsquo;s price falls to your liquidation price in month ' + r.borrow.liqMonth + ', so the lender would sell collateral before year ' + horizonYears + '. The borrow figures above don&rsquo;t include that sale.') +
+        ' <a href="#loan-health">Loan Health</a> tests it, and the history below counts how often it happened.</p>';
     }
     bvsVerdict.className = 'bas-calc-bvs-verdict ' + verdictCls;
     bvsVerdict.innerHTML = verdictHtml;
@@ -943,13 +1073,13 @@
     var plan = { months: horizonYears * 12, phrase: horizonYears === 1 ? 'the whole year' : 'all ' + horizonYears + ' years', words: horizonYears + (horizonYears === 1 ? ' year' : ' years') };
     var sel = both[BVS_SC], T = PC.titles(m0);
     PC.render(pcBas, {
-      mult: m0, selected: BVS_SC, plan: plan, drives: 'the three paths and the verdict below',
+      mult: m0, selected: BVS_SC, plan: plan, drives: 'the four paths and the verdict below',
       values: { stay: half(both.stay), trend: half(both.trend) },
       showing: T[BVS_SC] + ': bitcoin goes from ' + fmtUsd(price) + ' today to about <strong>' + fmtUsd(sel.futurePrice) + '</strong> in year ' + horizonYears + ' (prices before inflation).'
     });
   }
   if (pcBas && PC) PC.bind(pcBas, function (k) {
-    if (k !== 'stay' && k !== 'trend') return;
+    if (k !== 'stay' && k !== 'trend' && k !== 'floor') return;
     BVS_PICKED = true; BVS_SC = k;
     recompute();
     // R7: a pick rides in the address bar; the URL-sync IIFE below keeps
@@ -980,7 +1110,8 @@
       var r = computeBorrowVsSell({
         stack: a.stack, currentPrice: a.price, loan: a.loan, rate: a.rate,
         horizonYears: t, costBasis: a.costBasis, taxRate: a.taxRate, scenario: a.scenario,
-        todayDays: a.todayDays
+        todayDays: a.todayDays, liqPrice: a.liqPrice,
+        waitLevel: a.waitLevel, waitMonths: a.waitMonths, goalGrowth: a.goalGrowth
       });
       var p = r.futurePrice, trend = plPrice(a.todayDays + t * 365.25);
       rows.push({ t: t, price: p, trend: trend, r: r,
@@ -991,15 +1122,19 @@
   }
   function ledgerSpec(a) {
     var rows = ledgerRows(a), N = a.horizonYears, end = rows[rows.length - 1].r;
-    var names = PC ? PC.names(a.m0) : { stay: 'Stays where it is against trend', trend: 'Returns to trend over 3 years' };
+    var names = PC ? PC.names(a.m0) : { stay: 'Stays where it is against trend', trend: 'Returns to trend over 3 years', floor: 'The stress test' };
+    if (PC) names.floor = PC.floorFall(a.m0).chip;
     var REV = PC ? PC.REVERT_YEARS : 3;
     var usd0 = function (v) { return '$' + Math.round(v).toLocaleString('en-US'); };
     var btcWords = function (v) { return Number(v).toLocaleString('en-US', { maximumFractionDigits: 8 }) + ' BTC'; };
     var atN = 'at year ' + N, liqPct = Math.round(a.liqThreshold * 100) + '%';
     var mult0 = a.m0.toFixed(2) + '×';
     var year = { label: 'Year', unit: '', fmt: 'text', get: function (x) { return x.t === 0 ? 'Today' : 'Year ' + x.t; } };
+    var stressTo = PC ? PC.stressTarget(a.m0).toFixed(2) + '×' : '';
     var priceHow = a.scenario === 'trend'
       ? 'The Power Law trend on that date times a multiple of trend that moves in a straight line from today’s ' + mult0 + ' to 1.0 over ' + REV + ' years, then stays at 1.0. Today’s row is the price you entered.'
+      : a.scenario === 'floor'
+      ? 'The Power Law trend on that date times a multiple of trend that moves in a straight line from today’s ' + mult0 + ' to ' + stressTo + ' over ' + REV + ' years, then stays there (the stress test). Today’s row is the price you entered.'
       : 'The Power Law trend on that date times today’s multiple of trend (' + mult0 + '), which this scenario keeps every year. Today’s row is the price you entered.';
     var price = { label: 'Bitcoin price', unit: '$', fmt: 'usd', get: function (x) { return x.price; }, how: priceHow };
     var priceAgain = { label: 'Bitcoin price', unit: '$', fmt: 'usd', get: function (x) { return x.price; }, how: 'As on The loan tab.' };
@@ -1037,10 +1172,26 @@
         how: 'Your stack less the bitcoin sold today; none if the sale would take more than the whole stack.' },
       { label: 'Value retained', unit: '$', fmt: 'usd', get: function (x) { return x.r.sell.terminalWealth; },
         how: 'BTC retained times that year’s price. The last row is the Sell path card’s net wealth.' }];
+    // The Wait path (2026-12-20): each row is the card with the horizon set to
+    // that year, so the deadline is never later than that year.
+    var waitCols = [year, priceAgain,
+      { label: 'Sold in month', unit: '', fmt: 'text', get: function (x) { return x.r.wait.month === 0 ? 'today' : 'month ' + x.r.wait.month; },
+        how: 'The first month bitcoin’s multiple of trend reaches your level (' + (a.waitLevel || 1).toFixed(2) + '×) on the scenario showing, or the deadline (' + (a.waitMonths === undefined ? 24 : a.waitMonths) + ' months, never past that row’s year), whichever comes first.' },
+      { label: 'Need then', unit: '$', fmt: 'usd', get: function (x) { return x.r.wait.need; },
+        how: 'The loan amount grown at your rate (' + (a.goalGrowth === undefined ? 3 : a.goalGrowth) + '% a year) for the months it waits.' },
+      { label: 'BTC sold', unit: '₿', fmt: 'btc', get: function (x) { return x.r.wait.btcSold; },
+        how: 'The need divided by what one bitcoin brings in after tax in that month: its price on the scenario less the tax rate times its gain over your cost basis.' },
+      { label: 'Tax on the sale', unit: '$', fmt: 'usd', get: function (x) { return x.r.wait.taxPaid; },
+        how: 'The bitcoin sold times the tax rate times each one’s gain over your cost basis (none if there is no gain).' },
+      { label: 'BTC retained', unit: '₿', fmt: 'btc', get: function (x) { return x.r.wait.btcRetained; },
+        how: 'Your stack less the bitcoin sold; none if the sale would take more than the whole stack.' },
+      { label: 'Value retained', unit: '$', fmt: 'usd', get: function (x) { return x.r.wait.terminalWealth; },
+        how: 'BTC retained times that year’s price. The last row is the Wait path card’s net wealth.' }];
     var sideCols = [year,
       { label: 'Just HODL', unit: '$', fmt: 'usd', get: function (x) { return x.r.hodl.terminalWealth; }, how: 'Your whole stack times that year’s price: nothing sold, no interest.' },
       { label: 'Borrow path', unit: '$', fmt: 'usd', get: function (x) { return x.r.borrow.terminalWealth; }, how: 'The Borrow path tab’s last column for that year.' },
       { label: 'Sell path', unit: '$', fmt: 'usd', get: function (x) { return x.r.sell.terminalWealth; }, how: 'The Sell path tab’s last column for that year.' },
+      { label: 'Wait path', unit: '$', fmt: 'usd', get: function (x) { return x.r.wait.terminalWealth; }, how: 'The Wait path tab’s last column for that year.' },
       { label: 'Borrow minus sell', unit: '$', fmt: 'usd', get: function (x) { return x.r.borrow.terminalWealth - x.r.sell.terminalWealth; },
         how: 'Borrow path minus Sell path in the same row. In the last row it is the figure in the scenario block above: how much cheaper one path is than the other.' },
       { label: 'Cheaper', unit: '', fmt: 'text', get: function (x) {
@@ -1055,29 +1206,31 @@
       ['Loan', usd0(a.loan)], ['Interest rate', a.rate.toFixed(1) + '% a year, interest only'],
       ['Liquidation LTV', liqPct + ' (set on Loan Health)'], ['Years to the horizon', String(N)],
       ['Cost basis', usd0(a.costBasis) + ' a bitcoin'], ['Capital gains tax rate', a.taxRate + '%'],
+      ['Wait path', 'sells at ' + (a.waitLevel || 1).toFixed(2) + '× trend or after ' + (a.waitMonths === undefined ? 24 : a.waitMonths) + ' months; the need grows ' + (a.goalGrowth === undefined ? 3 : a.goalGrowth) + '% a year'],
       ['Bitcoin’s price', names[a.scenario]],
       ['Today', new Date((GENESIS_TS + a.todayDays * 86400) * 1000).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })]];
     return {
-      hint: 'year by year, and the three paths ' + atN,
+      hint: 'year by year, and the four paths ' + atN,
       inputs: inputs.map(function (m) { return { label: m[0], value: m[1] }; }),
-      note: 'Dollars of each year (before inflation), on the scenario showing: <strong>' + names[a.scenario] + '</strong>. Each row runs the comparison with the horizon set to that year, so the last row is the three cards above.',
+      note: 'Dollars of each year (before inflation), on the scenario showing: <strong>' + names[a.scenario] + '</strong>. Each row runs the comparison with the horizon set to that year, so the last row is the four cards above.',
       tabs: [{ id: 'loan', label: 'The loan', columns: loanCols, rows: rows },
              { id: 'borrow', label: 'Borrow path', columns: borrowCols, rows: rows },
              { id: 'sell', label: 'Sell path', columns: sellCols, rows: rows },
+             { id: 'wait', label: 'Wait path', columns: waitCols, rows: rows },
              { id: 'side', label: 'Side by side', columns: sideCols, rows: rows }],
-      final: { title: 'At year ' + N, csvTitle: 'At year ' + N + ' (USD, nominal; bitcoin in BTC)', howTitle: 'How the three paths ' + atN + ' are worked out',
-        cols: ['Just HODL', 'Borrow path', 'Sell path'], rows: [
-          { label: 'Need funded today', values: [0, a.loan, a.loan], how: 'The loan, in cash today: borrowed, or raised by selling bitcoin and paying the tax. HODL funds nothing.' },
-          { label: 'BTC sold', fmt: 'btc', values: [0, end.borrow.btcSoldAtHorizon, end.sell.btcSold], how: 'Borrow path: sold ' + atN + ' to repay the loan. Sell path: sold today.' },
-          { label: 'Cap gains tax', values: [0, end.borrow.taxPaid, end.sell.taxPaid], how: 'The tax on those sales: the tax rate times each bitcoin’s gain over your cost basis.' },
-          { label: 'Cumulative interest paid', values: [0, end.borrow.cumulativeInterest, 0], how: 'The loan times the interest rate times ' + N + (N === 1 ? ' year' : ' years') + ', paid from income.' },
-          { label: 'BTC retained', fmt: 'btc', values: [end.hodl.btcRetained, end.borrow.btcRetained, end.sell.btcRetained], how: 'Your stack less the bitcoin sold: the large figure on each card.' },
-          { label: 'Net wealth ' + atN, values: [end.hodl.terminalWealth, end.borrow.terminalWealth, end.sell.terminalWealth], strong: true,
+      final: { title: 'At year ' + N, csvTitle: 'At year ' + N + ' (USD, nominal; bitcoin in BTC)', howTitle: 'How the four paths ' + atN + ' are worked out',
+        cols: ['Just HODL', 'Borrow path', 'Sell path', 'Wait path'], rows: [
+          { label: 'Need funded', values: [0, a.loan, a.loan, end.wait.need], how: 'Borrow and sell: the loan, in cash today, borrowed or raised by selling bitcoin and paying the tax. Wait: the need grown to the month it sells. HODL funds nothing.' },
+          { label: 'BTC sold', fmt: 'btc', values: [0, end.borrow.btcSoldAtHorizon, end.sell.btcSold, end.wait.btcSold], how: 'Borrow path: sold ' + atN + ' to repay the loan. Sell path: sold today. Wait path: sold in the month on its card.' },
+          { label: 'Cap gains tax', values: [0, end.borrow.taxPaid, end.sell.taxPaid, end.wait.taxPaid], how: 'The tax on those sales: the tax rate times each bitcoin’s gain over your cost basis.' },
+          { label: 'Cumulative interest paid', values: [0, end.borrow.cumulativeInterest, 0, 0], how: 'The loan times the interest rate times ' + N + (N === 1 ? ' year' : ' years') + ', paid from income.' },
+          { label: 'BTC retained', fmt: 'btc', values: [end.hodl.btcRetained, end.borrow.btcRetained, end.sell.btcRetained, end.wait.btcRetained], how: 'Your stack less the bitcoin sold: the large figure on each card.' },
+          { label: 'Net wealth ' + atN, values: [end.hodl.terminalWealth, end.borrow.terminalWealth, end.sell.terminalWealth, end.wait.terminalWealth], strong: true,
             card: 'The Net wealth row on each card above', how: 'BTC retained times bitcoin’s price ' + atN + ', less the interest paid on the borrow path.' },
-          { label: 'Cost against HODL', values: [0, end.borrow.costVsHodl, end.sell.costVsHodl], how: 'HODL’s net wealth less this path’s: the two costs the verdict compares.' }
+          { label: 'Cost against HODL', values: [0, end.borrow.costVsHodl, end.sell.costVsHodl, end.wait.costVsHodl], how: 'HODL’s net wealth less this path’s: the costs the verdict compares.' }
         ] },
       csv: { filename: 'borrowing-against-your-stack.csv', meta: [
-        ['Last Coin Standing', 'Borrowing Against Your Stack: Borrow vs. Sell vs. HODL'],
+        ['Last Coin Standing', 'Borrowing Against Your Stack: Borrow, Sell or Wait'],
         ['Amounts', 'nominal USD (before inflation); bitcoin in BTC'],
         ['Live scenario URL', function () { return window.location.href; }]] }
     };
@@ -1105,7 +1258,12 @@
           && near(x.r.sell.terminalWealth, x.r.sell.btcRetained * x.price)
           && near(x.r.borrow.terminalWealth, x.r.borrow.btcRetained * x.price - x.r.borrow.cumulativeInterest)
           && near(x.r.borrow.cumulativeInterest, a.loan * a.rate / 100 * x.t)
-          && (a.scenario === 'trend' ? (x.t >= 3 ? near(m, 1) : near(m, a.m0 + (1 - a.m0) * x.t / 3)) : near(m, a.m0));
+          && near(x.r.wait.terminalWealth, x.r.wait.btcRetained * x.price)
+          && (!x.r.waitPathFeasible || near(x.r.wait.btcSold * (x.r.wait.price - a.taxRate / 100 * Math.max(0, x.r.wait.price - a.costBasis)), x.r.wait.need))
+          && near(x.r.wait.need, a.loan * Math.pow(1 + (a.goalGrowth === undefined ? 3 : a.goalGrowth) / 100, x.r.wait.month / 12))
+          && x.r.wait.month <= Math.min(a.waitMonths === undefined ? 24 : a.waitMonths, x.t * 12)
+          && (a.scenario === 'trend' ? (x.t >= 3 ? near(m, 1) : near(m, a.m0 + (1 - a.m0) * x.t / 3))
+            : a.scenario === 'floor' ? near(m, a.m0 + ((PC ? PC.stressTarget(a.m0) : a.m0) - a.m0) * Math.min(1, x.t / 3)) : near(m, a.m0));
       });
       return ok && near(rows[0].price, a.price);
     }
@@ -1113,18 +1271,18 @@
     else out.push(['ledger: the Check the work order and clarity additions', !!(window.Ledger && basLedgerEl && window.Ledger.check(basLedgerEl, { side: false }))]);
     if (LEDGER && LAST_BVS && LAST_RISK) {
       var sp = LEDGER.spec, a = LEDGER.args, rows = sp.tabs[0].rows, today = rows[0];
-      var net = sp.final.rows.filter(function (r) { return r.card; })[0], side = sp.tabs[3];
+      var net = sp.final.rows.filter(function (r) { return r.card; })[0], side = sp.tabs[4];
       var lastSide = rows[rows.length - 1];
-      out.push(['books: the marked row = the three cards', near(net.values[0], LAST_BVS.hodl.terminalWealth) && near(net.values[1], LAST_BVS.borrow.terminalWealth) && near(net.values[2], LAST_BVS.sell.terminalWealth)]);
+      out.push(['books: the marked row = the four cards', near(net.values[0], LAST_BVS.hodl.terminalWealth) && near(net.values[1], LAST_BVS.borrow.terminalWealth) && near(net.values[2], LAST_BVS.sell.terminalWealth) && near(net.values[3], LAST_BVS.wait.terminalWealth)]);
       out.push(['books: Side by side, last row = the cards and the block', near(side.columns[1].get(lastSide), LAST_BVS.hodl.terminalWealth) && near(side.columns[2].get(lastSide), LAST_BVS.borrow.terminalWealth)
-        && near(side.columns[3].get(lastSide), LAST_BVS.sell.terminalWealth) && near(side.columns[4].get(lastSide), LAST_BVS.deltaWealth)]);
+        && near(side.columns[3].get(lastSide), LAST_BVS.sell.terminalWealth) && near(side.columns[4].get(lastSide), LAST_BVS.wait.terminalWealth) && near(side.columns[5].get(lastSide), LAST_BVS.deltaWealth)]);
       out.push(['books: Today row = Loan Health (LTV, liquidation price, fall, against trend)', near(today.ltv, LAST_RISK.ltv) && near(LEDGER.args.liqPrice, LAST_RISK.liqPrice)
         && near(today.fall, LAST_RISK.drawdownToLiq) && near(today.liqVsTrend, LAST_RISK.liqRatio)]);
       out.push(['books: Year 1 interest = Loan Health’s annual interest', rows.length < 2 || near(rows[1].r.borrow.cumulativeInterest, LAST_RISK.annualInterest)]);
       out.push(['rows: every identity holds on the live ledger', rowsHold(sp, a)]);
       var csv = window.Ledger.toCsv(sp);
-      out.push(['csv: settings, four tables, their sentences, the year-' + a.horizonYears + ' block', csv.indexOf('# Last Coin Standing,') === 0 && (csv.match(/^# Input: /gm) || []).length === sp.inputs.length
-        && (csv.match(/^# How each column is worked out$/gm) || []).length === 4 && csv.indexOf('# At year ' + a.horizonYears + ' (USD') > 0 && (csv.match(/^"(Today|Year \d+)",/gm) || []).length === 4 * (a.horizonYears + 1)]);
+      out.push(['csv: settings, five tables, their sentences, the year-' + a.horizonYears + ' block', csv.indexOf('# Last Coin Standing,') === 0 && (csv.match(/^# Input: /gm) || []).length === sp.inputs.length
+        && (csv.match(/^# How each column is worked out$/gm) || []).length === 5 && csv.indexOf('# At year ' + a.horizonYears + ' (USD') > 0 && (csv.match(/^"(Today|Year \d+)",/gm) || []).length === 5 * (a.horizonYears + 1)]);
     } else if (LAST_BVS) out.push(['live ledger rendered', false]);
     // Vectors through the engine: both scenarios, short and long horizons,
     // a gain to tax, and each path infeasible in turn.
@@ -1134,15 +1292,29 @@
       { stack: 2.5, price: tr0 * 0.53, loan: 50000, rate: 14, liqThreshold: 0.77, horizonYears: 1, costBasis: 30000, taxRate: 15, scenario: 'trend' },
       { stack: 0.5, price: tr0 * 1.8, loan: 25000, rate: 3, liqThreshold: 0.8, horizonYears: 15, costBasis: 5000, taxRate: 0, scenario: 'trend' },
       { stack: 0.1, price: tr0 * 0.53, loan: 10000, rate: 10, liqThreshold: 0.8, horizonYears: 5, costBasis: 5000, taxRate: 20, scenario: 'stay' },
-      { stack: 0.05, price: tr0 * 1.6, loan: 4000, rate: 20, liqThreshold: 0.95, horizonYears: 3, costBasis: 1000, taxRate: 40, scenario: 'trend' }];
+      { stack: 0.05, price: tr0 * 1.6, loan: 4000, rate: 20, liqThreshold: 0.95, horizonYears: 3, costBasis: 1000, taxRate: 40, scenario: 'trend' },
+      // The stress test and the Wait path's states (2026-12-20): the level
+      // reached on the return, the deadline on the stress test, at once.
+      { stack: 1, price: tr0 * 0.3, loan: 10000, rate: 10, liqThreshold: 0.8, horizonYears: 5, costBasis: 20000, taxRate: 20, scenario: 'floor', waitLevel: 1, waitMonths: 24, goalGrowth: 3 },
+      { stack: 1, price: tr0 * 0.3, loan: 10000, rate: 10, liqThreshold: 0.8, horizonYears: 5, costBasis: 20000, taxRate: 20, scenario: 'trend', waitLevel: 0.6, waitMonths: 36, goalGrowth: 5 },
+      { stack: 2, price: tr0 * 1.2, loan: 30000, rate: 12, liqThreshold: 0.8, horizonYears: 2, costBasis: 30000, taxRate: 15, scenario: 'stay', waitLevel: 1, waitMonths: 12, goalGrowth: 0 }];
     V.forEach(function (v, i) {
       v.todayDays = TD; v.m0 = v.price / tr0; v.liqPrice = v.loan / (v.stack * v.liqThreshold);
       var sp = ledgerSpec(v), end = computeBorrowVsSell({ stack: v.stack, currentPrice: v.price, loan: v.loan, rate: v.rate, horizonYears: v.horizonYears,
-        costBasis: v.costBasis, taxRate: v.taxRate, scenario: v.scenario, todayDays: TD });
+        costBasis: v.costBasis, taxRate: v.taxRate, scenario: v.scenario, todayDays: TD, liqPrice: v.liqPrice,
+        waitLevel: v.waitLevel, waitMonths: v.waitMonths, goalGrowth: v.goalGrowth });
       var fin = sp.final.rows.filter(function (r) { return r.card; })[0];
       var finite = sp.tabs.every(function (t) { return t.rows.every(function (x) { return t.columns.every(function (c) { var g = c.get(x); return g === null || typeof g === 'string' || isFinite(g); }); }); });
       out.push(['vector ' + (i + 1) + ' (' + v.scenario + ', ' + v.horizonYears + 'y' + (!end.sellPathFeasible ? ', sell infeasible' : '') + (!end.borrowPathFeasible ? ', borrow infeasible' : '') + ')',
-        rowsHold(sp, v) && finite && near(fin.values[1], end.borrow.terminalWealth) && near(fin.values[2], end.sell.terminalWealth) && near(fin.values[0], end.hodl.terminalWealth)]);
+        rowsHold(sp, v) && finite && near(fin.values[1], end.borrow.terminalWealth) && near(fin.values[2], end.sell.terminalWealth) && near(fin.values[0], end.hodl.terminalWealth) && near(fin.values[3], end.wait.terminalWealth)]);
+    });
+    // The Wait path's three states, by vector (2026-12-20).
+    [[6, function (w) { return !w.reached && w.month === 24; }, 'stress test: level never reached, sells at the 24-month deadline'],
+     [7, function (w) { return w.reached && w.month > 0 && w.month < 36; }, 'return to trend: reaches 0.60x before the deadline'],
+     [8, function (w) { return w.reached && w.month === 0; }, 'already above the level: sells today, as the sell path']].forEach(function (c) {
+      var v = V[c[0]], e = computeBorrowVsSell({ stack: v.stack, currentPrice: v.price, loan: v.loan, rate: v.rate, horizonYears: v.horizonYears,
+        costBasis: v.costBasis, taxRate: v.taxRate, scenario: v.scenario, todayDays: TD, waitLevel: v.waitLevel, waitMonths: v.waitMonths, goalGrowth: v.goalGrowth });
+      out.push(['wait: ' + c[2], c[1](e.wait) && (c[0] !== 8 || near(e.wait.btcSold, e.sell.btcSold))]);
     });
     var ok = out.every(function (x) { return x[1]; });
     if (window.console) console.table(out.map(function (x) { return { check: x[0], pass: x[1] }; }));
@@ -1278,7 +1450,7 @@
   //   Loan-Health-only: liquidation threshold
   //   BvS-only: horizon, cost basis, capital gains tax
   ['input','change'].forEach(function(evt){
-    [liqThresholdSlider, horizonSlider, costBasisInput, capGainsSlider].forEach(function(el){
+    [liqThresholdSlider, horizonSlider, costBasisInput, capGainsSlider, waitLevelSlider, waitMonthsSlider, goalGrowthSlider].forEach(function(el){
       if (el) el.addEventListener(evt, recompute);
     });
   });
@@ -1794,7 +1966,11 @@
     liq:     { elId: 'basLiqThreshold', type: 'int',   def: 80 },
     horizon: { elId: 'bvsHorizon',      type: 'int',   def: 5 },
     cb:      { elId: 'bvsCostBasis',    type: 'int',   def: null  /* default = current price; treated specially in syncUrl */ },
-    cg:      { elId: 'bvsCapGains',     type: 'int',   def: 20 }
+    cg:      { elId: 'bvsCapGains',     type: 'int',   def: 20 },
+    // The Wait path (2026-12-20): its level, deadline and the need's growth.
+    wl:      { elId: 'bvsWaitLevel',    type: 'float', def: 1 },
+    wd:      { elId: 'bvsWaitMonths',   type: 'int',   def: 24 },
+    wg:      { elId: 'bvsGoalGrowth',   type: 'float', def: 3 }
   };
 
   var _suppressWriter = false;
@@ -1890,7 +2066,7 @@
         if (el) ['input','change'].forEach(function(e){ el.addEventListener(e, scheduleSyncUrl); });
       });
     });
-    ['basLiqThreshold','bvsHorizon','bvsCostBasis','bvsCapGains'].forEach(function(id){
+    ['basLiqThreshold','bvsHorizon','bvsCostBasis','bvsCapGains','bvsWaitLevel','bvsWaitMonths','bvsGoalGrowth'].forEach(function(id){
       var el = document.getElementById(id);
       if (el) ['input','change'].forEach(function(e){ el.addEventListener(e, scheduleSyncUrl); });
     });

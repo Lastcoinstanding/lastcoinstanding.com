@@ -37,7 +37,7 @@ faq:
 eleventyComputed:
   head_extras: "{% include '_pageassets/borrowing-against-your-stack-head.html' %}"
   page_styles: "{% include '_pageassets/borrowing-against-your-stack.css' %}\n{% include '_pageassets/shared/ledger.css' %}\n{% include '_pageassets/shared/check-the-work.css' %}"
-  page_scripts: "{% include '_pageassets/shared/power-law-data.js' %}\n{% include '_pageassets/shared/reversion-durations.js' %}\n{% include '_pageassets/shared/price-cases.js' %}\n{% include '_pageassets/shared/ledger.js' %}\n{% include '_pageassets/borrowing-against-your-stack.js' %}"
+  page_scripts: "{% include '_pageassets/shared/power-law-data.js' %}\n{% include '_pageassets/shared/reversion-durations.js' %}\n{% include '_pageassets/shared/price-cases.js' %}\n{% include '_pageassets/shared/ledger.js' %}\n{% include '_pageassets/shared/btc-daily-history.js' %}\n{% include '_pageassets/borrowing-against-your-stack-replay.js' %}\n{% include '_pageassets/borrowing-against-your-stack.js' %}"
 ---
 <section class="hero">
     <h1><em>Borrowing</em> Against Your Stack</h1>
@@ -59,7 +59,7 @@ eleventyComputed:
         </button>
         <button class="tab-btn" data-tab="borrow-vs-sell">
             <span class="tab-num">III</span>
-            <span class="tab-title">Borrow vs. Sell vs. HODL</span>
+            <span class="tab-title">Borrow, Sell or Wait</span>
         </button>
         <button class="tab-btn" data-tab="math">
             <span class="tab-num">IV</span>
@@ -564,8 +564,8 @@ eleventyComputed:
     <!--   SELL   — crystallize BTC at today's price                       -->
     <div class="tab-content" id="tab-borrow-vs-sell">
         <div class="section-intro">
-            <h2>Borrow vs. Sell vs. HODL</h2>
-            <p>Three paths for a hypothetical dollar need over your chosen horizon. <strong>HODL</strong> doesn't fund the need at all &mdash; it preserves the most wealth, by definition. <strong>Borrow</strong> takes a loan against the stack and repays at horizon. <strong>Sell</strong> crystallizes BTC at today's price to fund the need. The HODL path quantifies the wealth cost of <em>any</em> active decision; the borrow-vs-sell comparison tells you the cheaper of the two active paths if the need is real. Bitcoin&rsquo;s price at the horizon follows one of two scenarios below &mdash; it stays as far from its Power Law trend as it is today, or it returns to trend over 3 years. Neither is a forecast.</p>
+            <h2>Borrow, Sell or Wait</h2>
+            <p>Four paths for a hypothetical dollar need over your chosen horizon. <strong>HODL</strong> doesn't fund the need at all &mdash; it preserves the most wealth, by definition. <strong>Borrow</strong> takes a loan against the stack and repays at horizon. <strong>Sell</strong> crystallizes BTC at today's price to fund the need. <strong>Wait</strong> funds it later instead: it sells when bitcoin reaches a level you choose, or at your deadline, and the need grows while it waits. The HODL path quantifies the wealth cost of <em>any</em> active decision; the other three are the ways to fund the need. Bitcoin&rsquo;s price follows one of two scenarios below (it stays as far from its Power Law trend as it is today, or it returns to trend over 3 years) or a stress test. None is a forecast, so the history further down replays the same choice from every month since 2014.</p>
         </div>
 
         <div class="bas-calc">
@@ -632,8 +632,8 @@ eleventyComputed:
             <!-- ─── BvS-specific inputs (horizon / cost basis / tax rate) ─── -->
             <div class="bas-calc-bvs-section">
                 <div class="bas-calc-bvs-header">
-                    <h3 class="bas-calc-bvs-title">Three paths &mdash; what each leaves you with</h3>
-                    <p class="bas-calc-bvs-subtitle">Borrow and sell both fund the dollar need today; HODL doesn't (you forgo the spending). <strong>HODL always preserves the most wealth at horizon</strong> &mdash; it's the mathematical reference. The verdict below quantifies what each active path <em>costs</em> in terminal wealth and identifies the cheaper of the two when the need is real.</p>
+                    <h3 class="bas-calc-bvs-title">Four paths &mdash; what each leaves you with</h3>
+                    <p class="bas-calc-bvs-subtitle">Borrow and sell both fund the dollar need today; wait funds it later; HODL doesn't (you forgo the spending). <strong>HODL always preserves the most wealth at horizon</strong> &mdash; it's the mathematical reference. The verdict below quantifies what each active path <em>costs</em> in terminal wealth.</p>
                 </div>
 
                 <div class="bas-calc-bvs-inputs">
@@ -674,15 +674,51 @@ eleventyComputed:
                     </div>
                 </div>
 
+                <!-- ─── The Wait path's inputs (2026-12-20) ─── -->
+                <div class="bas-calc-bvs-inputs bas-calc-bvs-wait-inputs">
+                    <div class="bas-calc-field">
+                        <div class="bas-calc-field-label bas-calc-field-label-with-display">
+                            <span>
+                                Wait: sell when bitcoin reaches
+                                <span class="help-tip" tabindex="0">?<span class="tip-content">The Wait path sells on the first month bitcoin&rsquo;s price reaches this multiple of its Power Law trend (1.00&times; is the trend itself), or at the deadline, whichever comes first. If bitcoin is already at or above it, the Wait path sells today, as the Sell path does.</span></span>
+                            </span>
+                            <span class="bas-calc-field-display"><span id="bvsWaitLevelDisplay">1.00</span>&times; trend</span>
+                        </div>
+                        <input type="range" id="bvsWaitLevel" min="0.3" max="2" value="1" step="0.05">
+                    </div>
+                    <div class="bas-calc-field">
+                        <div class="bas-calc-field-label bas-calc-field-label-with-display">
+                            <span>
+                                Or at the latest after
+                                <span class="help-tip" tabindex="0">?<span class="tip-content">The deadline. If bitcoin hasn&rsquo;t reached your level by then, the Wait path sells anyway. It never waits past the horizon.</span></span>
+                            </span>
+                            <span class="bas-calc-field-display"><span id="bvsWaitMonthsDisplay">24</span> months</span>
+                        </div>
+                        <input type="range" id="bvsWaitMonths" min="0" max="60" value="24" step="1">
+                    </div>
+                    <div class="bas-calc-field">
+                        <div class="bas-calc-field-label bas-calc-field-label-with-display">
+                            <span>
+                                The need grows while you wait
+                                <span class="help-tip" tabindex="0">?<span class="tip-content">How much more the need costs for each year it waits: prices of what you&rsquo;re buying, or inflation. 3% a year turns $10,000 today into about $10,609 in two years.</span></span>
+                            </span>
+                            <span class="bas-calc-field-display"><span id="bvsGoalGrowthDisplay">3.0</span>% a year</span>
+                        </div>
+                        <input type="range" id="bvsGoalGrowth" min="0" max="10" value="3" step="0.5">
+                    </div>
+                </div>
+
                 <!-- ─── Bitcoin's price: the two scenarios (DEFAULTS_POLICY PR C, 2026-10-14) ─── -->
+                <!-- The stress test joins them (2026-12-20): the retirement family's fall-and-stay. -->
                 {% set pc_id = 'pcBas' %}
-                {% set pc_stress_set = 'none' %}
+                {% set pc_stress_set = 'retirement' %}
+                {% set pc_stress_label = 'Stress test' %}
                 {% include 'components/price-cases.njk' %}
 
                 <!-- ─── Three comparison cards ─── -->
                 <!-- HODL is leftmost (the baseline / wealth-maximizing reference). -->
                 <!-- Borrow and Sell follow as the two active alternatives.         -->
-                <div class="bas-calc-bvs-comparison bas-calc-bvs-comparison-3col">
+                <div class="bas-calc-bvs-comparison bas-calc-bvs-comparison-4col">
                     <div class="bas-calc-bvs-path bas-calc-bvs-path-hodl">
                         <div class="bas-calc-bvs-path-label">Just HODL</div>
                         <div class="bas-calc-bvs-path-tagline">Don't borrow &middot; don't sell &middot; forgo the need</div>
@@ -707,6 +743,15 @@ eleventyComputed:
                         <div class="bas-calc-bvs-path-headline" id="basBvsSellHeadline">&mdash; BTC</div>
                         <div class="bas-calc-bvs-path-sublabel">retained at end of horizon</div>
                         <div class="bas-calc-bvs-path-rows" id="basBvsSellRows">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+                    <div class="bas-calc-bvs-path bas-calc-bvs-path-wait">
+                        <div class="bas-calc-bvs-path-label">Wait path</div>
+                        <div class="bas-calc-bvs-path-tagline">Fund it later &middot; sell at your level or deadline &middot; hold the rest</div>
+                        <div class="bas-calc-bvs-path-headline" id="basBvsWaitHeadline">&mdash; BTC</div>
+                        <div class="bas-calc-bvs-path-sublabel" id="basBvsWaitSub">retained at end of horizon</div>
+                        <div class="bas-calc-bvs-path-rows" id="basBvsWaitRows">
                             <!-- Populated by JS -->
                         </div>
                     </div>
@@ -735,6 +780,19 @@ eleventyComputed:
                  in borrowing-against-your-stack.js. Outside the section's
                  padded box so the table has the column's full width on a phone. -->
             <div class="bas-ledger" id="basLedger"></div>
+
+            <!-- ─── The same choice, from every month since 2014 (2026-12-20) ───
+                 borrowing-against-your-stack-replay.js: daily closes
+                 (shared/btc-daily-history.js), every first of the month
+                 whose horizon has run its course. -->
+            <section class="bas-replay" id="history" aria-labelledby="basReplayTitle">
+                <h3 class="bas-calc-bvs-title" id="basReplayTitle">The same choice, from every month since 2014</h3>
+                <p class="bas-replay-lede">The scenarios above are paths drawn in advance. This replays your inputs on bitcoin&rsquo;s actual daily prices instead: the same need as a share of the stack&rsquo;s value, the same rate, liquidation LTV, horizon, tax and wait rule, started on the first of every month since January 2014 whose horizon has run its course. The borrow path is checked every day for liquidation, and its interest is paid by selling bitcoin, so every path is measured in what it leaves you.</p>
+                <p class="bas-replay-lead" id="basReplayLead" aria-live="polite"></p>
+                <div class="bas-replay-figure" id="basReplayFigure"></div>
+                <p class="bas-replay-note" id="basReplayNote"></p>
+                <details class="bas-replay-table-wrap"><summary>Every start, as a table</summary><div class="bas-replay-table-scroll"><table class="bas-replay-table" id="basReplayTable"></table></div></details>
+            </section>
 
         </div>
     </div>
@@ -793,16 +851,16 @@ eleventyComputed:
 
             <!-- ─── 3. BORROW VS. SELL MATH ─── -->
             <div class="bas-math-section">
-                <h3 class="bas-math-section-title">Borrow vs. Sell</h3>
+                <h3 class="bas-math-section-title">Borrow, Sell or Wait</h3>
                 <p class="bas-math-prose">The future bitcoin price used in every path is the Power Law trend at the end of the horizon times the scenario&rsquo;s multiple of trend there:</p>
                 <div class="bas-math-eq">P<sub>future</sub> = P(today<sub>days</sub> + horizon_years &times; 365.25) &times; m(horizon_years)</div>
-                <p class="bas-math-prose">where m<sub>0</sub> = current price / P(today<sub>days</sub>). <strong>If bitcoin stays where it is against trend</strong>, m = m<sub>0</sub> for the whole horizon, so bitcoin grows at the trend&rsquo;s own rate. <strong>If it returns to trend over 3 years</strong>, m moves in a straight line from m<sub>0</sub> to 1.0 over 36 months and stays at 1.0, so a 1- or 2-year horizon ends part-way back. The tab starts on the lower of the two for the current price. Neither is a forecast: bitcoin can sit above or below the trend for extended periods, and the comparison&rsquo;s direction holds up better than its dollar figures.</p>
+                <p class="bas-math-prose">where m<sub>0</sub> = current price / P(today<sub>days</sub>). <strong>If bitcoin stays where it is against trend</strong>, m = m<sub>0</sub> for the whole horizon, so bitcoin grows at the trend&rsquo;s own rate. <strong>If it returns to trend over 3 years</strong>, m moves in a straight line from m<sub>0</sub> to 1.0 over 36 months and stays at 1.0, so a 1- or 2-year horizon ends part-way back. <strong>The stress test</strong> (added December 20, 2026) takes m in a straight line over 3 years to the floor (0.42&times;) or, with bitcoin already below the floor, to half of m<sub>0</sub>, and holds it there: the same stress test as the retirement pages. The tab starts on the lower of the two scenarios for the current price. Neither is a forecast: bitcoin can sit above or below the trend for extended periods, and the comparison&rsquo;s direction holds up better than its dollar figures.</p>
                 <p class="bas-math-prose"><em>Changed October 14, 2026:</em> until then every path was priced at the trend at the horizon, a full return over whatever horizon was set, described as a central-tendency expectation. At today&rsquo;s price that is the return-to-trend scenario for horizons of 3 years or more, and the tab now starts on the scenario where bitcoin stays below trend, where borrowing&rsquo;s advantage over selling is smaller.</p>
 
                 <h4 class="bas-math-subsection-title">HODL path (baseline)</h4>
                 <p class="bas-math-prose">No loan, no sale, no tax, no interest:</p>
                 <div class="bas-math-eq">terminal_wealth<sub>hodl</sub> = stack &times; P<sub>future</sub></div>
-                <p class="bas-math-prose">Mathematically always the highest of the three terminal-wealth figures &mdash; HODL sells zero BTC and pays zero interest. The HODL number is the wealth-maximising reference; the borrow and sell paths quantify what each active decision <em>costs</em> relative to it.</p>
+                <p class="bas-math-prose">Mathematically always the highest of the terminal-wealth figures &mdash; HODL sells zero BTC and pays zero interest. The HODL number is the wealth-maximising reference; the borrow and sell paths quantify what each active decision <em>costs</em> relative to it.</p>
                 <div class="bas-math-eq">cost_vs_hodl<sub>borrow</sub> = terminal_wealth<sub>hodl</sub> &minus; terminal_wealth<sub>borrow</sub></div>
                 <div class="bas-math-eq">cost_vs_hodl<sub>sell</sub>   = terminal_wealth<sub>hodl</sub> &minus; terminal_wealth<sub>sell</sub></div>
 
@@ -827,6 +885,25 @@ eleventyComputed:
                 <p class="bas-math-prose">The value of BTC sold at the horizon's trend price &mdash; what those coins <em>would</em> have been worth had they been held:</p>
                 <div class="bas-math-eq">opp_cost = BTC<sub>sold</sub> &times; P<sub>future</sub></div>
                 <p class="bas-math-prose">Dominant cost on the sell path (lots of BTC sold now). Small on the borrow path (few BTC sold at horizon to repay). The structural argument for borrowing reduces to: <em>does the opportunity cost of the BTC you'd sell exceed the cumulative interest of carrying the loan?</em></p>
+
+                <h4 class="bas-math-subsection-title">Wait path (added December 20, 2026)</h4>
+                <p class="bas-math-prose">Fund the need later instead of today. The sale month k is the first whole month in which the scenario&rsquo;s multiple of trend reaches your level L, or the deadline D in months (never past the horizon), whichever comes first; k = 0 if m<sub>0</sub> is already at or above L:</p>
+                <div class="bas-math-eq">k = min{ j &ge; 0 : m(j / 12) &ge; L }, capped at min(D, 12 &times; horizon_years)</div>
+                <div class="bas-math-eq">need<sub>k</sub> = loan &times; (1 + g)<sup>k / 12</sup></div>
+                <div class="bas-math-eq">P<sub>k</sub> = P(today<sub>days</sub> + k / 12 &times; 365.25) &times; m(k / 12)</div>
+                <div class="bas-math-eq">BTC<sub>sold,k</sub> = need<sub>k</sub> / (P<sub>k</sub> &minus; max(0, P<sub>k</sub> &minus; cost_basis) &times; tax_rate)</div>
+                <div class="bas-math-eq">terminal_wealth<sub>wait</sub> = (stack &minus; BTC<sub>sold,k</sub>) &times; P<sub>future</sub></div>
+                <p class="bas-math-prose">g is the need&rsquo;s growth while it waits. With k = 0 the wait path is the sell path. Waiting has costs these figures don&rsquo;t hold: rent paid in the meantime, a house that sells to someone else, a need that can&rsquo;t move.</p>
+
+                <h4 class="bas-math-subsection-title">Liquidation on the scenario&rsquo;s path</h4>
+                <p class="bas-math-prose">Month by month to the horizon, the scenario&rsquo;s price is compared with the liquidation price from Loan Health (loan / (stack &times; liquidation LTV)). If it gets there, the verdict says so and in which month. The borrow card still prices the loan to the horizon, so in that case it overstates the borrow path.</p>
+
+                <h4 class="bas-math-subsection-title">The same choice, from every month since 2014</h4>
+                <p class="bas-math-prose">The replay below the cards uses bitcoin&rsquo;s daily closes (Bitstamp to 2015, Coinbase from 2016) and starts on the first of every month from January 2014 whose horizon has run its course. Every start uses the same need as a share of the stack&rsquo;s value as your inputs today (loan / (stack &times; price)), and each coin&rsquo;s cost basis is the same share of the start&rsquo;s price as your cost basis is of today&rsquo;s. Per bitcoin of stack, scaled to your stack at the end:</p>
+                <div class="bas-math-eq">sell: sold = s &times; p<sub>0</sub> / net(p<sub>0</sub>) on the first day</div>
+                <div class="bas-math-eq">borrow: interest of loan &times; rate / 12 every 30.4375 days, paid by selling bitcoin at that day&rsquo;s close; if loan &ge; liquidation LTV &times; bitcoin held &times; close on any day, sell loan / net(close) and the loan ends; otherwise sell loan / net(p<sub>T</sub>) at the horizon</div>
+                <div class="bas-math-eq">wait: sell need &times; (1 + g)<sup>t</sup> / net(close) on the first day close &ge; L &times; trend, or on the deadline</div>
+                <p class="bas-math-prose">where s is the need&rsquo;s share, p<sub>0</sub> the start&rsquo;s close and net(p) = p &minus; tax_rate &times; max(0, p &minus; cost basis). The borrow path&rsquo;s interest is paid in bitcoin here, unlike on the cards, so that all three are measured in the bitcoin they leave. A liquidation repays the whole loan at that day&rsquo;s close; some lenders sell only part, and none of them is modelled with fees, margin calls or added collateral. Starts a month apart share most of their days, so the counts are not independent results.</p>
             </div>
 
             <!-- ─── 4. WHAT'S NOT MODELLED ─── -->
@@ -841,7 +918,7 @@ eleventyComputed:
                     <li><strong>Counterparty default.</strong> Celsius / BlockFi / Genesis / Voyager-style failure not modelled. Recovery distributions by archetype are on the roadmap.</li>
                     <li><strong>DeFi infrastructure exploits.</strong> Oracle stale, bridge depeg, wrapping risks are not modelled. Loss in those scenarios is typically the full collateral with near-zero recovery; that's a separate roadmap item.</li>
                     <li><strong>Tax detail beyond federal LTCG.</strong> Only US-style federal long-term capital gains modelled. State, city, foreign-jurisdiction tax not included. Short-term gains (holding period &lt;1 year) not modelled &mdash; if the stack is recent, the actual tax burden on the sell path will be higher than shown.</li>
-                    <li><strong>Multi-cycle path dependency.</strong> The horizon's endpoint is the scenario's price regardless of what bitcoin does in between. The 100-BTC-at-$100 thought experiment from the Question tab is a useful corrective: the structural argument doesn't depend on smooth appreciation.</li>
+                    <li><strong>Multi-cycle path dependency.</strong> On the cards, the horizon&rsquo;s endpoint is the scenario&rsquo;s price regardless of what bitcoin does in between. The replay below the cards walks every day of real history instead, with liquidation; the 100-BTC-at-$100 thought experiment from the Question tab is a useful corrective too.</li>
                 </ul>
             </div>
 

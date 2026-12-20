@@ -2262,3 +2262,46 @@
    background to the browser's own dark canvas, which differs between Chrome, Safari and Firefox
    and made contrast checkers read every text colour against white. Same #0a0908 as the site. */
 body { background: var(--bg); }
+
+/* ═══ The Wait path and the history replay (2026-12-20) ═══ */
+/* Four cards: two by two on a wide screen, one column on a phone. */
+.bas-calc-bvs-comparison.bas-calc-bvs-comparison-4col { grid-template-columns: 1fr 1fr; gap: 0.8rem; }
+@media (max-width: 720px) { .bas-calc-bvs-comparison.bas-calc-bvs-comparison-4col { grid-template-columns: 1fr; gap: 0.9rem; } }
+.bas-calc-bvs-path-wait { border-color: rgba(231,102,36,0.30); background: rgba(231,102,36,0.03); }
+.bas-calc-bvs-path-wait .bas-calc-bvs-path-label { color: #f0915f; }
+.bas-calc-bvs-path-wait .bas-calc-bvs-row-value-terminal { color: #f0915f; }
+.bas-calc-bvs-row-when { display: inline-block; margin-left: 0.35rem; font-size: 0.78em; color: var(--text-muted); font-weight: 400; }
+.bas-calc-bvs-verdict p strong.verdict-wait,
+.bas-calc-bvs-verdict p span.verdict-wait { color: #f0915f; }
+.bas-calc-bvs-wait-inputs { margin-top: -0.4rem; grid-template-columns: 1fr 1fr 1fr; }
+@media (max-width: 720px) { .bas-calc-bvs-wait-inputs { grid-template-columns: 1fr; } }
+
+.bas-replay { margin: 2.2rem 0 0.5rem; }
+.bas-replay-lede { font-size: 0.92rem; line-height: 1.65; color: var(--text-muted); margin: 0.3rem 0 0.9rem; }
+.bas-replay-lead { font-size: 0.98rem; line-height: 1.65; color: var(--text); margin: 0 0 1rem; }
+.bas-replay-lead strong { color: var(--text); }
+.bas-replay-figure { position: relative; width: 100%; }
+.bas-replay-legend { display: flex; flex-wrap: wrap; gap: 0.35rem 1.1rem; font-size: 0.8rem; color: var(--text); margin: 0 0 0.5rem; }
+.bas-replay-legend span { display: inline-flex; align-items: center; gap: 0.4rem; }
+.bas-replay-legend i { display: inline-block; width: 14px; height: 2px; border-radius: 1px; }
+.bas-replay-legend i.bas-replay-legend-ref { height: 0; border-top: 1.5px dashed #8b8680; background: none; }
+.bas-replay-legend i.bas-replay-legend-ring { width: 8px; height: 8px; border-radius: 50%; border: 2px solid; background: #0a0908; }
+.bas-replay-svg { display: block; max-width: 100%; height: auto; overflow: visible; }
+.bas-replay-svg:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; border-radius: 4px; }
+.bas-replay-grid { stroke: rgba(255,255,255,0.06); stroke-width: 1; }
+.bas-replay-axis { stroke: rgba(255,255,255,0.22); stroke-width: 1; }
+.bas-replay-ref { stroke: #8b8680; stroke-width: 1.5; stroke-dasharray: 5 4; }
+.bas-replay-cross { stroke: rgba(232,224,212,0.45); stroke-width: 1; }
+.bas-replay-tick { fill: var(--text-muted); font-size: 11px; font-family: 'Inter', -apple-system, sans-serif; }
+.bas-replay-label { fill: var(--text); font-size: 12px; font-family: 'Inter', -apple-system, sans-serif; }
+.bas-replay-tip { position: absolute; top: 2.2rem; z-index: 3; min-width: 200px; max-width: 280px; padding: 0.6rem 0.75rem; background: #17140f; border: 1px solid rgba(224,148,34,0.3); border-radius: 6px; font-size: 0.8rem; line-height: 1.5; color: var(--text); pointer-events: none; box-shadow: 0 6px 18px rgba(0,0,0,0.45); }
+.bas-replay-tip strong { display: block; color: var(--text); }
+.bas-replay-tip span { display: flex; align-items: center; gap: 0.4rem; }
+.bas-replay-tip i { display: inline-block; width: 10px; height: 2px; flex: none; }
+.bas-replay-tip-sub { color: var(--text-muted); }
+.bas-replay-note { font-size: 0.8rem; line-height: 1.6; color: var(--text-muted); margin: 0.7rem 0 0.8rem; }
+.bas-replay-table-wrap summary { cursor: pointer; font-size: 0.85rem; color: var(--amber); margin-bottom: 0.5rem; }
+.bas-replay-table-scroll { overflow-x: auto; }
+.bas-replay-table { width: 100%; min-width: 620px; border-collapse: collapse; font-size: 0.8rem; color: var(--text); }
+.bas-replay-table th, .bas-replay-table td { text-align: left; padding: 0.3rem 0.5rem; border-bottom: 1px solid rgba(255,255,255,0.06); white-space: nowrap; }
+.bas-replay-table th { color: var(--text-muted); font-weight: 600; }
