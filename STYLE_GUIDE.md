@@ -2443,6 +2443,22 @@ For a set of comparable things that each have one or two published thresholds on
 - **Rows are links** to the thing's own card; hover and focus show the thresholds in words on wide screens, a tap goes straight to the card.
 - **Pre-render the default state at build** and let the script update it in place, so the chart is complete without JS and doesn't jump on load.
 
+### 6.60 Essay plates: the band, the inset and the hero plate (`/the-bitcoin-migration`, 2026-12-22)
+
+Imagery for a long essay on the parchment. Dark, cinematic, lit by small amber lights; a different register from the golden-hour carousel videos (SITE_GUIDE §6), and used only inside essays. First use: The Bitcoin Migration, twelve images (SITE_GUIDE §71).
+
+- **Band (`.plate-band`).** A full-bleed dark image at the opening of each Part, in place of the old diamond divider. The page goes dark over 120px, the image comes up out of the dark, and the page returns to parchment: the hero's own black-to-parchment transition, repeated. The image is hard-edged in the file; the fades are CSS (a mask on the image into `--dark-bg`, gradients either side). Do not bake a fade into the file: a dark image faded straight into cream goes foggy.
+- **One 16:9 file, cropped in CSS.** A band is `aspect-ratio: 21/9` with `object-fit: cover` on a desktop and the whole 16:9 frame up to 768px, where a 21:9 strip is too thin to read. `--plate-focus` on the figure sets the vertical centre of the desktop crop, so a crop can be moved without rebuilding the image. Above 1792px the band stops growing and its sides fade into the dark.
+- **Inset (`.plate-inset`).** A 16:9 image in the reading column with a 1px border and a one-line caption with an amber rule. For a single concrete idea inside a section. Captions are short and say nothing the essay doesn't.
+- **Closing plate (`.plate-band--closing`).** A band placed after the reading room's fade to dark, so it needs no transitions of its own.
+- **Hero plate (`.hero-plate`).** The hero image sits behind the title, low in the hero, masked into the dark above and below. The title must stay on the darkest part of the image. Below about 1100px the hero's bottom padding is tied to the viewport's width so the byline ends above the image's subject; the arithmetic is in the page's CSS.
+- **Caption text is `#8a5a12`** (5.2:1 on the parchment). `--amber-dim` is 2.9:1 there and fails §3's 4.5:1 rule at this size.
+- **Every image has real alt text** that says what is in the picture. Bands and insets are `loading="lazy"` with `width` and `height`; only the hero image is eager.
+- **Files.** Raw originals in `image-sources/<slug>/` (not deployed); `scripts/build-essay-plates.py <slug>` writes WebP at two widths and one JPEG fallback to `images/<slug>/`, which Eleventy copies whole. To swap an image, replace the raw file under the same name, run the script, and commit both folders.
+- **What an essay image may show.** No text, logos or brand marks; no real or identifiable people; no weapons, uniforms, flags or insignia; no price charts, arrows, rockets or piles of money (an image that promises gains breaks the site's standard as surely as a sentence would). Villains are systems, never people: the leaking dam, not a banker. People are ordinary, small or seen from behind.
+- **About twelve for a 25-minute essay.** One band per Part and a few insets. More slows the page and dilutes the effect.
+- **A Part is one tall `.fade-in` element**, so its observer threshold must be 0 (see the page's script): with 0.1, a Part taller than ten screens never appears. Adding insets makes Parts taller.
+
 ## 7. Mobile considerations
 
 - All `clamp()` sizes have been chosen so the floor (mobile) is readable on a 375px viewport.

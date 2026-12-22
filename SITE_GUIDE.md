@@ -4190,3 +4190,28 @@ Keep codes short and unambiguous when spoken (no digits that sound like words, n
 - **Rules the copy follows (JM ruling, 2026-12-09):** tongue in cheek and one-sided on purpose: the negatives about Cloudflare and the positives about its rivals, with every statement factual. Each Cloudflare item carries a tier (Well documented / Contested). The made-up breach rumors are named as made up in the introduction and never repeated as fact. No disclosure box, no "what Cloudflare does well", no drawbacks for rivals. Rivals are named without links; the finance section states filed figures and gives no view on the shares.
 - **Nothing is live.** Every figure is dated in the Sources block (all read 2026-12-09). If the page stays up past December, re-read the W3Techs share, the post-quantum status and the financials.
 - **To remove:** delete `src/switch-from-cloudflare.njk`, its three `_pageassets` files, `og-switch-from-cloudflare.jpg`, its `staticAssets` line, its `explorations.json` entry and the build script; add `/switch-from-cloudflare /risks-to-bitcoin 302` to `_redirects`; strike this section.
+
+## 71. The Bitcoin Migration: essay imagery (2026-12-22)
+
+Twelve images added to the essay, in the dark, amber-lit register JM developed for the Saturday Bitcoin cards and carried over for this page alone. Component spec in STYLE_GUIDE §6.60; prompts, Grok post ids and the take chosen for each in `image-sources/the-bitcoin-migration/PROMPTS.md`.
+
+| # | Where | Image | Shape |
+|---|---|---|---|
+| 1 | Hero, behind the title | A thread of lantern lights leaving a dim city across a plain | Hero plate |
+| 2 | Part I opening | A vast hall, an enormous open ledger under one lamp | Band |
+| 3 | The Gold Standard | A vault: a few gold bars on one side, paper slips on the other | Inset |
+| 4 | Part II opening | Star trails wheeling around one fixed star | Band |
+| 5 | No Gatekeepers | A locked gate with no fence, people walking around it | Inset |
+| 6 | Part III opening | A great dam seeping through many cracks, the reservoir low | Band |
+| 7 | The Debt Spiral | A spiral stair, ledgers piled higher on every turn | Inset |
+| 8 | Part IV opening | Lantern-lit boats crossing a river from a dim bank to a lit one | Band |
+| 9 | Part V opening | Paths of light from every direction converging on one beacon | Band |
+| 10 | The Heartbeat | A lighthouse beam over a dark sea | Inset |
+| 11 | Part VI opening | A road at first light toward a lit town | Band |
+| 12 | After the final quote | One coin standing among fallen ones | Closing plate |
+
+- **What was left out on purpose.** CBDCs (an image of them tends toward caricature) and The 10x (tends toward price imagery). No image repeats a scene the carousel already owns (the door, the candle, the scales, the ice cube, the bridge).
+- **Captions** are on the four insets only and are JM's to edit: "First a claim on gold. Then only the claim." / "No one to ask, and no one who can refuse." / "Ever more growth, to carry an ever larger debt." / "A new block, about every ten minutes."
+- **Method.** Grok Imagine, Quality 2.0, 16:9, two takes per prompt; all twelve were first-run accepts, the cleaner composition of each pair. Prompt formula: "Dark cinematic sci-fi matte painting, wide 16:9. [one idea, where it sits, the light source]. [palette]. A wide panoramic composition, the subject across the middle band of the frame, dark sky above and dark ground below. No text, no logos, no uniforms, no flags, no weapons." The composition clause is what lets a 16:9 frame survive a 21:9 crop. Say "ordinary people in everyday clothes, small and seen from behind", or figures drift toward hoods and cloaks.
+- **A defect this found and fixed.** The page reveals each Part with an IntersectionObserver at threshold 0.1, and a Part is a single element many screens tall. At 375 by 667 and 390 by 664, Parts II and VI never reached 10% in view and stayed invisible; on a phone in landscape, Parts II, III and VI. The threshold is now 0. Measured on the unchanged build and on the fixed one with the same script, eight viewport sizes.
+- **Weight.** The twelve full-size WebPs total about 930 KB; eleven are lazy-loaded. The hero image is 45 KB (13 KB on a phone).
