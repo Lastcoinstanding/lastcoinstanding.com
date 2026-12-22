@@ -22,7 +22,13 @@
             progressBar.style.width = progress + '%';
         });
 
-        // Fade-in on scroll
+        // Fade-in on scroll.
+        // threshold is 0 on purpose (2026-12-22; it was 0.1). A Part is one
+        // .fade-in element several screens tall, so "10% of it in view" can be
+        // more than a whole screen: on a short viewport (a phone in landscape,
+        // or a small phone in portrait) the ratio never reached 0.1 and the
+        // Part stayed invisible. With 0, a section shows once its top edge is
+        // 40px into the viewport, whatever its height.
         const fadeEls = document.querySelectorAll('.fade-in');
         const observer = new IntersectionObserver((entries) => {
             entries.forEach(entry => {
@@ -30,6 +36,6 @@
                     entry.target.classList.add('visible');
                 }
             });
-        }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+        }, { threshold: 0, rootMargin: '0px 0px -40px 0px' });
         fadeEls.forEach(el => observer.observe(el));
     

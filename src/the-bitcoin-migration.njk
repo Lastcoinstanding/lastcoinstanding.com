@@ -26,8 +26,35 @@ eleventyComputed:
   page_scripts: "{% include '_pageassets/the-bitcoin-migration.js' %}"
   body_chrome: "{% include '_pageassets/the-bitcoin-migration-chrome.html' %}"
 ---
+{#- Essay plates (2026-12-22). Twelve images, built by scripts/build-essay-plates.py
+    from image-sources/the-bitcoin-migration/. Two shapes, see STYLE_GUIDE 6.60:
+    band()  - full-bleed, at the opening of each Part (and the closing plate);
+    inset() - inside the reading column, framed, with a caption.
+    `focus` is the vertical centre of a band's desktop crop (object-position). -#}
+{%- set plateDir = '/images/the-bitcoin-migration/' -%}
+{%- macro band(file, alt, focus='50%', extra='') -%}
+<figure class="plate-band{% if extra %} {{ extra }}{% endif %}" style="--plate-focus: {{ focus }}">
+                <picture>
+                    <source type="image/webp" srcset="{{ plateDir }}{{ file }}-960.webp 960w, {{ plateDir }}{{ file }}-1792.webp 1792w" sizes="(min-width: 1792px) 1792px, 100vw">
+                    <img src="{{ plateDir }}{{ file }}-1280.jpg" width="1792" height="1008" alt="{{ alt }}" loading="lazy" decoding="async">
+                </picture>
+            </figure>
+{%- endmacro -%}
+{%- macro inset(file, alt, caption) -%}
+<figure class="plate-inset">
+                    <picture>
+                        <source type="image/webp" srcset="{{ plateDir }}{{ file }}-720.webp 720w, {{ plateDir }}{{ file }}-1360.webp 1360w" sizes="(min-width: 744px) 680px, calc(100vw - 2.5rem)">
+                        <img src="{{ plateDir }}{{ file }}-1360.jpg" width="1360" height="765" alt="{{ alt }}" loading="lazy" decoding="async">
+                    </picture>
+                    <figcaption>{{ caption }}</figcaption>
+                </figure>
+{%- endmacro -%}
 <!-- Hero -->
     <section class="hero">
+        <picture class="hero-plate">
+            <source type="image/webp" srcset="{{ plateDir }}01-exodus-960.webp 960w, {{ plateDir }}01-exodus-1792.webp 1792w" sizes="(max-width: 600px) 160vw, 100vw">
+            <img src="{{ plateDir }}01-exodus-1280.jpg" width="1792" height="1008" alt="A long thread of lantern lights leaves a dim, crumbling city at night and crosses a dark plain toward the horizon." loading="eager" fetchpriority="high" decoding="async">
+        </picture>
         <div class="ember-field" id="emberField"></div>
         <div class="hero-label">Essay</div>
         <h1>The Bitcoin Migration</h1>
@@ -68,6 +95,8 @@ eleventyComputed:
                 </ol>
             </div>
 
+            {{ band('02-ledger', 'A vast, dim stone hall in which a few small figures stand before an enormous open ledger lit by a single hanging lamp.', '54%') }}
+
             <!-- PART I -->
             <article class="section fade-in" id="part1">
                 <span class="section-number">Part I</span>
@@ -87,6 +116,8 @@ eleventyComputed:
 
                 <p>Gold was the best money in human civilization for thousands of years; this significant amount of time brings a measure of credibility and confidence, a "Lindy effect," an important characteristic of a money. It had most of the attributes of an ideal money - divisible, recognizable, indestructible - and most importantly was more <em>credibly scarce</em> than any competing money. Throughout the ages we have seen different monies emerge - salt, feathers, sea shells, beads - and the ultimate undoing of their scarcity, through a supply response, was the cause of their demise. Precious metals fared far better because their relative scarcity was credible, and largely remains so.</p>
 
+                {{ inset('03-vault', 'Inside a stone vault, the shelves on one side hold a few last gold bars; the shelves on the other are stacked with paper slips. A lantern stands on the floor between them.', 'First a claim on gold. Then only the claim.') }}
+
                 <p>However, gold became centralized out of necessity. Held at banks for security and practicality, 'paper' gold - an IOU or claim on centrally-held gold, became more widely used because of its versatility, but ultimately that was its undoing. The US government soft-defaulted on the convertibility of USD to gold in 1971 and arguably had done so even earlier, for example in 1933 when Executive Order 6102 made private holdings of gold illegal. Such a rule was easily enforced precisely because of gold's centralization at third parties and the difficulty of moving it abroad.</p>
 
                 <div class="pull-quote">
@@ -102,7 +133,7 @@ eleventyComputed:
                 <p>But gold has already been tried and found wanting. We need something better.</p>
             </article>
 
-            <div class="divider"><span class="divider-icon">&#9670;</span></div>
+            {{ band('04-fixed-star', 'Four small figures with lanterns stand on a dark ridge beneath a night sky whose stars wheel in circles around one fixed star.', '50%') }}
 
             <!-- PART II -->
             <article class="section fade-in" id="part2">
@@ -161,6 +192,8 @@ eleventyComputed:
 
                 <p>One of the most obvious ethical characteristics of an ideal money is that everyone engages with the monetary network identically, with no one having any privilege, and all interactions peer-to-peer. There is something almost magical about true peer-to-peer transactions - not only does it mean no potential for intervention, censorship or denial of service, but it brings closer, more human relationships between buyer and seller, especially across national borders, in real time.</p>
 
+                {{ inset('05-gate', 'A locked iron gate stands alone on an open plain with no wall or fence on either side; a line of people with lanterns walks around it toward the dawn.', 'No one to ask, and no one who can refuse.') }}
+
                 <p>A related idea is decentralization, though I view that as more of a means to an end - the 'end' being that all actors on the monetary network engage with it in the same way, with no variation in status or privilege, no one able to change the rules, and no one able to destroy, harm or even influence the network. An important byproduct is inclusivity: gatekeepers like banks have government-mandated requirements - Know-Your-Customer, anti-money-laundering - that needlessly limit participation by the lower echelons of society, preventing them from even creating a bank account. An ideal money would enable frictionless economic participation by the full global population.</p>
 
                 <p>Another critical idea here is <em>open-source</em>. Not only should a money be open to all, but its very design and architecture should be fully transparent. The open-source ethos is a secret weapon of truth and integrity. When a fiat bureaucrat criticizes open-source, they are showing their hand, underscoring their need for control in general, and silent debasement in particular.</p>
@@ -174,7 +207,7 @@ eleventyComputed:
                 <p>When I say that these features have never existed "until now" - the <em>until now</em> is of course talking about Bitcoin. One does not need to understand all the characteristics of bitcoin to recognize its value any more than one needs to understand how an engine works in order to drive a car. But for anyone who does choose to deploy their full intellectual capacity to scrutinize bitcoin as a money, it survives any such scrutiny with flying colors.</p>
             </article>
 
-            <div class="divider"><span class="divider-icon">&#9670;</span></div>
+            {{ band('06-dam', 'A colossal stone dam at dusk, water streaming through cracks across its face, the reservoir behind it low.', '50%') }}
 
             <!-- PART III -->
             <article class="section fade-in" id="part3">
@@ -222,6 +255,8 @@ eleventyComputed:
 
                 <p>The U.S. national debt has ballooned past $36 trillion and grows inexorably. Along with higher interest rates imposed by the Fed to fight inflation it caused, just the servicing of this burden now exceeds $1 trillion annually. This places the burden on an employed middle class that is shrinking, exacerbated by demographics as boomers retire.</p>
 
+                {{ inset('07-debt-spiral', 'Looking down a vast spiral stairwell into darkness; ledger books pile higher on every turn of the stair, lit by small lanterns, while one figure looks down from the top.', 'Ever more growth, to carry an ever larger debt.') }}
+
                 <h3>Central Bank "Management"</h3>
 
                 <p>The idea that money needs to be 'managed' by a central bank has been normalized, but it is fantastical. The main tools - how much money to print and what interest rates to set - are aimed at supposedly noble goals of low unemployment and "stable prices." Under a sound money standard, none of this manipulation is possible or necessary.</p>
@@ -241,7 +276,7 @@ eleventyComputed:
                 </div>
             </article>
 
-            <div class="divider"><span class="divider-icon">&#9670;</span></div>
+            {{ band('08-crossing', 'A flotilla of small lantern-lit boats crosses a wide dark river at night, from a dim, crumbling city on one bank to a hillside town glowing with lit windows on the other.', '35%') }}
 
             <!-- PART IV -->
             <article class="section fade-in" id="part4">
@@ -279,7 +314,7 @@ eleventyComputed:
                 <p>There is a fallacy that Bitcoin was the first attempt at an engineered money, and thereby can't be the last or the best. There were countless attempts before it - Ecash, E-gold, Hashcash - all fundamentally flawed because they required third-party intervention or lacked decentralization, creating single points of failure. Bitcoin was the only viable digital monetary network because it solved these problems.</p>
             </article>
 
-            <div class="divider"><span class="divider-icon">&#9670;</span></div>
+            {{ band('09-beacon', 'Many winding paths of lantern lights cross a dark landscape from every direction and converge on a single beacon tower on a hill.', '60%') }}
 
             <!-- PART V -->
             <article class="section fade-in" id="part5">
@@ -309,7 +344,7 @@ eleventyComputed:
                 <p>It's sometimes said that USD can expect to thrive alongside bitcoin - bitcoin as the Store of Value layer, USD as the currency layer. While we may see some adoption using USD over digital rails (stablecoins), USD remains the 'best looking horse at the glue factory' of fiat, as Greg Foss has put it. USD has no structural advantage over bitcoin combined with the Lightning Network, while retaining significant structural impairments, primarily debasement and political capture. Gresham's Law and the Schelling point ratchet inexorably in one direction. There is no rational argument for holding USD vs. bitcoin over the long term other than speculation on the continued ignorance and apathy of the population, while the music still plays in the game of musical chairs. Bitcoiners are already sitting down, even as the music is still playing.</p>
             </article>
 
-            <div class="divider"><span class="divider-icon">&#9670;</span></div>
+            {{ band('11-road', 'At first light, people carrying lanterns walk a long stone road across dark country toward a town glowing on the horizon.', '85%') }}
 
             <!-- PART VI -->
             <article class="section fade-in" id="part6">
@@ -344,6 +379,8 @@ eleventyComputed:
 
                 <p>As we speak, bitcoin has a <em>heartbeat</em>; a new block is found approximately every 10 minutes on average. Fiat and gold have no such heartbeat - they are in a sense dead. In some ways bitcoin is alive, kept alive by human incentives but applied to a network that automatically and dispassionately maintains integrity, devoid of human influence, immune from those who would wish it harm. All rent-seekers, statists and gatekeepers can do when they complain about Bitcoin is inadvertently reveal their intentions - to seek control and privilege over the money standard - and that's a good thing; they shine a bright light on their nefarious intent.</p>
 
+                {{ inset('10-heartbeat', 'A lone stone lighthouse on a rock in a dark, calm sea, its amber beam sweeping across the water.', 'A new block, about every ten minutes.') }}
+
                 <h3>The 10x</h3>
 
                 <p>In technology, a new paradigm is typically not just incrementally better but should be ‘10x’ better than anything that came before it. Bitcoin represents the first time technology has been applied to the concept of money, which is surprising. Applying this notion to money is certainly a big idea; the prospect that existing monies could be replaced, completely, with a single, new, global money, forever. The idea of an ideal money, the first money even, is a daunting one, with some seemingly disruptive implications, though many more hidden benefits.</p>
@@ -373,5 +410,7 @@ eleventyComputed:
 
 
     <div class="transition-out-of-reading"></div>
+
+    {{ band('12-last-coin', 'A single gold coin stands upright on a dark wooden table among a scatter of fallen coins.', '60%', 'plate-band--closing') }}
 
     <!-- Footer -->

@@ -51,6 +51,34 @@
             overflow: hidden;
         }
 
+        /* Hero plate (2026-12-22): the exodus image sits behind the title, low in
+           the hero, so the thread of lights runs under the text block. The hero
+           is its own stacking context so the plate (z-index -1) paints over the
+           page background and under the in-flow title. The image is anchored to
+           the hero's bottom edge and pushed 28% of its own height below it, and
+           is masked so its sky fades into the page's dark above and its ground
+           into the dark that starts the transition below. */
+        .hero { isolation: isolate; }
+
+        .hero-plate {
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .hero-plate img {
+            position: absolute;
+            left: 0;
+            bottom: 0;
+            width: 100%;
+            height: auto;
+            transform: translateY(28%);
+            -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 34%, #000 60%, transparent 72%);
+            mask-image: linear-gradient(to bottom, transparent 0%, #000 34%, #000 60%, transparent 72%);
+        }
+
         .hero::before {
             content: '';
             position: absolute;
@@ -372,28 +400,95 @@
             margin-bottom: 0;
         }
 
-        /* Section dividers */
-        .divider {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 1rem;
-            margin: 3.5rem 0;
-            color: rgba(170, 130, 80, 0.3);
+        /* ========================================
+           ESSAY PLATES (2026-12-22) - STYLE_GUIDE 6.60
+           Band: full-bleed dark image at the opening of a Part. The page goes
+           dark, the image comes up out of the dark, and the page returns to
+           parchment: the hero's own black-to-parchment grammar, repeated.
+           Inset: a framed image in the reading column, with a caption.
+           ======================================== */
+        .plate-band {
+            position: relative;
+            left: 50%;
+            width: 100vw;
+            margin: 0 0 2.5rem -50vw;
+            background: var(--dark-bg);
         }
 
-        .divider::before,
-        .divider::after {
+        .plate-band::before,
+        .plate-band::after {
             content: '';
-            flex: 1;
-            height: 1px;
-            background: rgba(170, 130, 80, 0.2);
+            display: block;
+            height: 120px;
+            background: linear-gradient(to bottom, var(--parchment), var(--dark-bg));
         }
 
-        .divider-icon {
-            font-size: 0.9rem;
-            color: var(--amber-dim);
-            opacity: 0.5;
+        .plate-band::after {
+            background: linear-gradient(to bottom, var(--dark-bg), var(--parchment));
+        }
+
+        .plate-band picture {
+            display: block;
+            max-width: 1792px;
+            margin: 0 auto;
+        }
+
+        .plate-band img {
+            display: block;
+            width: 100%;
+            height: auto;
+            aspect-ratio: 21 / 9;
+            object-fit: cover;
+            object-position: 50% var(--plate-focus, 50%);
+            -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 16%, #000 84%, transparent 100%);
+            mask-image: linear-gradient(to bottom, transparent 0%, #000 16%, #000 84%, transparent 100%);
+        }
+
+        /* Wider than the image: fade its sides into the dark as well. */
+        @media (min-width: 1793px) {
+            .plate-band img {
+                -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 16%, #000 84%, transparent 100%), linear-gradient(to right, transparent 0%, #000 8%, #000 92%, transparent 100%);
+                mask-image: linear-gradient(to bottom, transparent 0%, #000 16%, #000 84%, transparent 100%), linear-gradient(to right, transparent 0%, #000 8%, #000 92%, transparent 100%);
+                -webkit-mask-composite: source-in;
+                mask-composite: intersect;
+            }
+        }
+
+        /* Closing plate: sits in the dark after the reading room, so it needs
+           no breakout and no parchment transitions of its own. */
+        .plate-band--closing {
+            left: auto;
+            width: auto;
+            margin: 0;
+        }
+
+        .plate-band--closing::before,
+        .plate-band--closing::after { display: none; }
+
+        .plate-inset {
+            margin: 2.75rem 0;
+        }
+
+        .plate-inset img {
+            display: block;
+            width: 100%;
+            height: auto;
+            aspect-ratio: 16 / 9;
+            background: var(--dark-bg);
+            border: 1px solid rgba(122, 90, 48, 0.55);
+        }
+
+        /* #8a5a12 is the amber that clears 4.5:1 on the parchment (5.2:1);
+           --amber-dim is 2.9:1 there and is not used for text this small. */
+        .plate-inset figcaption {
+            margin-top: 0.8rem;
+            padding-left: 0.9rem;
+            border-left: 2px solid var(--amber);
+            font-family: 'Inter', sans-serif;
+            font-size: 0.78rem;
+            line-height: 1.5;
+            letter-spacing: 0.02em;
+            color: #8a5a12;
         }
 
         .reading-container em { font-style: italic; color: var(--ink); }
@@ -513,6 +608,15 @@
             .pull-quote p { font-size: 1.2rem; }
 
             .footer-nav { gap: 1rem; }
+
+            /* Plates on a phone: the band shows the whole 16:9 frame (a 21:9
+               strip is too thin to read at this width), with shorter
+               transitions. */
+            .plate-band::before,
+            .plate-band::after { height: 72px; }
+            .plate-band img { aspect-ratio: 16 / 9; }
+            .plate-band { margin-bottom: 2rem; }
+            .plate-inset { margin: 2.25rem 0; }
         }
 
         @media (max-width: 480px) {
@@ -522,6 +626,25 @@
             .hero-subtitle { font-size: 1rem; }
             .reading-container p { font-size: 1.02rem; }
             .drop-cap::first-letter { font-size: 2.8rem; }
+        }
+
+        /* Hero plate on narrower screens. The image scales with the viewport's
+           width, the text block does not, so below about 1100px the byline
+           would run into the city. The hero's bottom padding is therefore tied
+           to the width: it is the height of the city above the hero's bottom
+           edge, plus a margin. These come after the blocks above because those
+           set `padding` as a shorthand.
+           18vw  = (72% - 40%) of an image 56.25vw tall  (city top, wide layout)
+           43vw  = (88% - 40%) of an image 1.6 x 56.25vw tall  (phone layout,
+                   where the image is enlarged and anchored left so the city
+                   and the start of the thread stay in view). */
+        @media (max-width: 1100px) {
+            .hero { padding-bottom: calc(18vw + 2rem); }
+        }
+
+        @media (max-width: 600px) {
+            .hero { padding-bottom: calc(43vw + 1.25rem); }
+            .hero-plate img { width: 160%; left: -3%; transform: translateY(12%); }
         }
     
 /* Dropdown nav: structure inherited from canonical-nav-css */

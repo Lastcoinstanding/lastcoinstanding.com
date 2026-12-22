@@ -137,6 +137,9 @@ module.exports = function (eleventyConfig) {
 
   // Videos folder — only enable when present locally (production has it; local test may not)
   eleventyConfig.addPassthroughCopy({ 'videos': 'videos' });
+  // Essay plates (2026-12-22): web-sized images built by scripts/build-essay-plates.py
+  // from image-sources/ (which is NOT copied). First use: /the-bitcoin-migration.
+  eleventyConfig.addPassthroughCopy({ 'images': 'images' });
   // Self-hosted web fonts and their OFL licences; see components/web-fonts.njk
   eleventyConfig.addPassthroughCopy({ 'fonts': 'fonts' });
   // Self-hosted third-party libraries (Chart.js); see base.njk `chartjs`
