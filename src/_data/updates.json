@@ -2,6 +2,13 @@
   {
     "display": "12/26/26",
     "date": "2026-12-26",
+    "page": "/the-strc-mechanism",
+    "badge": false,
+    "summary": "The STRC Mechanism: records December, when STRC closed as low as $87.06 and recovered to $98.76 after $928 million of buybacks, and changes what would re-open the episode, from a price line ($92) to what the support depends on: dividends, the buyback authorization and the reserve."
+  },
+  {
+    "display": "12/26/26",
+    "date": "2026-12-26",
     "page": "/the-bitcoin-floor#the-tripwire",
     "badge": false,
     "summary": "The Bitcoin Floor: the test for a break of the floor was met on 19 December. Every daily close from 19 November to 19 December was more than 10% below the floor. The pages that describe the floor now say so; the other tests on The Power Law were not met."
