@@ -81,7 +81,13 @@
     // STRK 8%, STRD 10%, STRE, convert interest) also gives ≈$1.49B. Replaced
     // the investor briefing's $1.703B (as of 2026-08-23), which predated
     // ~$2.07B of STRC par retired.
-    annualObligationsB: 1.49,
+    // 2026-12-26 (JM): derived down to ≈$1.24B. The Q3 figure is at the Oct 25
+    // floats; from then to Dec 20 the STRC float fell from 83,908,422 to
+    // 63,241,352 shares, $2.067B of par, which at 12% is $0.248B a year less:
+    // 1.49 − 0.248 = 1.242. No other series was repurchased or issued in that
+    // time (weekly 8-Ks). Our derivation, not a figure Strategy has published;
+    // replace it with Strategy's own when the Q4 results give one.
+    annualObligationsB: 1.24,
     buybackLog: [              // append-only, one row per disclosed window (weekly 8-Ks)
       { window: "2026-07-20..26", shares: 288930, usdM: 25.0, avg: 86.52,
         parRetiredM: 28.893, annualDivSavedM: 3.5 },
