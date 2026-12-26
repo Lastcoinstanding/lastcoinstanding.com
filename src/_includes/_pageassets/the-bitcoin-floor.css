@@ -221,6 +221,7 @@ body { background: var(--bg); color: var(--text); }
 .fl-tripwire-crit strong { color: var(--amber); font-weight: 500; }
 .fl-tripwire-why, .fl-tripwire-ceiling { font-family: var(--font-b); font-size: 0.87rem; line-height: 1.75; color: var(--text-dim); margin: 0 0 1.1rem; }
 .fl-tripwire-clar { margin: 1.1rem 0 0; }
+.fl-tripwire-met { margin: 1.1rem 0 0; }
 .fl-tripwire-status { background: var(--bg-card-2); border: 1px solid var(--border); border-radius: 8px; padding: 1rem 1.1rem; margin: 0 0 1.2rem; }
 .fl-tripwire-status-k { font-family: var(--font-b); font-size: 0.62rem; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--text-dim); margin-bottom: 0.45rem; }
 .fl-tripwire-status-v { font-family: var(--font-b); font-size: 0.95rem; line-height: 1.7; color: var(--text); }
