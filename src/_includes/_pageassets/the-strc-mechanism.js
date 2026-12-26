@@ -233,7 +233,8 @@
   // it is shown reserve-implied and verify-badged rather than asserted.
   var STRC_BILL_B = STRC_NOTIONAL_B * RATE;
   // The whole bill (all preferred dividends + debt interest): Strategy's own
-  // published figure (was reserve-implied, $3.75B ÷ 25 months, before 2026-09-30).
+  // published figure through 2026-12-25; derived from it since 2026-12-26 (see
+  // annualObligationsB). (Was reserve-implied, $3.75B ÷ 25 months, before 2026-09-30.)
   var TOTAL_BILL_B = STRC_DATA.annualObligationsB;
   var RESERVE_MONTHS = STRC_DATA.usdReserveB / TOTAL_BILL_B * 12;
 
@@ -458,7 +459,7 @@
       statusField('Constants as of', STRC_DATA.asOf + ' <span class="sb-mini">every figure below is filing-sourced and refreshed monthly (reserve, dividend bill, claim stack, operating cash flow when shown)</span>')
       + statusField('USD reserve', fmtBillions(STRC_DATA.usdReserveB) + ' <span class="sb-mini">≈ ' + RESERVE_MONTHS.toFixed(0) + ' months of all preferred dividends and debt interest; buybacks are funded from USD Cash (' + fmtBillions(STRC_DATA.usdCashB) + '), MSTR sales or bitcoin sales</span>')
       + statusField('STRC dividend bill', fmtBillions(STRC_BILL_B) + '/yr <span class="sb-mini">= ' + STRC_NOTIONAL_B.toFixed(2) + 'B notional × ' + pct2(RATE) + ', computed float × rate</span>')
-      + statusField('Total bill', '~' + fmtBillions(TOTAL_BILL_B) + '/yr <span class="sb-mini">all preferred dividends and debt interest, implied by Strategy&rsquo;s Q3 results (Oct 29, 2026: $5.07B of USD Reserve and USD Cash &asymp; 3.4 years); a bottom-up sum of each series&rsquo; rate at the October 25 floats gives the same; the STRC retired since takes about $0.13B a year off it</span>')
+      + statusField('Total bill', '~' + fmtBillions(TOTAL_BILL_B) + '/yr <span class="sb-mini">all preferred dividends and debt interest; our estimate: the $1.49B implied by Strategy&rsquo;s Q3 results (Oct 29, 2026: $5.07B of USD Reserve and USD Cash &asymp; 3.4 years, at the October 25 floats), less 12% on the $2.07B of STRC par retired from then to December 20</span>')
       + statusField('Senior converts', fmtBillions(SENIOR) + ' <span class="sb-mini">~0.42% avg coupon, 2028–2032, no margin/coverage liquidation triggers</span>')
       + statusField('BTC breakeven ARR', '~' + STRC_DATA.btcBreakevenArrPct.toFixed(1) + '% <span class="sb-verify-badge">verify</span> <span class="sb-mini">company modeling; methodology not independently reproduced</span>'));
     setHTML('sbFuelLog', logRows(STRC_DATA.fuelLog));
@@ -879,7 +880,7 @@
     // Build-time reconciliation notes to the console (honesty, not UI noise).
     if (window.console && console.log) {
       console.log('[strc] notional shares×par=' + STRC_NOTIONAL_B.toFixed(4) + 'B filed=' + STRC_DATA.claimStack.strcNotionalB + 'B gap=$' + (NOTIONAL_GAP_B * 1000).toFixed(1) + 'M');
-      console.log('[strc] STRC bill=' + STRC_BILL_B.toFixed(4) + 'B/yr; published total=' + TOTAL_BILL_B.toFixed(3) + 'B/yr; reserve months=' + RESERVE_MONTHS.toFixed(1));
+      console.log('[strc] STRC bill=' + STRC_BILL_B.toFixed(4) + 'B/yr; total (derived)=' + TOTAL_BILL_B.toFixed(3) + 'B/yr; reserve months=' + RESERVE_MONTHS.toFixed(1));
       var be = breakevens();
       console.log('[strc] breakevens: gross=1x@$' + Math.round(be.gross) + '  standalone/waterfall=1x@$' + Math.round(be.senior));
     }
