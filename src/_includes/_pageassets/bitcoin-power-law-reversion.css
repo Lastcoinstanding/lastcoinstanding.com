@@ -145,9 +145,9 @@ body { background: var(--bg); color: var(--text); font-family: var(--font-b); fo
 .rv-climb-axis { min-height: 0; margin-top: 2px; }
 .rv-climb-axis .rv-climb-track { height: 1.3rem; border-left: 0; border-top: 1px solid var(--border-lt); }
 .rv-climbs.has-open .rv-climb-axis .rv-climb-track::after { display: none; }
-.rv-climb-axis .rv-climb-track span { position: absolute; top: 5px; transform: translateX(-50%); font-size: .62rem; letter-spacing: .08em; text-transform: uppercase; color: var(--text-muted); white-space: nowrap; }
-.rv-climb-axis .rv-climb-track span.is-start { transform: none; }
-.rv-climb-axis .rv-climb-track span.is-end { transform: translateX(-100%); }
+.rv-climb-axis .rv-climb-track > span { position: absolute; top: 5px; transform: translateX(-50%); font-size: .62rem; letter-spacing: .08em; text-transform: uppercase; color: var(--text-muted); white-space: nowrap; }
+.rv-climb-axis .rv-climb-track > span.is-start { transform: none; }
+.rv-climb-axis .rv-climb-track > span.is-end { transform: translateX(-100%); }
 .rv-climbs-read { font-size: .86rem; color: var(--text-dim); line-height: 1.6; margin: .9rem 0 0; }
 .rv-climbs-read strong { color: var(--text-bright); font-weight: 600; }
 
@@ -293,7 +293,7 @@ body { background: var(--bg); color: var(--text); font-family: var(--font-b); fo
   .rv-climb-lbl span { display: block; margin-left: 0; font-size: .66rem; }
   .rv-climb-val { font-size: .7rem; margin-left: .35rem; }
   .rv-climb-track { margin-right: 4.4rem; }
-  .rv-climb-axis .rv-climb-track span:not(.is-start):not(.is-end):nth-child(even) { display: none; }
+  .rv-climb-axis .rv-climb-track > span:not(.is-start):not(.is-end):nth-child(even) { display: none; }
   .rv-table { font-size: .76rem; }
   .rv-table th, .rv-table th.num { letter-spacing: .03em; font-size: .6rem; }
   .rv-table td, .rv-table th { padding: .5rem .3rem; }

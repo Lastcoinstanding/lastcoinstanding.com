@@ -799,7 +799,8 @@
     if (o) h += row(my(o.low.iso), mx(o.m), soFar, took(soFar) + ' so far', 'is-open');
     var axis = '<div class="rv-climb rv-climb-axis" aria-hidden="true"><div class="rv-climb-lbl"></div><div class="rv-climb-track">';
     for (var y = 0; y <= years + 1e-9; y += 0.5) axis += '<span style="left:' + pc(y * YEAR_D) + '"' + (y === 0 ? ' class="is-start"' : y >= years - 1e-9 ? ' class="is-end"' : '') + '>' +
-      (y === 0 ? 'The low' : y === 0.5 ? '6 months' : y === 1 ? '1 year' : y % 1 ? (y * 12) + ' months' : y + ' years') + '</span>';
+      (y === 0 ? '<span class="rv-sm-hide">The </span>low' : y === 0.5 ? '6 months' : y % 1 ? (y * 12) + ' months'
+        : y + ' y<span class="rv-sm-hide">ea</span>r' + (y === 1 ? '' : '<span class="rv-sm-hide">s</span>')) + '</span>';   // "low · 1 yr · 2 yr" on a phone
     axis += '</div></div>';
     box.style.setProperty('--rv-so-far', o ? pc(soFar) : '-10%');
     box.classList.toggle('has-open', !!o);
