@@ -121,6 +121,9 @@ body { background: var(--bg); color: var(--text); font-family: var(--font-b); fo
 .rv-slider-scale span { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; }
 .rv-slider-scale span.is-start { left: 0; transform: none; }
 .rv-slider-scale span.is-end { right: 0; left: auto; transform: none; }
+.rv-low-line { font-size: .8rem; color: var(--text-muted); line-height: 1.6; margin: .75rem 0 0; }
+.rv-low-line[hidden] { display: none; }
+.rv-low-line strong { color: var(--text-dim); font-weight: 600; }
 
 .rv-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .9rem; margin: 0 0 .7rem; }
 .rv-cell { text-align: center; padding: .7rem .9rem .75rem; background: rgba(255,255,255,.015); border: 1px solid var(--border-lt); border-radius: 10px; }
