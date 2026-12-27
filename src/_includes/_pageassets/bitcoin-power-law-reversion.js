@@ -35,15 +35,17 @@
    not a forecast. Page-local for now; extract it (SITE_GUIDE §55) if
    a second page needs the same decision.
 
-   TWO CLOCKS, ONE PRICE (JM, 2026-12-27). Every return is measured
+   TWO CLOCKS, KEPT APART (JM, 2026-12-27). Every return is measured
    from today's price: the low cannot be bought after the fact, and it
-   is only the low until a lower close replaces it. But each past climb
-   is measured from its lowest close, so while price is in an open
-   stretch under DEEP the slider's ticks, the table's last column and
-   the line under the slider count each past climb's length from THIS
-   stretch's lowest close so far (lowClock), not from today. At a
-   supplied position, or outside such a stretch, they fall back to a
-   wait from today.
+   is only the low until a lower close replaces it. Each past climb is
+   measured from its lowest close. The two do not share a control: the
+   explorer (cards, slider, charts) is from today only, and the record
+   section is from the lows only, with the current stretch drawn on
+   that same clock (the climbs chart, and the table's last column,
+   which counts each past climb's length from THIS stretch's lowest
+   close so far: lowClock). The slider carried ticks for the past
+   climbs until this date; they read as a comparison of two clocks on
+   one control and were removed.
 
    Position-dependent strings are enumerated (STYLE_GUIDE §12): below
    the floor, at it, below trend, at trend (D-or-P's shared 0.95-1.05
@@ -318,21 +320,21 @@
     renderEq(r, sd);
     setText('rvKicker', hypothetical() ? 'From a supplied position · choose the date' : 'From today’s price · choose the date');
     renderLowLine();
-    var mk = $('rvMarks');
-    if (mk) [].forEach.call(mk.children, function (b) { b.classList.toggle('is-on', +b.getAttribute('data-mo') === S.months); });
 
     updatePaths(); updateTrade(); renderDates(); syncUrl();
   }
 
-  // Which clock: the line under the slider names the price every figure is
-  // measured from, and the low the ticks are counted from (JM, 2026-12-27).
+  // The line under the slider says which clock the explorer is on, and points
+  // to the record for the other one (JM, 2026-12-27).
   function renderLowLine() {
-    var el = $('rvLowLine'), k = lowClock(); if (!el) return;
-    el.hidden = !k; if (!k) { el.innerHTML = ''; return; }
-    var after = k.days + S.months * MONTH_D;
-    el.innerHTML = 'Every figure here is measured from <strong>today&rsquo;s price</strong>, not from the low. ' +
-      'This stretch&rsquo;s lowest close so far was <strong>' + usd(k.low.close) + ' on ' + mdy(k.low.iso) + '</strong> (' + mx(k.m) + ' the trend), ' + daysAgo(k.ago) +
-      '. Your date is ' + horizonWords(S.months) + ' from today and ' + took(after) + ' after that low. A close further below the trend would replace it, and the count would start again.';
+    var el = $('rvLowLine'); if (!el) return;
+    var sd = side(mult()), from = hypothetical() ? 'the position you supplied' : 'today&rsquo;s price';
+    var link = sd === 'below' ? (R && R.open && !hypothetical()
+        ? 'How long past climbs took from their lows, and where this one stands'
+        : 'How long past climbs took from their lows')
+      : sd === 'above' ? 'How long past falls took from their peaks' : 'How long past reversions took';
+    el.innerHTML = 'Every figure here is measured from <strong>' + from + '</strong>' + (sd === 'below' ? ', not from the low' : sd === 'above' ? ', not from the peak' : '') +
+      '. <a href="#the-record">' + link + ' &darr;</a>';
   }
 
   // The return, as the product it is: the trend's own rise times the gap
@@ -356,78 +358,9 @@
     el.innerHTML = h + '<p class="rv-eq-note">' + note + '</p>';
   }
 
-  // ── The record on the slider: one tick per past climb back (JM #15) ──
-  // Each climb's length, from its lowest close, placed on the return-date
-  // slider. In an open deep stretch the length is counted from this stretch's
-  // lowest close so far (lowClock), so the tick is the date a climb as long
-  // would end; otherwise it is that wait from today. Climbs that end before
-  // the slider's floor are named in the caption, not pinned to its edge.
   function yearsList(list, at) {
     var y = list.map(function (o) { return at(o).iso.slice(0, 4); });
     return y.length < 2 ? y.join('') : y.slice(0, -1).join(', ') + ' and ' + y[y.length - 1];
-  }
-  function layoutMarkRows(box) {
-    var els = [].slice.call(box.children);
-    els.forEach(function (el) { el.classList.remove('is-row1', 'is-row2'); });
-    els.sort(function (a, b) { return a.querySelector('.rv-mark-lbl').getBoundingClientRect().left - b.querySelector('.rv-mark-lbl').getBoundingClientRect().left; });
-    var rowRight = [], most = 0;
-    els.forEach(function (el) {
-      var r = el.querySelector('.rv-mark-lbl').getBoundingClientRect(), row = 0;
-      if (!r.width) return;
-      while (row < rowRight.length && r.left <= rowRight[row] + 4) row++;
-      rowRight[row] = r.right; most = Math.max(most, Math.min(row, 2));
-      if (row === 1) el.classList.add('is-row1'); else if (row >= 2) el.classList.add('is-row2');
-    });
-    box.classList.toggle('rows-2', most === 1); box.classList.toggle('rows-3', most === 2);
-  }
-  // Below the trend the ticks are the climbs back from deep lows; above it, the falls
-  // back from spikes; at the trend neither direction is the one ahead, so none show.
-  function markSource() {
-    var sd = side(mult());
-    if (sd === 'below' && R) return { list: R.done, at: function (o) { return o.low; }, word: 'low', key: 'Past climbs back to the trend',
-      lead: 'Each tick is a past climb from a low under ' + DEEP + '&times; the trend back to it' };
-    if (sd === 'above' && SP) return { list: SP.done, at: function (o) { return o.peak; }, word: 'peak', key: 'Past falls back to the trend',
-      lead: 'Each tick is a past fall from a spike over ' + SPIKE + '&times; the trend back to it' };
-    return null;
-  }
-  function renderMarks() {
-    var box = $('rvMarks'), key = $('rvMarksKey'), tip = $('rvMarksTip'), src = markSource(); if (!box) return;
-    box.innerHTML = '';
-    if (!src) { if (key) key.hidden = true; layoutMarkRows(box); return; }
-    var k = src.word === 'low' ? lowClock() : null;
-    function left(o) { return waitLeft(o, k); }
-    var inR = [], under = [], over = [], passed = [];
-    src.list.forEach(function (o) { var w = left(o); (w <= 0 ? passed : w < MIN_M ? under : w > MAX_M ? over : inR).push(o); });
-    inR.slice().sort(function (a, b) { return a.months - b.months; }).forEach(function (o) {
-      var frac = (left(o) - MIN_M) / (MAX_M - MIN_M), mo = Math.max(MIN_M, Math.min(MAX_M, Math.round(left(o))));
-      var b = document.createElement('button');
-      b.type = 'button'; b.className = 'rv-mark' + (mo === S.months ? ' is-on' : '');
-      b.style.left = 'calc(8px + ' + frac.toFixed(4) + ' * (100% - 16px))';
-      b.setAttribute('data-mo', mo);
-      b.title = 'From the ' + my(src.at(o).iso) + ' ' + src.word + ': ' + took(o.days) + ' back to the trend' +
-        (k ? '. As long from this stretch’s low: ' + monYear(k.low.day + o.days) : '');
-      b.setAttribute('aria-label', b.title + (k ? '. Choose that date.' : '. Choose that wait from today.'));
-      b.innerHTML = '<span class="rv-mark-tick" aria-hidden="true"></span><span class="rv-mark-lbl" aria-hidden="true">' + src.at(o).iso.slice(0, 4) + '</span>';
-      b.addEventListener('click', function () { setMonths(mo); });
-      box.appendChild(b);
-    });
-    layoutMarkRows(box);
-    if (key) key.hidden = !inR.length;
-    setText('rvMarksKeyLabel', src.key);
-    if (!tip) return;
-    var t = src.lead + (k ? ', counted from this stretch&rsquo;s lowest close so far (' + mdy(k.low.iso) + '), so a tick is the date a climb as long would end'
-                          : ', placed at its length as a wait from today') +
-      (inR.length ? ': ' + inR.slice().sort(function (a, b) { return a.months - b.months; }).map(function (o) { return src.at(o).iso.slice(0, 4) + ', ' + took(o.days); }).join('; ') : '') + '.';
-    if (k) {
-      if (under.length) t += ' A climb as long as ' + yearsList(under, src.at) + ' would end within six months, sooner than this slider goes.';
-      if (passed.length) t += ' This stretch has already gone longer from its low than ' + yearsList(passed, src.at) + '.';
-      if (over.length) t += ' A climb as long as ' + yearsList(over, src.at) + ' would end more than six years out.';
-      t += ' If a later close is further below the trend, the count starts again from it.';
-    } else {
-      if (under.length) t += ' ' + yearsList(under, src.at) + ' took under six months, quicker than this slider goes.';
-      if (over.length) t += ' ' + yearsList(over, src.at) + ' took longer than six years.';
-    }
-    tip.innerHTML = t + (k ? ' Choose a tick to try that date.' : ' Choose a tick to try that wait.');
   }
 
   // ── Copy that depends on where price is (STYLE_GUIDE §12) ──
@@ -845,7 +778,45 @@
         '<td class="num">' + usd(r.stay) + '<span class="rv-sub">' + (r.stayAnn != null ? pctS(r.stayAnn) + ' a year' : pctS(r.stayTotal) + ' in total') + '</span></td></tr>';
     }).join('');
   }
+  // ── The climbs, each from its own low (JM, 2026-12-27) ──
+  // One bar per stretch under DEEP, as long as its climb from the lowest close
+  // back to the trend; the open stretch is the last bar, as long as it has run
+  // so far, and a line carries that length across every row. Nothing here is
+  // measured from today's price.
+  function renderClimbs() {
+    var box = $('rvClimbs'), read = $('rvClimbsRead'); if (!box || !R) return;
+    var D = R.done.slice().sort(function (a, b) { return a.low.day - b.low.day; }), o = R.open;
+    var soFar = o ? Math.max(0, TODAY_DAYS - o.low.day) + 1 : 0;     // between the two calendar dates, as the page prints them
+    var maxD = 0; D.forEach(function (c) { maxD = Math.max(maxD, c.days); }); maxD = Math.max(maxD, soFar);
+    if (!maxD) { box.innerHTML = ''; if (read) read.textContent = ''; return; }
+    var years = Math.max(1, Math.ceil(maxD / YEAR_D * 2) / 2), span = years * YEAR_D;
+    function pc(d) { return (d / span * 100).toFixed(2) + '%'; }
+    function row(lbl, sub, days, text, cls) {
+      return '<div class="rv-climb' + (cls ? ' ' + cls : '') + '" role="listitem"><div class="rv-climb-lbl">' + lbl + '<span>' + sub + '</span></div>' +
+        '<div class="rv-climb-track"><span class="rv-climb-bar" style="width:' + pc(days) + '"></span><span class="rv-climb-val" style="left:' + pc(days) + '">' + text + '</span></div></div>';
+    }
+    var h = D.map(function (c) { return row(my(c.low.iso), mx(c.m), c.days, took(c.days)); }).join('');
+    if (o) h += row(my(o.low.iso), mx(o.m), soFar, took(soFar) + ' so far', 'is-open');
+    var axis = '<div class="rv-climb rv-climb-axis" aria-hidden="true"><div class="rv-climb-lbl"></div><div class="rv-climb-track">';
+    for (var y = 0; y <= years + 1e-9; y += 0.5) axis += '<span style="left:' + pc(y * YEAR_D) + '"' + (y === 0 ? ' class="is-start"' : y >= years - 1e-9 ? ' class="is-end"' : '') + '>' +
+      (y === 0 ? 'The low' : y === 0.5 ? '6 months' : y === 1 ? '1 year' : y % 1 ? (y * 12) + ' months' : y + ' years') + '</span>';
+    axis += '</div></div>';
+    box.style.setProperty('--rv-so-far', o ? pc(soFar) : '-10%');
+    box.classList.toggle('has-open', !!o);
+    box.innerHTML = h + axis;
+    if (!read) return;
+    var byDays = D.slice().sort(function (a, b) { return a.days - b.days; }), n = D.length, t = '';
+    if (o) {
+      var gone = byDays.filter(function (c) { return c.days <= soFar; });
+      t = '<strong>This stretch: ' + took(soFar) + ' since its lowest close so far</strong>, ' + usd(o.low.close) + ' on ' + mdy(o.low.iso) + ' (' + mx(o.m) + ' the trend).';
+      if (n) t += ' The ' + word(n) + ' that ended took ' + took(byDays[0].days) + ' to ' + took(byDays[n - 1].days) + ' from theirs' +
+        (gone.length ? '; this one has already run longer than ' + (gone.length === n ? 'all of them' : yearsList(gone, function (c) { return c.low; })) : '') + '.';
+      t += ' A close further below the trend would become the new low, and this bar would start again.';
+    } else if (n) t = 'The ' + word(n) + ' climbs on record took ' + took(byDays[0].days) + ' to ' + took(byDays[n - 1].days) + ' from their lows. No stretch under ' + DEEP + '&times; the trend is open now.';
+    read.innerHTML = t;
+  }
   function renderRecord() {
+    renderClimbs();
     var body = $('rvRecordBody'); if (!body || !R) return;
     var p = price(), last = S.rows[S.rows.length - 1], k = lowClock();
     setText('rvSameHead', k ? 'As long from this low' : 'The same wait from today');
@@ -1049,8 +1020,8 @@
     else t = 'The latest daily closes did not load; the record runs through ' + mdy(last.iso) + '.';
     setHtml('rvClosesSource', t);
   }
-  function renderRecordAll() { R = record(S.rows); SP = spikes(S.rows); renderRecord(); renderSpikes(); renderShare(); renderMarks(); renderLowLine(); renderTradeRead(); renderClosesSource(); updatePaths(); updateTrade(); }
-  function renderAll() { renderPosition(); renderStatus(); renderExplorer(); renderTradeRead(); renderRecord(); renderSpikes(); renderNever(); renderMarks(); }
+  function renderRecordAll() { R = record(S.rows); SP = spikes(S.rows); renderRecord(); renderSpikes(); renderShare(); renderLowLine(); renderTradeRead(); renderClosesSource(); updatePaths(); updateTrade(); }
+  function renderAll() { renderPosition(); renderStatus(); renderExplorer(); renderTradeRead(); renderRecord(); renderSpikes(); renderNever(); }
 
   function wire() {
     var sl = $('rvSlider');
@@ -1058,7 +1029,6 @@
       sl.min = MIN_M; sl.max = MAX_M; sl.value = S.months;
       sl.addEventListener('input', function () { S.months = parseInt(this.value, 10); renderExplorer(); });
     }
-    var rt; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { var b = $('rvMarks'); if (b) layoutMarkRows(b); }, 120); });
   }
   function init() {
     readUrl(); wire();
