@@ -35,6 +35,16 @@
    not a forecast. Page-local for now; extract it (SITE_GUIDE §55) if
    a second page needs the same decision.
 
+   TWO CLOCKS, ONE PRICE (JM, 2026-12-27). Every return is measured
+   from today's price: the low cannot be bought after the fact, and it
+   is only the low until a lower close replaces it. But each past climb
+   is measured from its lowest close, so while price is in an open
+   stretch under DEEP the slider's ticks, the table's last column and
+   the line under the slider count each past climb's length from THIS
+   stretch's lowest close so far (lowClock), not from today. At a
+   supplied position, or outside such a stretch, they fall back to a
+   wait from today.
+
    Position-dependent strings are enumerated (STYLE_GUIDE §12): below
    the floor, at it, below trend, at trend (D-or-P's shared 0.95-1.05
    band, read from ReversionDurations), above trend. Static copy beside
@@ -222,6 +232,20 @@
     return { share: n ? a / n : NaN, n: n, median: med };
   }
 
+  // The second clock: days since the current stretch's lowest close so far.
+  // Only at the market price, below the trend, in an open stretch under DEEP;
+  // null otherwise, and every caller falls back to a wait from today.
+  function lowClock() {
+    if (hypothetical() || !R || !R.open || side(mult()) !== 'below') return null;
+    var days = Math.max(0, TODAY_DAYS - R.open.low.day);
+    // A row's day is the END of its UTC date, so `days` counts from the close itself; `ago` is the
+    // count between the two calendar dates, which is what a reader checks against the date printed.
+    return { low: R.open.low, m: R.open.m, days: days, months: days / MONTH_D, ago: days + 1 };
+  }
+  // Months from today until a past climb's length has run, on the clock in use.
+  function waitLeft(o, k) { return k ? o.months - k.months : o.months; }
+  function daysAgo(d) { return d < 1 ? 'today' : d < 2 ? '1 day ago' : took(d) + ' ago'; }
+
   // ════════ WHERE BITCOIN IS NOW ════════
   function renderStatus() {
     var p = price(), t = trendNow(), m = p / t, st = stateOf(m), live = !hypothetical() && todayPriceIsLive(S.liveSource);
@@ -292,10 +316,23 @@
       ? pctS(r.stayTotal) + ' in total'
       : pctS(r.stayTotal) + ' &middot; <strong>' + pctS(r.stayAnn) + ' a year</strong>'));
     renderEq(r, sd);
+    setText('rvKicker', hypothetical() ? 'From a supplied position · choose the date' : 'From today’s price · choose the date');
+    renderLowLine();
     var mk = $('rvMarks');
     if (mk) [].forEach.call(mk.children, function (b) { b.classList.toggle('is-on', +b.getAttribute('data-mo') === S.months); });
 
     updatePaths(); updateTrade(); renderDates(); syncUrl();
+  }
+
+  // Which clock: the line under the slider names the price every figure is
+  // measured from, and the low the ticks are counted from (JM, 2026-12-27).
+  function renderLowLine() {
+    var el = $('rvLowLine'), k = lowClock(); if (!el) return;
+    el.hidden = !k; if (!k) { el.innerHTML = ''; return; }
+    var after = k.days + S.months * MONTH_D;
+    el.innerHTML = 'Every figure here is measured from <strong>today&rsquo;s price</strong>, not from the low. ' +
+      'This stretch&rsquo;s lowest close so far was <strong>' + usd(k.low.close) + ' on ' + mdy(k.low.iso) + '</strong> (' + mx(k.m) + ' the trend), ' + daysAgo(k.ago) +
+      '. Your date is ' + horizonWords(S.months) + ' from today and ' + took(after) + ' after that low. A close further below the trend would replace it, and the count would start again.';
   }
 
   // The return, as the product it is: the trend's own rise times the gap
@@ -321,8 +358,10 @@
 
   // ── The record on the slider: one tick per past climb back (JM #15) ──
   // Each climb's length, from its lowest close, placed on the return-date
-  // slider; choosing one sets that wait from today. Climbs shorter than the
-  // slider's floor are named in the caption, not pinned to its edge.
+  // slider. In an open deep stretch the length is counted from this stretch's
+  // lowest close so far (lowClock), so the tick is the date a climb as long
+  // would end; otherwise it is that wait from today. Climbs that end before
+  // the slider's floor are named in the caption, not pinned to its edge.
   function yearsList(list, at) {
     var y = list.map(function (o) { return at(o).iso.slice(0, 4); });
     return y.length < 2 ? y.join('') : y.slice(0, -1).join(', ') + ' and ' + y[y.length - 1];
@@ -355,16 +394,19 @@
     var box = $('rvMarks'), key = $('rvMarksKey'), tip = $('rvMarksTip'), src = markSource(); if (!box) return;
     box.innerHTML = '';
     if (!src) { if (key) key.hidden = true; layoutMarkRows(box); return; }
-    var inR = [], under = [], over = [];
-    src.list.forEach(function (o) { (o.months < MIN_M ? under : o.months > MAX_M ? over : inR).push(o); });
+    var k = src.word === 'low' ? lowClock() : null;
+    function left(o) { return waitLeft(o, k); }
+    var inR = [], under = [], over = [], passed = [];
+    src.list.forEach(function (o) { var w = left(o); (w <= 0 ? passed : w < MIN_M ? under : w > MAX_M ? over : inR).push(o); });
     inR.slice().sort(function (a, b) { return a.months - b.months; }).forEach(function (o) {
-      var frac = (o.months - MIN_M) / (MAX_M - MIN_M), mo = Math.max(MIN_M, Math.min(MAX_M, Math.round(o.months)));
+      var frac = (left(o) - MIN_M) / (MAX_M - MIN_M), mo = Math.max(MIN_M, Math.min(MAX_M, Math.round(left(o))));
       var b = document.createElement('button');
       b.type = 'button'; b.className = 'rv-mark' + (mo === S.months ? ' is-on' : '');
       b.style.left = 'calc(8px + ' + frac.toFixed(4) + ' * (100% - 16px))';
       b.setAttribute('data-mo', mo);
-      b.title = 'From the ' + my(src.at(o).iso) + ' ' + src.word + ': ' + took(o.days) + ' back to the trend';
-      b.setAttribute('aria-label', b.title + '. Choose that wait from today.');
+      b.title = 'From the ' + my(src.at(o).iso) + ' ' + src.word + ': ' + took(o.days) + ' back to the trend' +
+        (k ? '. As long from this stretch’s low: ' + monYear(k.low.day + o.days) : '');
+      b.setAttribute('aria-label', b.title + (k ? '. Choose that date.' : '. Choose that wait from today.'));
       b.innerHTML = '<span class="rv-mark-tick" aria-hidden="true"></span><span class="rv-mark-lbl" aria-hidden="true">' + src.at(o).iso.slice(0, 4) + '</span>';
       b.addEventListener('click', function () { setMonths(mo); });
       box.appendChild(b);
@@ -373,11 +415,19 @@
     if (key) key.hidden = !inR.length;
     setText('rvMarksKeyLabel', src.key);
     if (!tip) return;
-    var t = src.lead + ', placed at its length as a wait from today' +
+    var t = src.lead + (k ? ', counted from this stretch&rsquo;s lowest close so far (' + mdy(k.low.iso) + '), so a tick is the date a climb as long would end'
+                          : ', placed at its length as a wait from today') +
       (inR.length ? ': ' + inR.slice().sort(function (a, b) { return a.months - b.months; }).map(function (o) { return src.at(o).iso.slice(0, 4) + ', ' + took(o.days); }).join('; ') : '') + '.';
-    if (under.length) t += ' ' + yearsList(under, src.at) + ' took under six months, quicker than this slider goes.';
-    if (over.length) t += ' ' + yearsList(over, src.at) + ' took longer than six years.';
-    tip.innerHTML = t + ' Choose a tick to try that wait.';
+    if (k) {
+      if (under.length) t += ' A climb as long as ' + yearsList(under, src.at) + ' would end within six months, sooner than this slider goes.';
+      if (passed.length) t += ' This stretch has already gone longer from its low than ' + yearsList(passed, src.at) + '.';
+      if (over.length) t += ' A climb as long as ' + yearsList(over, src.at) + ' would end more than six years out.';
+      t += ' If a later close is further below the trend, the count starts again from it.';
+    } else {
+      if (under.length) t += ' ' + yearsList(under, src.at) + ' took under six months, quicker than this slider goes.';
+      if (over.length) t += ' ' + yearsList(over, src.at) + ' took longer than six years.';
+    }
+    tip.innerHTML = t + (k ? ' Choose a tick to try that date.' : ' Choose a tick to try that wait.');
   }
 
   // ── Copy that depends on where price is (STYLE_GUIDE §12) ──
@@ -387,7 +437,7 @@
   function renderPosition() {
     var sd = side(mult()), st = $('rvStandfirst'), tip = $('rvStayTip'), cap = $('rvPathsCaption');
     if (!FROM_BELOW) FROM_BELOW = { st: st && st.innerHTML, tip: tip && tip.innerHTML, cap: cap && cap.innerHTML };
-    var pathsTail = ' Log scale: a steady yearly rate is a straight line, and a steeper line is a higher rate. Each faint line runs from today&rsquo;s price to the trend at the end of one year, two, and so on to six; the dashed one ends at your date. Real paths are never straight: these show where a return by each date would land, not the way there. Red dots: the lowest close of each stretch under 0.6&times; the trend since 2022; blue: the first close back at the trend after one.';
+    var pathsTail = ' Log scale: a steady yearly rate is a straight line, and a steeper line is a higher rate. Each faint line runs from today&rsquo;s price to the trend at the end of one year, two, and so on to six; the dashed one ends at your date. The paths start at today&rsquo;s price, not at the low. Real paths are never straight: these show where a return by each date would land, not the way there. Red dots: the lowest close of each stretch under 0.6&times; the trend since 2022, the latest being this stretch&rsquo;s so far; blue: the first close back at the trend after one.';
     var T;
     if (sd === 'above') T = {
       st: 'Above bitcoin&rsquo;s Power Law trend, a return to it is a cost rather than a gain: sooner, as a fall; later, as a rise slower than the trend&rsquo;s own, because the trend keeps rising toward the price. Choose a date to see both, how long past spikes took to come back, and the case where the premium never closes.',
@@ -797,11 +847,14 @@
   }
   function renderRecord() {
     var body = $('rvRecordBody'); if (!body || !R) return;
-    var p = price(), last = S.rows[S.rows.length - 1];
+    var p = price(), last = S.rows[S.rows.length - 1], k = lowClock();
+    setText('rvSameHead', k ? 'As long from this low' : 'The same wait from today');
     var html = R.done.map(function (o) {
-      var rr = RW.read(o.months, p);
+      var w = waitLeft(o, k), rr = w > 0 ? RW.read(w, p) : null;
       var climb = '<strong>' + pctS(o.gain) + '</strong>' + (o.ann != null ? '<span class="rv-sub">' + pctS(o.ann) + ' a year</span>' : '<span class="rv-sub">in total</span>');
-      var same = '<strong>' + usd(rr.trendPrice) + '</strong><span class="rv-sub">by ' + monYear(rr.day) + ', ' + (rr.annualised_ok ? pctS(rr.annualised / 100) + ' a year' : pctS(rr.total / 100) + ' in total') + '</span>';
+      var same = rr
+        ? '<strong>' + usd(rr.trendPrice) + '</strong><span class="rv-sub">by ' + monYear(rr.day) + ', ' + (rr.annualised_ok ? pctS(rr.annualised / 100) + ' a year' : pctS(rr.total / 100) + ' in total') + (k ? ' from today&rsquo;s price' : '') + '</span>'
+        : '<span class="rv-dim">Already longer</span><span class="rv-sub">' + took(o.days) + ' from this low passed in ' + monYear(k.low.day + o.days) + '</span>';
       return '<tr><td>' + my(o.low.iso) + '<span class="rv-sub">' + mx(o.m) + ' · ' + usd(o.low.close) + '</span></td>' +
         '<td class="num">' + took(o.days) + '<span class="rv-sub">to ' + my(o.back.iso) + '</span></td><td class="num">' + climb + '</td><td class="num">' + same + '</td></tr>';
     }).join('');
@@ -826,7 +879,7 @@
       took(byDays[0].days) + ' (' + byDays[0].low.iso.slice(0, 4) + ') to ' + took(byDays[n - 1].days) + ' (' + byDays[n - 1].low.iso.slice(0, 4) + '), and gained from ' +
       pctS(Math.min.apply(null, gains)) + ' to ' + pctS(Math.max.apply(null, gains)) + '.';
     if (n >= 4) {
-      var k = 2, deepest = byDepth.slice(0, k), rest = byDepth.slice(k);
+      var nDeep = 2, deepest = byDepth.slice(0, nDeep), rest = byDepth.slice(nDeep);
       var deepMin = Math.min.apply(null, deepest.map(function (o) { return o.days; })), restMax = Math.max.apply(null, rest.map(function (o) { return o.days; }));
       t += deepMin > restMax
         ? ' The two deepest lows, ' + deepest.map(function (o) { return o.low.iso.slice(0, 4) + ' (' + mx(o.m) + ')'; }).join(' and ') + ', took the longest.'
@@ -842,9 +895,22 @@
         ? ': deeper than any low in this record, so the record has no climb back from this depth.'
         : '; ' + word(deeper.length) + ' of the lows in the record went deeper (' + deeper.map(function (o) { return o.low.iso.slice(0, 4) + ', ' + mx(o.m); }).join('; ') + ').';
     }
-    var lo = byDays[0], hi = byDays[n - 1], rlo = RW.read(lo.months, p), rhi = RW.read(hi.months, p);
-    t2 += (t2 ? ' ' : '') + 'Waits as long as the ones on record would put a return to the trend between ' + monYear(rlo.day) + ' and ' + monYear(rhi.day) + ', at ' +
-      usd(rlo.trendPrice) + ' to ' + usd(rhi.trendPrice) + ' a bitcoin.';
+    var lo = byDays[0], hi = byDays[n - 1];
+    if (k) {
+      // Counted from this stretch's low, as each past climb is; the ones it has already outlasted are named.
+      var ahead = byDays.filter(function (o) { return waitLeft(o, k) > 0; }), gone = byDays.filter(function (o) { return waitLeft(o, k) <= 0; });
+      if (gone.length) t2 += ' That close was ' + daysAgo(k.ago) + ', already longer than ' + (gone.length === n ? 'every climb on record' : 'the climb' + (gone.length > 1 ? 's' : '') + ' from ' + yearsList(gone, function (o) { return o.low; })) + '.';
+      if (ahead.length) {
+        var a0 = RW.read(waitLeft(ahead[0], k), p), a1 = RW.read(waitLeft(ahead[ahead.length - 1], k), p);
+        t2 += ' Counted from that low, ' + (ahead.length === 1 ? 'a climb as long as the one still ahead would end in ' + monYear(a0.day) + ', with the trend at ' + usd(a0.trendPrice) + ' a bitcoin.'
+          : 'climbs as long as the ' + (gone.length ? 'others' : 'ones') + ' on record would end between ' + monYear(a0.day) + ' and ' + monYear(a1.day) + ', with the trend at ' + usd(a0.trendPrice) + ' to ' + usd(a1.trendPrice) + ' a bitcoin.');
+      }
+      t2 += ' A close further below the trend would move that low, and these dates with it.';
+    } else {
+      var rlo = RW.read(lo.months, p), rhi = RW.read(hi.months, p);
+      t2 += (t2 ? ' ' : '') + 'Waits as long as the ones on record would put a return to the trend between ' + monYear(rlo.day) + ' and ' + monYear(rhi.day) + ', at ' +
+        usd(rlo.trendPrice) + ' to ' + usd(rhi.trendPrice) + ' a bitcoin.';
+    }
     // The same wait now pays less than it did, where a past climb ran a year or more.
     var yrs = D.filter(function (o) { return o.ann != null; });
     if (yrs.length) {
@@ -955,6 +1021,9 @@
         near(r.ann, Math.pow(plPrice(TODAY_DAYS + mo * MONTH_D) / p, 12 / mo) - 1, 1e-9, 'rate at ' + mo);
       } else if (r.ann !== null || r.stayAnn !== null) errs.push('a rate under a year at ' + mo);
     }
+    // The low clock: a tick's date is this stretch's low plus the past climb's length, whichever way it is reached.
+    var kq = lowClock();
+    if (kq) R.done.forEach(function (o) { near(TODAY_DAYS + waitLeft(o, kq) * MONTH_D, kq.low.day + o.days, 1e-6, 'low clock for ' + o.low.iso); });
     if (errs.length) console.error('[rv-qa] FAIL — ' + errs.join('; '));
     else console.log('[rv-qa] pass — stored closes ' + BTC_DAILY_HISTORY.start + '–' + BTC_DAILY_HISTORY.through + ': ' + Rq.done.length + ' climbs back from under ' + DEEP +
       '× trend (2015: ' + Math.round(s15.days) + ' days, 2022: ' + Math.round(s22.days) + ' days), open low ' + Rq.open.low.iso + '; ' + SPq.done.length + ' falls back from over ' + SPIKE + '× (2017: ' + Math.round(k17.days) + ' days, 2021: ' + Math.round(k21.days) + ' days); share at or above since 2011 ' + shareAbove(rows, SHARE_FROM).share.toFixed(5) +
@@ -964,7 +1033,8 @@
   window.rvQA = function () {
     var r = readAt(S.months);
     return { price: price(), source: hypothetical() ? 'hypothetical' : S.liveSource, provider: S.provider, trend: trendNow(), multiple: mult(), state: stateOf(mult()),
-      months: S.months, read: r, closes: S.closes, closesProvider: S.closesProvider, through: S.rows[S.rows.length - 1].iso,
+      months: S.months, read: r, lowClock: (function (k) { return k && { low: k.low.iso, close: k.low.close, days: k.days,
+        ticks: R.done.map(function (o) { return { low: o.low.iso, left: +waitLeft(o, k).toFixed(3), ends: mdyDay(Math.round(k.low.day + o.days)) }; }) }; })(lowClock()), closes: S.closes, closesProvider: S.closesProvider, through: S.rows[S.rows.length - 1].iso,
       record: R && { done: R.done.map(function (o) { return { low: o.low.iso, m: +o.m.toFixed(4), back: o.back.iso, days: Math.round(o.days), gain: +o.gain.toFixed(4), ann: o.ann }; }),
         open: R.open && { low: R.open.low.iso, m: +R.open.m.toFixed(4), since: R.open.start.iso } },
       spikes: SP && { done: SP.done.map(function (o) { return { peak: o.peak.iso, m: +o.m.toFixed(3), back: o.back.iso, days: Math.round(o.days), gain: +o.gain.toFixed(4) }; }), open: SP.open && SP.open.peak.iso },
@@ -979,7 +1049,7 @@
     else t = 'The latest daily closes did not load; the record runs through ' + mdy(last.iso) + '.';
     setHtml('rvClosesSource', t);
   }
-  function renderRecordAll() { R = record(S.rows); SP = spikes(S.rows); renderRecord(); renderSpikes(); renderShare(); renderMarks(); renderTradeRead(); renderClosesSource(); updatePaths(); updateTrade(); }
+  function renderRecordAll() { R = record(S.rows); SP = spikes(S.rows); renderRecord(); renderSpikes(); renderShare(); renderMarks(); renderLowLine(); renderTradeRead(); renderClosesSource(); updatePaths(); updateTrade(); }
   function renderAll() { renderPosition(); renderStatus(); renderExplorer(); renderTradeRead(); renderRecord(); renderSpikes(); renderNever(); renderMarks(); }
 
   function wire() {

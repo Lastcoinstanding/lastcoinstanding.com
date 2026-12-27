@@ -68,7 +68,7 @@ eleventyComputed:
 
   <!-- THE EXPLORER: the numbers, the one control, and its chart in one view -->
   <section class="rv-explore" id="explore" aria-label="Choose the date bitcoin is back at its trend">
-    <div class="rv-kicker">Choose the date</div>
+    <div class="rv-kicker" id="rvKicker">From today&rsquo;s price &middot; choose the date</div>
     <h2 class="rv-explore-title" id="rvTitle">If bitcoin is back at its trend by&hellip;</h2>
     <div class="rv-pair">
       <div class="rv-cell rv-cell-primary">
@@ -91,9 +91,10 @@ eleventyComputed:
       <input type="range" id="rvSlider" class="rv-range" min="6" max="72" step="1" value="36">
       <div class="rv-marks" id="rvMarks" aria-label="How long past reversions took"></div>
       <div class="rv-slider-scale" aria-hidden="true"><span class="is-start">6 months</span><span style="left:calc(8px + 0.4545 * (100% - 16px))">3 years</span><span class="is-end">6 years</span></div>
+      <p class="rv-low-line" id="rvLowLine" aria-live="polite" hidden></p>
     </div>
     <div class="rv-chart-wrapper" data-chart-copy data-chart-title="Bitcoin's paths back to its Power Law trend" data-chart-heading="closest:.rv-explore .rv-explore-title" data-chart-sub="closest:.rv-explore .rv-chart-caption" data-chart-filename="bitcoin-power-law-reversion-paths.png"><canvas id="rvPathsChart" role="img" aria-label="Bitcoin's daily closes since 2022 on a log scale, its rising Power Law trend and floor, and straight paths from today's price to the trend at the end of each of the next six years: the sooner the date, the steeper the path and the lower the price where it meets the trend."></canvas></div>
-    <p class="rv-chart-caption" id="rvPathsCaption"><strong>These paths stop at the trend.</strong> In every cycle so far price went on above the trend after reaching it, by less each time; none of that is counted here. Log scale: a steady yearly rate is a straight line, and a steeper line is a higher rate. Each faint line runs from today&rsquo;s price to the trend at the end of one year, two, and so on to six; the dashed one ends at your date. Real paths are never straight: these show where a return by each date would land, not the way there. Red dots: the lowest close of each stretch under 0.6&times; the trend since 2022; blue: the first close back at the trend after one.</p>
+    <p class="rv-chart-caption" id="rvPathsCaption"><strong>These paths stop at the trend.</strong> In every cycle so far price went on above the trend after reaching it, by less each time; none of that is counted here. Log scale: a steady yearly rate is a straight line, and a steeper line is a higher rate. Each faint line runs from today&rsquo;s price to the trend at the end of one year, two, and so on to six; the dashed one ends at your date. The paths start at today&rsquo;s price, not at the low. Real paths are never straight: these show where a return by each date would land, not the way there. Red dots: the lowest close of each stretch under 0.6&times; the trend since 2022, the latest being this stretch&rsquo;s so far; blue: the first close back at the trend after one.</p>
   </section>
 
   <!-- CHART 2: the trade-off, every date at once -->
@@ -140,7 +141,7 @@ eleventyComputed:
   <!-- THE RECORD: both directions. The script puts the block that matches today's position first. -->
   <section class="rv-section" id="the-record">
     <h2>Historical record: how long past reversions have taken</h2>
-    <p>Reversion runs both ways: up to the trend from a deep low, and down to it from a spike. Each table follows one direction from its extreme close against the trend to the first close back at the trend, and its last column places each wait on today&rsquo;s curve: the date, price and rate a wait of the same length would mean from today&rsquo;s price. The ticks under the slider above mark the direction that matches where price is now.</p>
+    <p>Reversion runs both ways: up to the trend from a deep low, and down to it from a spike. Each table follows one direction from its extreme close against the trend to the first close back at the trend, and its last column carries that wait forward: the date it would end, the trend&rsquo;s price then, and the rate from today&rsquo;s price. While price is in a stretch under 0.6&times; the trend, the wait is counted from that stretch&rsquo;s lowest close so far, the way each past climb is measured; otherwise it is counted from today. The ticks under the slider above follow the same rule, for the direction that matches where price is now.</p>
   </section>
   <div id="rvRecordBlocks">
     <div class="rv-record-block" id="rvBlockLows">
@@ -157,7 +158,7 @@ eleventyComputed:
                 <th>Lowest close</th>
                 <th class="num">Back at the trend</th>
                 <th class="num">The climb<span class="help-tip" tabindex="0">?<span class="tip-content tip-end">From the lowest close to the first close back at or above the trend, with a yearly rate only where the climb took a year or more.</span></span></th>
-                <th class="num">The same wait from today</th>
+                <th class="num" id="rvSameHead">The same wait from today</th>
               </tr>
             </thead>
             <tbody id="rvRecordBody"></tbody>
@@ -228,7 +229,7 @@ eleventyComputed:
     <p><strong>Today&rsquo;s price:</strong> the live spot price, from the same sources as Discount, or Premium? (Coinbase first), or the latest stored price, dated, if none answers.</p>
     <p><strong>The return:</strong> the trend at the date divided by today&rsquo;s price, less one. A yearly rate is shown only for a year or more: under a year a short move turns into a very large yearly rate that rests on the least time, so the total is the figure. The two parts are the trend at the date divided by the trend today (the trend&rsquo;s own rise) and the trend today divided by today&rsquo;s price (the gap). <strong>The gap never closing</strong> keeps today&rsquo;s multiple of the trend, so price grows only as fast as the trend. A month is 30.44 days.</p>
     <p><strong>The paths:</strong> a steady yearly rate from today&rsquo;s price to the trend at the date, which is a straight line on a log scale.</p>
-    <p><strong>The record:</strong> daily closes (UTC): Blockchain.com&rsquo;s daily market price until Bitstamp opened in August 2011, Bitstamp to the end of 2015, Coinbase from 2016, and the days since the stored record read from Coinbase, or Kraken if Coinbase doesn&rsquo;t answer, when the page loads. A stretch is a run of closes below the trend; it ends at the first close at or above it. Kept: the stretches whose lowest close was under 0.6&times; the trend, leaving out the one already under way when the stored record begins (29 December 2010). Each climb runs from the stretch&rsquo;s lowest close against the trend, which is not always its lowest price (in 2015 the lowest price came in January, the lowest against the trend in August), to the first close back at or above the trend. Discount, or Premium? measures from the start of an episode at today&rsquo;s depth, on samples about twelve days apart, so its months can differ slightly from these.</p>
+    <p><strong>The record:</strong> daily closes (UTC): Blockchain.com&rsquo;s daily market price until Bitstamp opened in August 2011, Bitstamp to the end of 2015, Coinbase from 2016, and the days since the stored record read from Coinbase, or Kraken if Coinbase doesn&rsquo;t answer, when the page loads. A stretch is a run of closes below the trend; it ends at the first close at or above it. Kept: the stretches whose lowest close was under 0.6&times; the trend, leaving out the one already under way when the stored record begins (29 December 2010). Each climb runs from the stretch&rsquo;s lowest close against the trend, which is not always its lowest price (in 2015 the lowest price came in January, the lowest against the trend in August), to the first close back at or above the trend. <strong>Two clocks:</strong> every return on this page is measured from today&rsquo;s price, because the low cannot be bought after the fact and is only the low until a lower close replaces it. Past climbs are measured from their lows, so while price is in a stretch under 0.6&times; the trend, the ticks under the slider and the table&rsquo;s last column count each past climb&rsquo;s length from the current stretch&rsquo;s lowest close so far against the trend; if a later close is further below the trend, the count starts again from it. Discount, or Premium? measures from the start of an episode at today&rsquo;s depth, on samples about twelve days apart, so its months can differ slightly from these.</p>
     <p><strong>Sources:</strong> <a href="https://www.porkopolis.io/thechart/" target="_blank" rel="noopener">Porkopolis Economics, The Chart</a>; <a href="https://www.blockchain.com/explorer/charts/market-price" target="_blank" rel="noopener">Blockchain.com, market price</a>; daily candles from <a href="https://www.bitstamp.net/" target="_blank" rel="noopener">Bitstamp</a>, <a href="https://exchange.coinbase.com/" target="_blank" rel="noopener">Coinbase Exchange</a> and <a href="https://www.kraken.com/" target="_blank" rel="noopener">Kraken</a>; the live spot price from Coinbase, Kraken, mempool.space or CoinGecko.</p>
   </div>
 
