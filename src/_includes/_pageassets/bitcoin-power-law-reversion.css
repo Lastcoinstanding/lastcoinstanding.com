@@ -121,6 +121,21 @@ body { background: var(--bg); color: var(--text); font-family: var(--font-b); fo
 .rv-slider-scale span { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; }
 .rv-slider-scale span.is-start { left: 0; transform: none; }
 .rv-slider-scale span.is-end { right: 0; left: auto; transform: none; }
+/* Two scales while a deep stretch is open: the upper one counts from today, the lower one from the
+   stretch's lowest close so far, and the ticks sit on the lower one at each past climb's own length. */
+.rv-scale-cap { font-size: .58rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; line-height: 1.2; }
+.rv-scale-cap[hidden] { display: none; }
+.rv-scale-cap.is-today { color: var(--amber); margin: -.15rem 0 .3rem; }
+.rv-scale-cap.is-low { color: var(--text-dim); margin: .75rem 0 .35rem; padding-top: .6rem; border-top: 1px solid var(--border-lt); }
+.rv-slider-block.has-low .rv-slider-scale { margin-top: 0; }
+.rv-slider-block.has-low .rv-marks { margin: 0 0 6px; }
+.rv-low-scale { position: relative; height: 1.35rem; font-size: .66rem; letter-spacing: .08em; text-transform: uppercase; color: var(--text-dim); border-top: 1px solid var(--border-lt); margin-top: 2px; }
+.rv-low-scale[hidden] { display: none; }
+.rv-low-scale > span { position: absolute; top: 0; padding-top: 7px; transform: translateX(-50%); white-space: nowrap; }
+.rv-low-scale > span::before { content: ''; position: absolute; top: 0; left: 50%; width: 1px; height: 5px; background: var(--text-muted); }
+.rv-low-scale > span.is-end { transform: translateX(-100%); }
+.rv-low-scale > span.is-end::before { left: auto; right: 0; }
+.rv-sm-show { display: none; }
 .rv-low-line { font-size: .8rem; color: var(--text-muted); line-height: 1.6; margin: .75rem 0 0; }
 .rv-low-line[hidden] { display: none; }
 .rv-low-line strong { color: var(--text-dim); font-weight: 600; }
@@ -281,6 +296,8 @@ body { background: var(--bg); color: var(--text); font-family: var(--font-b); fo
   .rv-mark-lbl { font-size: .54rem; letter-spacing: .02em; }
   .rv-marks-key { font-size: .58rem; letter-spacing: .06em; }
   .rv-sm-hide { display: none; }
+  .rv-sm-show { display: inline; }
+  .rv-low-scale { font-size: .6rem; }
   .rv-table { font-size: .76rem; }
   .rv-table th, .rv-table th.num { letter-spacing: .03em; font-size: .6rem; }
   .rv-table td, .rv-table th { padding: .5rem .3rem; }

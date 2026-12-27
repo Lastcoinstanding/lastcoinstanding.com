@@ -44,6 +44,11 @@
    stretch's lowest close so far (lowClock), not from today. At a
    supplied position, or outside such a stretch, they fall back to a
    wait from today.
+   TWO SCALES (JM, 2026-12-27, later the same day): the ticks then sat
+   where the date was right but not at their own length on a slider
+   labelled only from today. While lowClock applies the slider shows
+   both: the upper scale from today, the lower one from that close in
+   whole years, with the ticks on the lower one.
 
    Position-dependent strings are enumerated (STYLE_GUIDE §12): below
    the floor, at it, below trend, at trend (D-or-P's shared 0.95-1.05
@@ -390,8 +395,31 @@
       lead: 'Each tick is a past fall from a spike over ' + SPIKE + '&times; the trend back to it' };
     return null;
   }
+  // The second scale: whole years since this stretch's lowest close so far, at
+  // the slider position of the date each falls on. The ticks sit between the
+  // two scales' rows and belong to this one; without a low clock the row is
+  // hidden and the ticks go back under the slider, a wait from today.
+  function renderScales(k) {
+    var block = document.querySelector('.rv-slider-block'), marks = $('rvMarks'), today = $('rvTodayRow'), capT = $('rvCapToday'), capL = $('rvCapLow'), sc = $('rvLowScale');
+    if (!block || !marks || !today || !capL || !sc) return;
+    block.classList.toggle('has-low', !!k);
+    if (capT) capT.hidden = !k; capL.hidden = !k; sc.hidden = !k;
+    if (!k) { if (marks.nextElementSibling !== today) block.insertBefore(marks, today); sc.innerHTML = ''; return; }
+    if (today.nextElementSibling !== capL || capL.nextElementSibling !== marks) { block.insertBefore(today, marks); block.insertBefore(capL, marks); block.insertBefore(sc, marks.nextSibling); }
+    var d = isoD(k.low.iso);
+    capL.innerHTML = 'Since this stretch&rsquo;s low, ' + MONTHS[d.getUTCMonth()] + ' ' + d.getUTCDate() + ', ' + d.getUTCFullYear() + '<span class="rv-sm-hide">: past climbs at their own length</span>';
+    var h = '';
+    for (var y = 1; y * 12 - k.months <= MAX_M; y++) {
+      var left = y * 12 - k.months; if (left < MIN_M) continue;
+      var frac = (left - MIN_M) / (MAX_M - MIN_M);
+      h += '<span' + (frac > 0.96 ? ' class="is-end"' : '') + ' style="left:calc(8px + ' + frac.toFixed(4) + ' * (100% - 16px))">' + y +
+        '<span class="rv-sm-hide">' + (y === 1 ? ' year' : ' years') + '</span><span class="rv-sm-show">y</span></span>';
+    }
+    sc.innerHTML = h;
+  }
   function renderMarks() {
     var box = $('rvMarks'), key = $('rvMarksKey'), tip = $('rvMarksTip'), src = markSource(); if (!box) return;
+    renderScales(src && src.word === 'low' ? lowClock() : null);
     box.innerHTML = '';
     if (!src) { if (key) key.hidden = true; layoutMarkRows(box); return; }
     var k = src.word === 'low' ? lowClock() : null;
@@ -422,7 +450,7 @@
       if (under.length) t += ' A climb as long as ' + yearsList(under, src.at) + ' would end within six months, sooner than this slider goes.';
       if (passed.length) t += ' This stretch has already gone longer from its low than ' + yearsList(passed, src.at) + '.';
       if (over.length) t += ' A climb as long as ' + yearsList(over, src.at) + ' would end more than six years out.';
-      t += ' If a later close is further below the trend, the count starts again from it.';
+      t += ' Read a tick&rsquo;s length on the lower scale, which counts from that low, and its wait from today on the upper one. If a later close is further below the trend, the count starts again from it.';
     } else {
       if (under.length) t += ' ' + yearsList(under, src.at) + ' took under six months, quicker than this slider goes.';
       if (over.length) t += ' ' + yearsList(over, src.at) + ' took longer than six years.';
