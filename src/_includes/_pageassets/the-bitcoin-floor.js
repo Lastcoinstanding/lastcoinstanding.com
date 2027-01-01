@@ -138,10 +138,10 @@
     {
       id: '2026b',
       when: 'Nov 2026 – open',
-      from: '2026-11-16', to: '2026-12-16',
-      samples: 4, spanDays: 30, bracketDays: null,
+      from: '2026-11-16', to: '2026-12-31',
+      samples: 6, spanDays: 45, bracketDays: null,
       deepestXt: 0.261, deepestOn: '2026-12-16', belowPct: 37.8,
-      // Added at the 2026-12-17 refresh, OPEN. Every field here is the series'
+      // Added at the 2026-12-17 refresh, OPEN; re-read at the 2027-01-01 refresh (six samples, through 31 Dec). Every field here is the series'
       // reading through its last sample, so [floor-qa] fails at each refresh
       // until the episode closes: rewrite to / samples / spanDays / deepest and
       // the body's figures then (MONTHLY_REFRESH_CHECKLIST 5.1). The daily
@@ -149,7 +149,7 @@
       xt24: null, gap24: null, open: true,
       kind: 'break', modern: true,
       kindLabel: 'Open: far below the floor',
-      body: 'The fifth approach, and the first in the modern record to go far under the line. Four samples so far, each lower than the last: <strong>5.9% below the floor</strong> on 16 November, 14.8% on 28 November, 33.3% on 10 December and <strong>37.8% below</strong> on 16 December, the last sample in the series. Before this, the deepest modern sample was 5.1% under, in 2015.<br><br>This card is read from the ~12-day series, so it lags. The note at the top of this page follows the same episode on daily closes, which show price under the line every day since 13 November. Whether it meets this page’s test for a break is reported in <a href="#the-tripwire">the status box below</a>, not here.<br><br>It is <strong>open, with no outcome</strong>. An approach is scored 24 months after its deepest close, and this one may not have reached its deepest close yet. Nothing is inferred from it, and it is left out of the reversion figures on this page.<br><br><strong>On the grouping.</strong> The last July 2026 sample in the band and the first November one are 108 days apart, just over the 100-day gap that starts a new approach. Under a gap rule of 108 days or more, the two would be one approach that began in July.'
+      body: 'The fifth approach, and the first in the modern record to go far under the line. Six samples so far: <strong>5.9% below the floor</strong> on 16 November, 14.8% on 28 November, 33.3% on 10 December and <strong>37.8% below</strong> on 16 December, the deepest; then 32.5% below on 22 December and 31.2% on 31 December, the last sample in the series. Before this, the deepest modern sample was 5.1% under, in 2015.<br><br>This card is read from the ~12-day series, so it lags. The note at the top of this page follows the same episode on daily closes, which show price under the line every day since 13 November. It met this page’s test for a break on 19 December 2026; <a href="#the-tripwire">the status box below</a> reports that test daily.<br><br>It is <strong>open, with no outcome</strong>. An approach is scored 24 months after its deepest close, and this one may not have reached its deepest close yet. Nothing is inferred from it, and it is left out of the reversion figures on this page.<br><br><strong>On the grouping.</strong> The last July 2026 sample in the band and the first November one are 108 days apart, just over the 100-day gap that starts a new approach. Under a gap rule of 108 days or more, the two would be one approach that began in July.'
     }
   ];
 

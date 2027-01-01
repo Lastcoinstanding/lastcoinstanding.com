@@ -2,6 +2,12 @@
   {
     "display": "1/1/27",
     "date": "2027-01-01",
+    "page": "/the-bitcoin-horizon",
+    "summary": "December’s close: bitcoin’s month-end series, the stock indices, gold, hash rate and housing data brought up to date. The Bitcoin Horizon’s no-loss holding period moves from sixty-four months to seventy, because December closed below March 2021."
+  },
+  {
+    "display": "1/1/27",
+    "date": "2027-01-01",
     "page": "/spend-and-replace",
     "badge": false,
     "summary": "Spend and Replace: the IRS relief that let you identify broker-held lots in your own records ended on December 31, 2026. From January 1 the instruction has to reach your broker by the time of the sale."

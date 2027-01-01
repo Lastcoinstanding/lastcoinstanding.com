@@ -8,7 +8,7 @@
    (api.blockchain.info/charts/hash-rate, timespan=all, unsampled),
    weeks counted from the genesis block (3 Jan 2009) in 7-day blocks,
    kept only with at least 5 days. 4 significant figures.
-   878 weeks, week of 2010-01-05 to week of 2026-10-27 (pulled 2026-11-05). DATA_AUDIT HR-1.
+   883 weeks, week of 2010-01-05 to week of 2026-12-01 (pulled 2027-01-01; on that day Blockchain.com's chart ended at 8 December 2026). DATA_AUDIT HR-1.
 
    Daily hash rate is an ESTIMATE: it is inferred from the difficulty
    and how fast blocks arrived, so single days are noisy; the weekly
@@ -133,7 +133,8 @@ var HASH_WEEKLY = [
   [6303.5,949.4],[6310.5,993.9],[6317.5,940.8],[6324.5,954.3],[6331.5,957],[6338.5,993.7],[6345.5,977.9],[6352.5,1011],
   [6359.5,903.9],[6366.5,886.1],[6373.5,926.4],[6380.5,974.2],[6387.5,946],[6394.5,880.3],[6401.5,882.9],[6408.5,917.5],
   [6415.5,899.1],[6422.5,920.6],[6429.5,895.2],[6436.5,905.3],[6443.5,893.4],[6450.5,931.8],[6457.5,940.7],[6464.5,952.2],
-  [6471.5,914.6],[6478.5,982.4],[6485.5,987.7],[6492.5,1029],[6499.5,1064],[6506.5,1071]
+  [6471.5,914.6],[6478.5,982.4],[6485.5,987.7],[6492.5,1029],[6499.5,1064],[6506.5,1055],[6513.5,1025],[6520.5,902.9],
+  [6527.5,1033],[6534.5,1028],[6541.5,967.5]
 ];
 
 function fetchHashRate(cb) {

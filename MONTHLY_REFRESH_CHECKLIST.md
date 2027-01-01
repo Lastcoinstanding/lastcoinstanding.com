@@ -243,6 +243,8 @@ fallback fresh — and that happens automatically when you append a new
 
 ### PL_DATA — the historical price series
 
+_Last refreshed 2027-01-01 (the December close): samples for 22 and 31 December 2026 from Coinbase UTC daily closes; 492 samples. The practice since December 2026: continue the 12-day grid and add the month's last close. After the append: rebuild `TREND_RATIO_PERCENTILES` (§9.8), re-read the open Floor card (§5.1), and re-derive the Horizon's headline (the longest losing month-end window plus one: 70 months since the December 2026 close; `midMark` in `the-bitcoin-horizon.js` and the typed sentences on the Horizon, the homepage card, For Podcast Hosts and llms.txt)._
+
 Append new monthly samples to the trailing end of the `PL_DATA` array.
 Format: `[days_since_genesis, price_usd]`. One sample per month is the
 right cadence; daily samples produce a heavier file with no editorial gain.
