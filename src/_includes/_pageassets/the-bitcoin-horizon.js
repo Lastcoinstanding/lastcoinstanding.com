@@ -238,9 +238,10 @@ function updateSliderMax() {
     document.getElementById('periodMonths').textContent = max;
   }
   // mid mark is the §2 headline figure — the longest horizon at which a
-  // rolling hold has ended in nominal loss, plus one (64 as of 2026-09; was
+  // rolling hold has ended in nominal loss, plus one (70 since the December
+  // 2026 close: March 2021 to December 2026 lost over 69 months; 64 from 2026-09; was
   // 41 on the pre-correction BTC_MONTHLY). Re-derive it when the series moves.
-  const midMark = Math.min(64, max);
+  const midMark = Math.min(70, max);
   document.getElementById('midMark').textContent = midMark + ' months';
   // end mark shows the actual end date — "Today (Apr 2026)"
   const [ey, em] = lastKey.split('-').map(Number);
