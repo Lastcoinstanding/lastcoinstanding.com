@@ -121,6 +121,35 @@ body { background: var(--bg); color: var(--text); font-family: var(--font-b); fo
 .rv-slider-scale span { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; }
 .rv-slider-scale span.is-start { left: 0; transform: none; }
 .rv-slider-scale span.is-end { right: 0; left: auto; transform: none; }
+.rv-low-line { font-size: .8rem; color: var(--text-muted); line-height: 1.6; margin: .6rem 0 0; }
+.rv-low-line a { color: var(--text-dim); white-space: nowrap; }
+.rv-low-line a:hover { color: var(--amber); }
+.rv-low-line[hidden] { display: none; }
+.rv-low-line strong { color: var(--text-dim); font-weight: 600; }
+
+/* The climbs, each from its own low: HTML bars on one "since the low" axis */
+.rv-climbs-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; padding: 1.4rem 1.8rem 1.2rem; }
+.rv-climbs { position: relative; margin: 1rem 0 0; }
+.rv-climb { display: grid; grid-template-columns: 7.2rem minmax(0, 1fr); align-items: center; column-gap: .9rem; min-height: 30px; }
+.rv-climb-lbl { font-size: .8rem; color: var(--text); line-height: 1.2; white-space: nowrap; }
+.rv-climb-lbl span { color: var(--text-muted); font-size: .72rem; margin-left: .45rem; font-variant-numeric: tabular-nums; }
+/* The right margin is room for the longest bar's label, which sits past the bar's end. */
+.rv-climb-track { position: relative; height: 30px; border-left: 1px solid var(--border-lt); margin-right: 5.2rem; }
+.rv-climbs.has-open .rv-climb-track::after { content: ''; position: absolute; top: 0; bottom: 0; left: var(--rv-so-far); border-left: 1px dashed var(--amber); opacity: .55; }
+.rv-climb-bar { position: absolute; left: 0; top: 9px; height: 12px; min-width: 2px; background: var(--rv-past, #f2eee8); opacity: .5; border-radius: 0 2px 2px 0; }
+.rv-climb-val { position: absolute; top: 50%; transform: translateY(-50%); margin-left: .5rem; font-size: .76rem; color: var(--text-dim); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.rv-climb.is-open .rv-climb-lbl { color: var(--amber); font-weight: 600; }
+.rv-climb.is-open .rv-climb-bar { background: var(--amber); opacity: 1; }
+.rv-climb.is-open .rv-climb-val { color: var(--amber); font-weight: 600; }
+.rv-climb.is-open .rv-climb-track::after { display: none; }
+.rv-climb-axis { min-height: 0; margin-top: 2px; }
+.rv-climb-axis .rv-climb-track { height: 1.3rem; border-left: 0; border-top: 1px solid var(--border-lt); }
+.rv-climbs.has-open .rv-climb-axis .rv-climb-track::after { display: none; }
+.rv-climb-axis .rv-climb-track > span { position: absolute; top: 5px; transform: translateX(-50%); font-size: .62rem; letter-spacing: .08em; text-transform: uppercase; color: var(--text-muted); white-space: nowrap; }
+.rv-climb-axis .rv-climb-track > span.is-start { transform: none; }
+.rv-climb-axis .rv-climb-track > span.is-end { transform: translateX(-100%); }
+.rv-climbs-read { font-size: .86rem; color: var(--text-dim); line-height: 1.6; margin: .9rem 0 0; }
+.rv-climbs-read strong { color: var(--text-bright); font-weight: 600; }
 
 .rv-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .9rem; margin: 0 0 .7rem; }
 .rv-cell { text-align: center; padding: .7rem .9rem .75rem; background: rgba(255,255,255,.015); border: 1px solid var(--border-lt); border-radius: 10px; }
@@ -146,25 +175,7 @@ body { background: var(--bg); color: var(--text); font-family: var(--font-b); fo
 .rv-eq-op { font-family: var(--font-d); font-size: 1.5rem; line-height: 1; color: var(--text-dim); }
 .rv-eq-note { font-size: .78rem; line-height: 1.5; color: var(--text-muted); margin: .45rem 0 0; text-align: center; }
 
-/* The record on the slider: one tick per past climb back, labelled by the year of its low */
 .rv-slider-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; column-gap: 1rem; row-gap: .15rem; }
-.rv-marks-key { display: inline-flex; align-items: center; gap: .4rem; font-size: .64rem; font-weight: 600; letter-spacing: .09em; text-transform: uppercase; color: var(--text-muted); }
-.rv-marks-key[hidden] { display: none; }
-.rv-marks-key .rv-mark-tick { opacity: 1; padding: 0; }
-.rv-marks { position: relative; height: 24px; margin: -6px 0 2px; }
-.rv-marks.rows-2 { height: 34px; }
-.rv-marks.rows-3 { height: 44px; }
-/* The box passes clicks through; only the tick and the label take them, so stacked labels of close ticks stay separate targets. */
-.rv-mark { position: absolute; top: 0; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; padding: 0; margin: 0;
-  background: none; border: 0; cursor: pointer; font: inherit; color: inherit; pointer-events: none; }
-.rv-mark-tick, .rv-mark-lbl { pointer-events: auto; }
-.rv-mark-tick { box-sizing: content-box; width: 2px; height: 10px; padding: 0 4px; background: var(--rv-past); background-clip: content-box; opacity: .75; border-radius: 1px; }
-.rv-mark-lbl { margin-top: 2px; padding: 1px 3px; font-size: .6rem; font-weight: 600; letter-spacing: .06em; color: var(--text-muted); line-height: 1; white-space: nowrap; }
-.rv-mark.is-row1 .rv-mark-lbl { margin-top: 11px; }
-.rv-mark.is-row2 .rv-mark-lbl { margin-top: 20px; }
-.rv-mark:hover .rv-mark-lbl, .rv-mark:focus-visible .rv-mark-lbl, .rv-mark.is-on .rv-mark-lbl { color: var(--text-bright); }
-.rv-mark:hover .rv-mark-tick, .rv-mark:focus-visible .rv-mark-tick, .rv-mark.is-on .rv-mark-tick { opacity: 1; background: var(--amber); }
-.rv-mark:focus-visible { outline: 1px solid var(--amber); outline-offset: 1px; border-radius: 3px; }
 .rv-explore .rv-chart-wrapper { height: 400px; margin-top: .3rem; }
 .rv-explore .rv-chart-caption { margin-top: .7rem; }
 
@@ -275,9 +286,14 @@ body { background: var(--bg); color: var(--text); font-family: var(--font-b); fo
   .rv-eq-lab { font-size: .54rem; letter-spacing: .05em; }
   .rv-eq-rate { font-size: .7rem; }
   .rv-eq-note { font-size: .72rem; }
-  .rv-mark-lbl { font-size: .54rem; letter-spacing: .02em; }
-  .rv-marks-key { font-size: .58rem; letter-spacing: .06em; }
   .rv-sm-hide { display: none; }
+  .rv-climbs-card { padding: 1.1rem 1rem 1rem; }
+  .rv-climb { grid-template-columns: 5.6rem minmax(0, 1fr); column-gap: .5rem; }
+  .rv-climb-lbl { font-size: .72rem; }
+  .rv-climb-lbl span { display: block; margin-left: 0; font-size: .66rem; }
+  .rv-climb-val { font-size: .7rem; margin-left: .35rem; }
+  .rv-climb-track { margin-right: 4.4rem; }
+  .rv-climb-axis .rv-climb-track > span:not(.is-start):not(.is-end):nth-child(even) { display: none; }
   .rv-table { font-size: .76rem; }
   .rv-table th, .rv-table th.num { letter-spacing: .03em; font-size: .6rem; }
   .rv-table td, .rv-table th { padding: .5rem .3rem; }

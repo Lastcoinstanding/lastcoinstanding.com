@@ -36,7 +36,7 @@
   // All figures 8-K-sourced as of `asOf`. See STRC_BELOW_PAR_DESIGN.md.
   // ═══════════════════════════════════════════════════════════════
   var STRC_DATA = {
-    asOf: "2026-11-29",       // the 8-K filed 2026-11-30 (period Nov 23–29); the weekly 8-Ks of Nov 9, 16 and 23 folded in (December rate, $4.0B authorization, $1.0B moved from the USD Reserve to USD Cash)
+    asOf: "2026-12-20",       // the 8-K filed 2026-12-21 (period Dec 14–20); the 8-Ks of Dec 7, 14 and 16 folded in (January rate, $5.0B authorization). Before: the 8-K filed 2026-11-30 (period Nov 23–29); the weekly 8-Ks of Nov 9, 16 and 23 folded in (December rate, $4.0B authorization, $1.0B moved from the USD Reserve to USD Cash)
     price: 88.32,              // last close; reader-adjustable in the lens
     parAmount: 100.00,
     // From src/_data/preferredRates.json (window.PREFERRED_RATES), the one
@@ -44,13 +44,13 @@
     // change also appends a row to rateHistory below.
     rateAnnualPct: (window.PREFERRED_RATES && window.PREFERRED_RATES.strc && isFinite(window.PREFERRED_RATES.strc.ratePct)) ? window.PREFERRED_RATES.strc.ratePct : 12.00,   // 12% since Jul 2026; paid semi-monthly ($0.50 × 2) Jul–Oct, daily from Nov 1, 2026
     // Derived: the Q2 10-Q's ~104.6M shares at July 24, 2026, less the
-    // 31,453,577 repurchased from July 27 to November 29 (weekly 8-Ks,
+    // 41,358,648 repurchased from July 27 to December 20 (weekly 8-Ks,
     // buybackLog); no STRC was issued in that time. Cross-checks: the Q3 10-Q
     // (filed Nov 2) gives "approximately 83.9 million" outstanding at Oct 25,
     // $8.39B notional (this derivation: 83,908,422); the Q3 release gives
     // 20,980,508 repurchased year to date at Oct 25 = this log to Oct 25
     // including the Jul 20–26 row, exactly.
-    sharesOutstanding: 73146423,
+    sharesOutstanding: 63241352,
     // Not published by Strategy: estimated from Yahoo Finance daily bars,
     // Σ(typical price × volume) ÷ Σ volume, November 2026, 20 sessions
     // (October: $99.28; September: $98.31; August: $95.45, all reproduced by
@@ -63,16 +63,17 @@
       ["2026-04", 11.50], ["2026-05", 11.50], ["2026-06", 11.50], ["2026-07", 12.00],
       ["2026-08", 12.00], ["2026-09", 12.00], ["2026-10", 12.00],
       ["2026-11", 12.00],     // 8-K filed 2026-10-16: held for November record dates
-      ["2026-12", 12.00]      // 8-K filed 2026-11-16 (announced Nov 15): held for December record dates
+      ["2026-12", 12.00],     // 8-K filed 2026-11-16 (announced Nov 15): held for December record dates
+      ["2027-01", 12.00]      // 8-K filed 2026-12-16 (announced Dec 15): held for January record dates
     ],
     claimStack: {              // $B: the Q2 10-Q (filed 2026-08-03) and the weekly 8-Ks since
       seniorConvertsB: 6.70,   // $6,713.7M principal at Jun 30; Q3 release (Oct 29): $6,715.4M carrying incl. $39.8M other secured debt, no change; unsecured, ~0.42% avg coupon, 2028–2032, no coverage triggers
       strfSeniorB: 1.284,      // no STRF issued or repurchased since
-      strcNotionalB: 7.315     // the Q2 10-Q's $10.46B at July 24 less $3,145.4M of par repurchased to Nov 29 (derived, as sharesOutstanding; the Q3 10-Q's $8.39B at Oct 25 agrees)
+      strcNotionalB: 6.324     // the Q2 10-Q's $10.46B at July 24 less $4,135.9M of par repurchased to Dec 20 (derived, as sharesOutstanding; the Q3 10-Q's $8.39B at Oct 25 agrees)
     },
-    btcHoldings: 852500,       // Nov 29, 2026 (8-K filed Nov 30: 1,195 BTC bought Nov 23–29 for $71.5M; 3,173 BTC bought in November)
-    usdReserveB: 3.71,         // Nov 29: for preferred dividends and debt interest; $1.0B of it moved to USD Cash on Nov 23 (8-K filed Nov 23); buybacks are funded from USD Cash, MSTR sales or bitcoin sales
-    usdCashB: 0.8106,          // Nov 29: "USD Cash", the flexible pool set up Aug 24, 2026 ($1.09B on Nov 22 after the reallocation)
+    btcHoldings: 855000,       // Dec 20, 2026 (8-K filed Dec 21: 1,500 BTC bought Dec 14–20 for $68.3M; 2,500 BTC bought Nov 30–Dec 20; average cost $75,340)
+    usdReserveB: 3.66,         // Dec 20 ($3.71B on Nov 29): for preferred dividends and debt interest; $1.0B of it moved to USD Cash on Nov 23 (8-K filed Nov 23); buybacks are funded from USD Cash, MSTR sales or bitcoin sales
+    usdCashB: 1.08,            // Dec 20: "USD Cash", the flexible pool set up Aug 24, 2026 ($810.6M on Nov 29; $269.7M of MSTR sale proceeds added Nov 30–Dec 20)
     // Annual interest + preferred dividends, from Strategy's Q3 results (8-K
     // filed 2026-10-29): USD Reserve + USD Cash $5.07B ≈ "3.4 years" of
     // dividends and interest → ≈$1.49B a year (DATA_AUDIT BvRP-3; JM
@@ -80,7 +81,13 @@
     // STRK 8%, STRD 10%, STRE, convert interest) also gives ≈$1.49B. Replaced
     // the investor briefing's $1.703B (as of 2026-08-23), which predated
     // ~$2.07B of STRC par retired.
-    annualObligationsB: 1.49,
+    // 2026-12-26 (JM): derived down to ≈$1.24B. The Q3 figure is at the Oct 25
+    // floats; from then to Dec 20 the STRC float fell from 83,908,422 to
+    // 63,241,352 shares, $2.067B of par, which at 12% is $0.248B a year less:
+    // 1.49 − 0.248 = 1.242. No other series was repurchased or issued in that
+    // time (weekly 8-Ks). Our derivation, not a figure Strategy has published;
+    // replace it with Strategy's own when the Q4 results give one.
+    annualObligationsB: 1.24,
     buybackLog: [              // append-only, one row per disclosed window (weekly 8-Ks)
       { window: "2026-07-20..26", shares: 288930, usdM: 25.0, avg: 86.52,
         parRetiredM: 28.893, annualDivSavedM: 3.5 },
@@ -104,21 +111,25 @@
       { window: "2026-11-02..08",    shares: 1887464, usdM: 188.3, avg: 99.76, parRetiredM: 188.746, annualDivSavedM: 22.6 },
       { window: "2026-11-09..15",    shares: 2282510, usdM: 228.1, avg: 99.93, parRetiredM: 228.251, annualDivSavedM: 27.4 },
       { window: "2026-11-16..22",    shares: 2183747, usdM: 211.8, avg: 96.99, parRetiredM: 218.375, annualDivSavedM: 26.2 },
-      { window: "2026-11-23..29",    shares: 2316243, usdM: 227.1, avg: 98.05, parRetiredM: 231.624, annualDivSavedM: 27.8 }
+      { window: "2026-11-23..29",    shares: 2316243, usdM: 227.1, avg: 98.05, parRetiredM: 231.624, annualDivSavedM: 27.8 },
+      { window: "2026-11-30..12-06", shares: 3033157, usdM: 292.7, avg: 96.50, parRetiredM: 303.316, annualDivSavedM: 36.4 },
+      { window: "2026-12-07..13",    shares: 3341810, usdM: 307.2, avg: 91.93, parRetiredM: 334.181, annualDivSavedM: 40.1 },
+      { window: "2026-12-14..20",    shares: 3530104, usdM: 328.3, avg: 93.00, parRetiredM: 353.010, annualDivSavedM: 42.4 }
     ],
     // Preferred repurchase program raised from $1.0B to $2.0B on 2026-09-08, and to
     // $3.0B in the 8-K filed 2026-10-19, and to $4.0B in the 8-K filed 2026-11-23;
-    // $893.3M left at Nov 29 (8-K filed 2026-11-30).
+    // and to $5.0B in the 8-K filed 2026-12-14; $965.1M left at Dec 20 (8-K filed 2026-12-21).
     // BTC monetization: the page's last attributed figure (July); the 8-Ks for
     // the August sales don't name the program, so they aren't added to it.
-    authRemaining: { preferredM: 893.3, preferredCapB: 4.0, mstrB: 1.0, btcMonetizationUsedM: 218.5, btcMonetizationCapB: 1.25 },
+    authRemaining: { preferredM: 965.1, preferredCapB: 5.0, mstrB: 1.0, btcMonetizationUsedM: 218.5, btcMonetizationCapB: 1.25 },
     supplyLog: [
       { d: "2026-07-27", t: "Policy", v: "No new STRC issuance below $100 par (stated discipline; also economic necessity below par)" },
-      { d: "2026-07-27..11-29", t: "Issuance", v: "No STRC sold under the ATM in any week (weekly 8-Ks); 31.5M shares retired, the float ≈ 73.1M" },
+      { d: "2026-07-27..12-20", t: "Issuance", v: "No STRC sold under the ATM in any week (weekly 8-Ks); 41.4M shares retired, the float ≈ 63.2M" },
       { d: "2026-09-24", t: "Proposal", v: "Daily record dates for STRC, STRF, STRK and STRD; vote Oct 28, 2026; first daily STRC dividend expected Nov 2 (8-K Sep 25)" },
       { d: "2026-10-15", t: "Dividends", v: "November declared at 12.00% as daily dividends ($1.00 a share in all), payable only if the Oct 28 vote passes; if it fails, the semi-monthly Nov 15 dividend is paid instead (8-K Oct 16)" },
       { d: "2026-10-28", t: "Vote", v: "Daily dividends approved (381.4M for, 2.2M against); STRC's daily record dates start Nov 1, 2026, the others' Jan 1, 2027. November's daily dividends ($1.00 a share in all) replace the Nov 15 one (8-Ks Oct 28, Oct 29)" },
-      { d: "2026-11-14", t: "Dividends", v: "December declared at 12.00% as daily dividends ($1.00 a share in all, record dates Dec 1–31, paid the next business day); expected to be return of capital (8-K Nov 16)" }
+      { d: "2026-11-14", t: "Dividends", v: "December declared at 12.00% as daily dividends ($1.00 a share in all, record dates Dec 1–31, paid the next business day); expected to be return of capital (8-K Nov 16)" },
+      { d: "2026-12-15", t: "Dividends", v: "January declared at 12.00% as daily dividends ($1.00 a share in all, record dates Jan 1–31, paid the next business day); expected to be return of capital (8-K Dec 16)" }
     ],
     fuelLog: [                 // dated rows, rendered as the fuel-gauge log
       { d: "2026-05-26..31", t: "BTC sale", v: "32 BTC / $2.5M (avg $77,135) — the “inoculation” sale" },
@@ -147,7 +158,11 @@
       { d: "2026-11-09..15", t: "Reserve", v: "485 BTC / $33.4M from MSTR sales; $228.1M of STRC repurchases ($206.3M from MSTR sales, $21.8M from interest earned on cash); the reserve paid $18.9M of dividends (USD Reserve $4.75B, USD Cash $151.2M)" },
       { d: "2026-11-22",     t: "Buyback auth", v: "Preferred repurchase program raised $3.0B → $4.0B; $1.12B left (8-K Nov 23)" },
       { d: "2026-11-22",     t: "Reserve", v: "Board authorizes moving up to $1.0B from the USD Reserve to USD Cash: USD Reserve $3.73B, USD Cash $1.09B after it. 457 BTC / $29.6M from MSTR sales; $211.8M of STRC repurchases ($147.0M MSTR sales, $64.8M USD Cash) (8-K Nov 23)" },
-      { d: "2026-11-23..29", t: "Reserve", v: "1,195 BTC / $71.5M ($22.8M MSTR sales, $48.7M USD Cash); USD Cash paid $227.1M of STRC repurchases; the reserve paid $17.1M of dividends (USD Reserve $3.71B, USD Cash $810.6M)" }
+      { d: "2026-11-23..29", t: "Reserve", v: "1,195 BTC / $71.5M ($22.8M MSTR sales, $48.7M USD Cash); USD Cash paid $227.1M of STRC repurchases; the reserve paid $17.1M of dividends (USD Reserve $3.71B, USD Cash $810.6M)" },
+      { d: "2026-11-30..12-06", t: "Reserve", v: "500 BTC / $24.1M and $292.7M of STRC repurchases, all from MSTR sales ($319.7M sold); the reserve paid $17.2M of dividends (USD Reserve $3.70B, USD Cash $813.5M)" },
+      { d: "2026-12-13",     t: "Buyback auth", v: "Preferred repurchase program raised $4.0B → $5.0B; $1.29B left (8-K Dec 14)" },
+      { d: "2026-12-07..13", t: "Reserve", v: "500 BTC / $23.8M and $307.2M of STRC repurchases, all from MSTR sales ($364.9M sold); the reserve paid $15.7M of dividends (USD Reserve $3.68B, USD Cash $847.4M)" },
+      { d: "2026-12-14..20", t: "Reserve", v: "1,500 BTC / $68.3M and $328.3M of STRC repurchases, all from MSTR sales ($629.5M sold, $232.9M of it to USD Cash); the reserve paid $14.3M of dividends and $9.0M of convertible interest (USD Reserve $3.66B, USD Cash $1.08B)" }
     ],
     // Company-modeled, methodology unverified at build (design §5) — carries a verify badge:
     btcBreakevenArrPct: 2.3
@@ -218,7 +233,8 @@
   // it is shown reserve-implied and verify-badged rather than asserted.
   var STRC_BILL_B = STRC_NOTIONAL_B * RATE;
   // The whole bill (all preferred dividends + debt interest): Strategy's own
-  // published figure (was reserve-implied, $3.75B ÷ 25 months, before 2026-09-30).
+  // published figure through 2026-12-25; derived from it since 2026-12-26 (see
+  // annualObligationsB). (Was reserve-implied, $3.75B ÷ 25 months, before 2026-09-30.)
   var TOTAL_BILL_B = STRC_DATA.annualObligationsB;
   var RESERVE_MONTHS = STRC_DATA.usdReserveB / TOTAL_BILL_B * 12;
 
@@ -443,7 +459,7 @@
       statusField('Constants as of', STRC_DATA.asOf + ' <span class="sb-mini">every figure below is filing-sourced and refreshed monthly (reserve, dividend bill, claim stack, operating cash flow when shown)</span>')
       + statusField('USD reserve', fmtBillions(STRC_DATA.usdReserveB) + ' <span class="sb-mini">≈ ' + RESERVE_MONTHS.toFixed(0) + ' months of all preferred dividends and debt interest; buybacks are funded from USD Cash (' + fmtBillions(STRC_DATA.usdCashB) + '), MSTR sales or bitcoin sales</span>')
       + statusField('STRC dividend bill', fmtBillions(STRC_BILL_B) + '/yr <span class="sb-mini">= ' + STRC_NOTIONAL_B.toFixed(2) + 'B notional × ' + pct2(RATE) + ', computed float × rate</span>')
-      + statusField('Total bill', '~' + fmtBillions(TOTAL_BILL_B) + '/yr <span class="sb-mini">all preferred dividends and debt interest, implied by Strategy&rsquo;s Q3 results (Oct 29, 2026: $5.07B of USD Reserve and USD Cash &asymp; 3.4 years); a bottom-up sum of each series&rsquo; rate at the October 25 floats gives the same; the STRC retired since takes about $0.13B a year off it</span>')
+      + statusField('Total bill', '~' + fmtBillions(TOTAL_BILL_B) + '/yr <span class="sb-mini">all preferred dividends and debt interest; our estimate: the $1.49B implied by Strategy&rsquo;s Q3 results (Oct 29, 2026: $5.07B of USD Reserve and USD Cash &asymp; 3.4 years, at the October 25 floats), less 12% on the $2.07B of STRC par retired from then to December 20</span>')
       + statusField('Senior converts', fmtBillions(SENIOR) + ' <span class="sb-mini">~0.42% avg coupon, 2028–2032, no margin/coverage liquidation triggers</span>')
       + statusField('BTC breakeven ARR', '~' + STRC_DATA.btcBreakevenArrPct.toFixed(1) + '% <span class="sb-verify-badge">verify</span> <span class="sb-mini">company modeling; methodology not independently reproduced</span>'));
     setHTML('sbFuelLog', logRows(STRC_DATA.fuelLog));
@@ -864,7 +880,7 @@
     // Build-time reconciliation notes to the console (honesty, not UI noise).
     if (window.console && console.log) {
       console.log('[strc] notional shares×par=' + STRC_NOTIONAL_B.toFixed(4) + 'B filed=' + STRC_DATA.claimStack.strcNotionalB + 'B gap=$' + (NOTIONAL_GAP_B * 1000).toFixed(1) + 'M');
-      console.log('[strc] STRC bill=' + STRC_BILL_B.toFixed(4) + 'B/yr; published total=' + TOTAL_BILL_B.toFixed(3) + 'B/yr; reserve months=' + RESERVE_MONTHS.toFixed(1));
+      console.log('[strc] STRC bill=' + STRC_BILL_B.toFixed(4) + 'B/yr; total (derived)=' + TOTAL_BILL_B.toFixed(3) + 'B/yr; reserve months=' + RESERVE_MONTHS.toFixed(1));
       var be = breakevens();
       console.log('[strc] breakevens: gross=1x@$' + Math.round(be.gross) + '  standalone/waterfall=1x@$' + Math.round(be.senior));
     }
